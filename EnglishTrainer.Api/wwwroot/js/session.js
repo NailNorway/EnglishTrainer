@@ -7,7 +7,9 @@
 
 import { api, ApiError } from './api.js';
 import { isFavorite, toggleFavorite } from './state.js';
-import { canSpeak, speak, stopSpeaking } from './speech.js';
+import {
+    canSpeak, getListeningMode, setListeningMode, speak, stopSpeaking
+} from './speech.js';
 import { hideBackButton, showBackButton } from './telegram.js';
 import {
     esc, icon, emptyState, toast, humanInterval, kindLabel, exerciseLabel, starButton
@@ -25,6 +27,32 @@ const LISTENING = 2;
 /** Скорость обычного и замедленного произношения. */
 const SPEECH_RATE = 0.9;
 const SLOW_SPEECH_RATE = 0.55;
+
+/**
+ * Решает, как показать вопрос текущей карточки.
+ *
+ * Вынесено отдельной функцией, потому что от этого зависит и разметка, и
+ * подпись задания, и кнопка переключения. Так одну и ту же логику можно
+ * проверить без браузера, а в renderCard не остаётся трёх связанных флагов.
+ */
+export function resolveQuestionMode(card, hasChoices) {
+    // Диктант возможен, если есть запись или браузер умеет говорить.
+    const isDictation = card.exercise === LISTENING && !hasChoices;
+    const speechAvailable = isDictation && (Boolean(card.audioUrl) || canSpeak());
+
+    // У упражнения на слух на сервере уже есть русский перевод — он нужен
+    // как запасной вопрос и для выбранного вручную текстового режима.
+    const translationPrompt = card.promptLanguage === 'ru' && Boolean(card.prompt);
+    const useTextPrompt = isDictation && translationPrompt
+        && (getListeningMode() === 'translation' || !speechAvailable);
+    const audioPrompt = isDictation && !useTextPrompt && speechAvailable;
+
+    // Кнопка переключения показывается только там, где есть оба варианта:
+    // и озвучка, и осмысленный русский перевод для текстового вопроса.
+    const canSwitchPrompt = isDictation && speechAvailable && translationPrompt;
+
+    return { isDictation, audioPrompt, canSwitchPrompt };
+}
 
 /**
  * Обработчики текущей сессии.
@@ -67,15 +95,17 @@ export function stopSession() {
  *
  * Упражнение на слух — единственное, где текст вопроса не показывается вовсе:
  * слово произносится. Перевод на экране был бы подсказкой, поэтому он остаётся
- * только запасным вариантом — для браузеров без синтеза речи. В этом случае
- * упражнение превращается в написание по переводу, и оценка от этого не
- * меняется: принимается всё то же английское слово.
+ * запасным вариантом:
+ *   — для браузеров без синтеза речи;
+ *   — для человека, который выбрал в настройках обычный перевод текстом.
+ * В обоих случаях упражнение превращается в написание по переводу, и оценка
+ * от этого не меняется: принимается всё то же английское слово или фраза.
  *
  * @param {object} card карточка с сервера
- * @param {boolean} speechAvailable можно ли рассчитывать на произношение
+ * @param {boolean} audioPrompt нужно ли произносить вопрос
  */
-function renderQuestion(card, speechAvailable) {
-    if (!speechAvailable) {
+function renderQuestion(card, audioPrompt) {
+    if (!audioPrompt) {
         return `<p class="prompt">${esc(card.prompt)}</p>`;
     }
 
@@ -91,7 +121,7 @@ function renderQuestion(card, speechAvailable) {
            </div>`;
 
     return `${player}
-            <p class="hint">Напишите слово, которое услышали.</p>`;
+            <p class="hint">Напишите то, что услышали.</p>`;
 }
 
 /**
@@ -155,17 +185,16 @@ export function runSession(container, session, onExit) {
         const hasChoices = card.options && card.options.length > 0;
         const transcription = [card.ipaUk, card.ipaUs].filter(Boolean).join('   ');
 
-        // Диктант возможен, если есть запись или браузер умеет говорить.
-        // Записей в словаре нет, поэтому на практике решает второе.
-        const isDictation = card.exercise === LISTENING && !hasChoices;
-        const speechAvailable = isDictation && (Boolean(card.audioUrl) || canSpeak());
+        const { isDictation, audioPrompt, canSwitchPrompt } = resolveQuestionMode(card, hasChoices);
 
         // Без произношения задание на слух превращается в написание по переводу,
-        // и подпись обязана это отражать: «напишите слово, которое слышите»,
-        // когда ничего не слышно, читается как поломка.
-        const label = isDictation && !speechAvailable
-            ? 'Напишите слово по переводу'
-            : exerciseLabel(card.exercise);
+        // и подпись обязана это отражать: «напишите, что слышите», когда ничего
+        // не слышно, читается как поломка.
+        const label = audioPrompt
+            ? exerciseLabel(card.exercise)
+            : isDictation
+                ? 'Напишите по-английски'
+                : exerciseLabel(card.exercise);
 
         container.innerHTML = `
             <div class="session-bar">
@@ -180,14 +209,21 @@ export function runSession(container, session, onExit) {
             </div>
 
             <div class="card-view">
-                <div class="row" style="justify-content: space-between; align-items: flex-start">
+                <div class="session-card__head">
                     <p class="prompt-label">${esc(label)}</p>
-                    ${starButton(card.wordId, isFavorite(card.wordId))}
+                    <div class="session-card__tools">
+                        ${canSwitchPrompt ? `
+                            <button type="button" class="prompt-switch" id="prompt-mode">
+                                ${icon(audioPrompt ? 'book' : 'volume', 'icon--sm')}
+                                ${audioPrompt ? 'Перевод текстом' : 'Включить озвучку'}
+                            </button>` : ''}
+                        ${starButton(card.wordId, isFavorite(card.wordId))}
+                    </div>
                 </div>
 
-                ${renderQuestion(card, speechAvailable)}
+                ${renderQuestion(card, audioPrompt)}
 
-                ${!speechAvailable && card.promptLanguage === 'en' && transcription
+                ${!audioPrompt && card.promptLanguage === 'en' && transcription
                     ? `<p class="ipa">${esc(transcription)}</p>` : ''}
 
                 ${hasChoices
@@ -202,7 +238,7 @@ export function runSession(container, session, onExit) {
                                   autocapitalize="off" autocorrect="off" spellcheck="false">
                            <button type="submit" class="btn btn--primary" id="check">Проверить</button>
                        </form>
-                       ${card.answerLength ? `<p class="hint">Подсказка: в слове ${card.answerLength} букв.</p>` : ''}`}
+                       ${card.answerLength ? `<p class="hint">Подсказка: в ответе ${card.answerLength} символов.</p>` : ''}`}
 
                 <div class="row session-actions">
                     <button type="button" class="btn btn--ghost btn--sm" id="dont-know">
@@ -219,12 +255,24 @@ export function runSession(container, session, onExit) {
             toggleStar(event.currentTarget, card.wordId);
         });
 
+        container.querySelector('#prompt-mode')?.addEventListener('click', () => {
+            const nextMode = audioPrompt ? 'translation' : 'audio';
+
+            setListeningMode(nextMode);
+            // Текущая карточка не меняется — перерисовывается только её вопрос.
+            // Так выбор сразу виден, а следующая карточка откроется уже в нём.
+            renderCard();
+            toast(nextMode === 'translation'
+                ? 'Показываем перевод текстом'
+                : 'Вопрос снова озвучивается', 'ok');
+        });
+
         // В мини-аппе своего заголовка нет, и выйти из тренировки можно только
         // прокруткой вверх. Кнопка «назад» у Telegram уже есть — она и
         // выполняет то же действие, что «Прервать».
         showBackButton(exit);
 
-        if (speechAvailable && !card.audioUrl) {
+        if (audioPrompt && !card.audioUrl) {
             const say = (rate) => speak(card.spokenText, rate);
 
             container.querySelector('#listen').addEventListener('click', () => say(SPEECH_RATE));

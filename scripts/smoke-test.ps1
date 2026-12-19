@@ -407,8 +407,17 @@ Write-Step 'Колоды и словарь'
 # Массив от Invoke-RestMethod берётся без @(): в Windows PowerShell 5.1
 # обёртка @() вокруг вызова функции кладёт весь массив одним элементом.
 $decks = Invoke-Api -Method GET -Path '/api/decks'
-Assert-That ($decks.Count -ge 18) "Колод не меньше восемнадцати (получено $($decks.Count))"
-Assert-That ((($decks | Measure-Object -Property totalWords -Sum).Sum) -gt 400) 'В колодах больше четырёхсот слов'
+Assert-That ($decks.Count -ge 21) "Колод не меньше двадцати одной (получено $($decks.Count))"
+Assert-That ((($decks | Measure-Object -Property totalWords -Sum).Sum) -gt 500) 'В колодах больше пятисот карточек'
+
+# Новые колоды уровня A1: базовые слова, готовые фразы и простые предложения.
+# Проверяем, что импорт действительно донёс их до работающего API, а не только
+# что JSON лежит в репозитории.
+$newDecks = @($decks | Where-Object { $_.slug -in @('starter-words', 'first-phrases', 'simple-sentences') })
+Assert-That ($newDecks.Count -eq 3) "Новые колоды загружены (найдено $($newDecks.Count) из 3)"
+$phraseWords = Invoke-Api -Method GET -Path '/api/decks/first-phrases/words'
+Assert-That (@($phraseWords | Where-Object { $_.partOfSpeech -eq 'phrase' }).Count -eq 24) `
+    'Колода «Первые фразы» содержит 24 фразы'
 
 $deck = $decks | Sort-Object slug | Select-Object -First 1
 $deckWords = Invoke-Api -Method GET -Path "/api/decks/$($deck.slug)/words"
@@ -1040,6 +1049,15 @@ Assert-That ($updatesPage -eq 200) "Страница «Что нового» о�
 $updatesBody = (Invoke-WebRequest -Uri "$BaseUrl/js/pages/updates.js" -UseBasicParsing -TimeoutSec 15).Content
 Assert-That ($updatesBody -match [regex]::Escape("version: '$($appVersion.version)'")) `
     "Последняя запись в списке правок — про v$($appVersion.version)"
+
+# Публичная грамматика открывается без входа, а карта сайта ведёт на неё и на
+# новые колоды. Это контракт для человека из поиска, а не только для приложения.
+$grammarPage = Invoke-WebRequest -Uri "$BaseUrl/grammar" -UseBasicParsing -TimeoutSec 15
+Assert-That ($grammarPage.StatusCode -eq 200 -and $grammarPage.Content -match 'Present Simple' `
+    -and $grammarPage.Content -match 'Past Simple') 'Страница грамматики открывается без входа'
+$sitemapXml = Invoke-WebRequest -Uri "$BaseUrl/sitemap.xml" -UseBasicParsing -TimeoutSec 15
+Assert-That ($sitemapXml.Content -match '/grammar' -and $sitemapXml.Content -match '/decks/first-phrases') `
+    'В карте сайта есть грамматика и новые колоды'
 
 # --- Итог ------------------------------------------------------------------
 Write-Host ''

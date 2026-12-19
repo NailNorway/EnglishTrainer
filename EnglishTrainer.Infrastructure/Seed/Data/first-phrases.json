@@ -1,0 +1,536 @@
+{
+  "slug": "first-phrases",
+  "title": "Первые фразы",
+  "description": "Простые фразы для приветствия, знакомства и просьб",
+  "sortOrder": 20,
+  "words": [
+    {
+      "lemma": "good morning",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "доброе утро",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Good morning! It is a beautiful day.",
+          "textRu": "Доброе утро! Сегодня прекрасный день.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "good evening",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "добрый вечер",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Good evening! Welcome to our home.",
+          "textRu": "Добрый вечер! Добро пожаловать в наш дом.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "good night",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "спокойной ночи",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Good night! Sleep well.",
+          "textRu": "Спокойной ночи! Хорошего сна.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "see you soon",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "до скорой встречи",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I will miss you. See you soon!",
+          "textRu": "Я буду скучать. До скорой встречи!",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "nice to see you",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "рад тебя видеть",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Hi, Lena! Nice to see you again.",
+          "textRu": "Привет, Лена! Рад снова тебя видеть.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "good luck",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "удачи",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Good luck with your exam!",
+          "textRu": "Удачи на экзамене!",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "congratulations",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "поздравляю, поздравления",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Congratulations! You did a great job.",
+          "textRu": "Поздравляю! Ты отлично справился.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "what is your name",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "как тебя зовут?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Hello! What is your name?",
+          "textRu": "Привет! Как тебя зовут?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my name is anna",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "меня зовут Анна",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My name is Anna. I am from Russia.",
+          "textRu": "Меня зовут Анна. Я из России.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "where are you from",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "откуда ты?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Where are you from? I am from Moscow.",
+          "textRu": "Откуда ты? Я из Москвы.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i am from russia",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я из России",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am from Russia, but I live in Turkey now.",
+          "textRu": "Я из России, но сейчас живу в Турции.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "do you speak english",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "ты говоришь по-английски?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Excuse me, do you speak English?",
+          "textRu": "Извините, вы говорите по-английски?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i speak a little english",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я немного говорю по-английски",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I speak a little English, but I want to learn more.",
+          "textRu": "Я немного говорю по-английски, но хочу узнать больше.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i am learning english",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я учу английский",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am learning English to travel.",
+          "textRu": "Я учу английский, чтобы путешествовать.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i do not know",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я не знаю",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Sorry, I do not know the answer.",
+          "textRu": "Извините, я не знаю ответа.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i need help",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "мне нужна помощь",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Excuse me, I need help with my ticket.",
+          "textRu": "Извините, мне нужна помощь с билетом.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "one moment, please",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "одну минуту, пожалуйста",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "One moment, please. I will check the time.",
+          "textRu": "Одну минуту, пожалуйста. Я посмотрю время.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "could you repeat that",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "не могли бы вы это повторить?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Sorry, I did not catch that. Could you repeat that?",
+          "textRu": "Извините, я не расслышал. Не могли бы вы повторить?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "please speak slowly",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "пожалуйста, говорите медленнее",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am a beginner. Please speak slowly.",
+          "textRu": "Я новичок. Пожалуйста, говорите медленнее.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "what does this mean",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "что это значит?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I see the word on the sign. What does this mean?",
+          "textRu": "Я вижу слово на табличке. Что это значит?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "how do you say this in english",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "как это сказать по-английски?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "How do you say this in English? I want to learn the word.",
+          "textRu": "Как это сказать по-английски? Я хочу выучить это слово.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i am fine, thank you",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "у меня всё хорошо, спасибо",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am fine, thank you. And you?",
+          "textRu": "У меня всё хорошо, спасибо. А ты?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "how about you",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "а ты? а как насчёт тебя?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I like coffee. How about you?",
+          "textRu": "Мне нравится кофе. А ты?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "have a nice evening",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "хорошего вечера",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Goodbye and have a nice evening!",
+          "textRu": "До свидания, хорошего вечера!",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    }
+  ]
+}

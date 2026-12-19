@@ -1,0 +1,624 @@
+{
+  "slug": "simple-sentences",
+  "title": "Простые предложения",
+  "description": "Короткие предложения о себе, семье и повседневной жизни",
+  "sortOrder": 21,
+  "words": [
+    {
+      "lemma": "i am a student",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я студент(ка)",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am a student at a small college.",
+          "textRu": "Я студент небольшого колледжа.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i am happy today",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я сегодня счастлив(а)",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am happy today because I passed my exam.",
+          "textRu": "Я сегодня счастлив, потому что сдал экзамен.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "she is my best friend",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "она моя лучшая подруга",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "She is my best friend, and we talk every day.",
+          "textRu": "Она моя лучшая подруга, и мы болтаем каждый день.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "they are at home now",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "они сейчас дома",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "They are at home now, so we can visit them.",
+          "textRu": "Они сейчас дома, поэтому мы можем зайти к ним.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my family is small",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "моя семья небольшая",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My family is small: only my parents, my sister and me.",
+          "textRu": "Моя семья небольшая: только родители, сестра и я.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i have a brother",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "у меня есть брат",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I have a brother, and he is older than me.",
+          "textRu": "У меня есть брат, и он старше меня.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i have a cat",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "у меня есть кошка",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I have a cat, and her name is Luna.",
+          "textRu": "У меня есть кошка, и её зовут Луна.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i live in a big city",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я живу в большом городе",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I live in a big city with my family.",
+          "textRu": "Я живу в большом городе со своей семьёй.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my mother is a teacher",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "моя мама — учительница",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My mother is a teacher at a primary school.",
+          "textRu": "Моя мама — учительница в начальной школе.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my father works in a bank",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "мой папа работает в банке",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My father works in a bank near our house.",
+          "textRu": "Мой папа работает в банке рядом с нашим домом.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my sister goes to school",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "моя сестра ходит в школу",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My sister goes to school by bus.",
+          "textRu": "Моя сестра ездит в школу на автобусе.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i get up at seven",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я встаю в семь часов",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I get up at seven and make breakfast.",
+          "textRu": "Я встаю в семь и готовлю завтрак.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i drink coffee every morning",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я пью кофе каждое утро",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I drink coffee every morning before work.",
+          "textRu": "Я пью кофе каждое утро перед работой.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "she likes tea",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "она любит чай",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "She likes tea with lemon and honey.",
+          "textRu": "Она любит чай с лимоном и мёдом.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "we have dinner together",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "мы ужинаем вместе",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "We have dinner together at seven o'clock.",
+          "textRu": "Мы ужинаем вместе в семь часов.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "he reads books in the evening",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "он читает книги вечером",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "He reads books in the evening after work.",
+          "textRu": "Он читает книги вечером после работы.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i go to work by bus",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я езжу на работу на автобусе",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I go to work by bus because I live far away.",
+          "textRu": "Я езжу на работу на автобусе, потому что живу далеко.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "the weather is nice today",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "сегодня хорошая погода",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "The weather is nice today, so let us go outside.",
+          "textRu": "Сегодня хорошая погода, поэтому пойдём на улицу.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "it is raining now",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "сейчас идёт дождь",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "It is raining now, so take an umbrella.",
+          "textRu": "Сейчас идёт дождь, поэтому возьми зонт.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i learn english every day",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я учу английский каждый день",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I learn English every day to speak with my friends.",
+          "textRu": "Я учу английский каждый день, чтобы говорить с друзьями.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "my friend speaks english well",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "мой друг хорошо говорит по-английски",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My friend speaks English well because he lived in London.",
+          "textRu": "Мой друг хорошо говорит по-английски, потому что жил в Лондоне.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "we walk in the park on sundays",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "по воскресеньям мы гуляем в парке",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "We walk in the park on Sundays when the weather is good.",
+          "textRu": "По воскресеньям мы гуляем в парке, когда погода хорошая.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i was at home yesterday",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "вчера я был(а) дома",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I was at home yesterday because I felt tired.",
+          "textRu": "Вчера я был дома, потому что чувствовал усталость.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "we went to the cinema last week",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "на прошлой неделе мы ходили в кино",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "We went to the cinema last week and watched a comedy.",
+          "textRu": "На прошлой неделе мы ходили в кино и смотрели комедию.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i did not sleep well last night",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "прошлой ночью я плохо спал(а)",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I did not sleep well last night, so I am tired today.",
+          "textRu": "Прошлой ночью я плохо спал, поэтому сегодня устал.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "do you want to go for a walk",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "хочешь пойти погулять?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "It is a nice evening. Do you want to go for a walk?",
+          "textRu": "Хороший вечер. Хочешь пойти погулять?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "where do you live",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "где ты живёшь?",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Where do you live? Is it far from here?",
+          "textRu": "Где ты живёшь? Это далеко отсюда?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "i like to read before bed",
+      "partOfSpeech": "phrase",
+      "ipaUk": null,
+      "ipaUs": null,
+      "level": "A1",
+      "translations": [
+        {
+          "text": "я люблю читать перед сном",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I like to read before bed to relax.",
+          "textRu": "Я люблю читать перед сном, чтобы расслабиться.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    }
+  ]
+}

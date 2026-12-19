@@ -1,0 +1,391 @@
+@page "/grammar"
+@model EnglishTrainer.Api.Pages.GrammarModel
+
+<nav class="crumbs" aria-label="Навигационная цепочка">
+    <a href="/">Главная</a>
+    <span aria-hidden="true">›</span>
+    <span>Грамматика</span>
+</nav>
+
+<header class="grammar-hero">
+    <p class="grammar-kicker">Грамматика без лишней теории</p>
+    <h1>Английская грамматика простыми словами</h1>
+    <p class="lead">
+        Четыре темы, с которых начинается почти любая фраза: <b>to be</b>,
+        Present Simple, Past Simple, а ещё отрицания и вопросы. Короткие формулы,
+        понятные примеры и проверка себя — ничего заучивать заранее не нужно.
+    </p>
+    <nav class="grammar-toc" aria-label="Темы грамматики">
+        <a href="#to-be">1. To be</a>
+        <a href="#present-simple">2. Present Simple</a>
+        <a href="#past-simple">3. Past Simple</a>
+        <a href="#negatives-questions">4. Отрицания и вопросы</a>
+        <a href="#self-check">Проверить себя</a>
+    </nav>
+</header>
+
+<section class="grammar-section" id="to-be">
+    <div class="grammar-heading">
+        <span class="grammar-number">01</span>
+        <div>
+            <h2>Глагол to be: am, is, are</h2>
+            <p>В русском языке мы говорим «Я студент» без глагола. В английском он обязателен: <b>I am a student.</b></p>
+        </div>
+    </div>
+
+    <div class="grammar-formula" aria-label="Формула">
+        <span>Кто?</span><b>+</b><span>am / is / are</span><b>+</b><span>кто это, где находится или какой</span>
+    </div>
+
+    <div class="grammar-two-col">
+        <div class="grammar-panel">
+            <h3>Кто с какой формой</h3>
+            <table class="grammar-table">
+                <thead>
+                    <tr>
+                        <th>Кто</th>
+                        <th>Сейчас</th>
+                        <th>Раньше</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>I</td><td><b>am</b></td><td><b>was</b></td></tr>
+                    <tr><td>he / she / it</td><td><b>is</b></td><td><b>was</b></td></tr>
+                    <tr><td>you / we / they</td><td><b>are</b></td><td><b>were</b></td></tr>
+                </tbody>
+            </table>
+            <p class="grammar-small">
+                Короткие формы: I'm, he's, she's, it's, we're, you're, they're.
+                Отрицания: isn't, aren't, wasn't, weren't.
+            </p>
+        </div>
+
+        <div class="grammar-panel">
+            <h3>Примеры</h3>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I am a student.</span><span class="grammar-ru">Я студент(ка).</span></div>
+                    <button type="button" class="grammar-say" data-say="I am a student." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">She is at home.</span><span class="grammar-ru">Она дома.</span></div>
+                    <button type="button" class="grammar-say" data-say="She is at home." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">They are friends.</span><span class="grammar-ru">Они друзья.</span></div>
+                    <button type="button" class="grammar-say" data-say="They are friends." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I was at home yesterday.</span><span class="grammar-ru">Вчера я был(а) дома.</span></div>
+                    <button type="button" class="grammar-say" data-say="I was at home yesterday." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">We were at work.</span><span class="grammar-ru">Мы были на работе.</span></div>
+                    <button type="button" class="grammar-say" data-say="We were at work." hidden>Прослушать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grammar-note">
+        <b>Запомните:</b> «I am», «he is», «they are» — глагол <b>to be</b> здесь не переводится отдельным словом,
+        но пропускать его нельзя. <span class="grammar-wrong">I student.</span> →
+        <span class="grammar-right">I am a student.</span>
+    </div>
+</section>
+
+<section class="grammar-section" id="present-simple">
+    <div class="grammar-heading">
+        <span class="grammar-number">02</span>
+        <div>
+            <h2>Present Simple: настоящее простое</h2>
+            <p>Когда говорим о привычках, фактах и том, что происходит регулярно: <b>every day, usually, often, never</b>.</p>
+        </div>
+    </div>
+
+    <div class="grammar-formula" aria-label="Формула">
+        <span>I / you / we / they</span><b>+</b><span>глагол</span>
+        <span class="grammar-formula__or">или</span>
+        <span>he / she / it</span><b>+</b><span>глагол + -s / -es</span>
+    </div>
+
+    <div class="grammar-two-col">
+        <div class="grammar-panel">
+            <h3>Утверждение</h3>
+            <table class="grammar-table">
+                <thead>
+                    <tr><th>Кто</th><th>Форма</th><th>Пример</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>I / you / we / they</td><td><b>work</b></td><td>I work from home.</td></tr>
+                    <tr><td>he / she / it</td><td><b>works</b></td><td>She works from home.</td></tr>
+                </tbody>
+            </table>
+            <ul class="grammar-list">
+                <li>Обычно просто добавляем <b>-s</b>: work → works, read → reads.</li>
+                <li>После <b>-s, -sh, -ch, -x, -o</b> — <b>-es</b>: go → goes, watch → watches.</li>
+                <li>Согласная + <b>y</b> меняется на <b>ies</b>: study → studies.</li>
+                <li>Исключения: <b>have → has</b>, <b>do → does</b>.</li>
+            </ul>
+        </div>
+
+        <div class="grammar-panel">
+            <h3>Примеры</h3>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I drink coffee every morning.</span><span class="grammar-ru">Я пью кофе каждое утро.</span></div>
+                    <button type="button" class="grammar-say" data-say="I drink coffee every morning." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">She works from home.</span><span class="grammar-ru">Она работает из дома.</span></div>
+                    <button type="button" class="grammar-say" data-say="She works from home." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">My brother goes to school.</span><span class="grammar-ru">Мой брат ходит в школу.</span></div>
+                    <button type="button" class="grammar-say" data-say="My brother goes to school." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">The train leaves at nine.</span><span class="grammar-ru">Поезд отправляется в девять.</span></div>
+                    <button type="button" class="grammar-say" data-say="The train leaves at nine." hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">
+                Подсказки времени: <b>every day</b> (каждый день), <b>usually</b> (обычно),
+                <b>often</b> (часто), <b>sometimes</b> (иногда), <b>never</b> (никогда).
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="grammar-section" id="past-simple">
+    <div class="grammar-heading">
+        <span class="grammar-number">03</span>
+        <div>
+            <h2>Past Simple: прошедшее простое</h2>
+            <p>Когда действие уже закончилось: <b>yesterday, last week, two days ago, in 2020</b>.</p>
+        </div>
+    </div>
+
+    <div class="grammar-formula" aria-label="Формула">
+        <span>Кто?</span><b>+</b><span>глагол во второй форме (V2)</span>
+        <span class="grammar-formula__or">work → worked, go → went</span>
+    </div>
+
+    <div class="grammar-two-col">
+        <div class="grammar-panel">
+            <h3>Правильные глаголы: + -ed</h3>
+            <ul class="grammar-list">
+                <li>work → <b>worked</b>, open → <b>opened</b>;</li>
+                <li>live → <b>lived</b> (немая <b>e</b> не удваивается);</li>
+                <li>study → <b>studied</b> (согласная + y → ied);</li>
+                <li>stop → <b>stopped</b> (короткий слог с согласной удваивается).</li>
+            </ul>
+
+            <h3>Неправильные: форму нужно запомнить</h3>
+            <table class="grammar-table">
+                <thead>
+                    <tr><th>Сейчас</th><th>Раньше</th><th>Сейчас</th><th>Раньше</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>be</td><td><b>was / were</b></td><td>have</td><td><b>had</b></td></tr>
+                    <tr><td>go</td><td><b>went</b></td><td>do</td><td><b>did</b></td></tr>
+                    <tr><td>see</td><td><b>saw</b></td><td>come</td><td><b>came</b></td></tr>
+                    <tr><td>eat</td><td><b>ate</b></td><td>drink</td><td><b>drank</b></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grammar-panel">
+            <h3>Примеры</h3>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I worked from home yesterday.</span><span class="grammar-ru">Вчера я работал(а) из дома.</span></div>
+                    <button type="button" class="grammar-say" data-say="I worked from home yesterday." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">We went to the cinema last week.</span><span class="grammar-ru">На прошлой неделе мы ходили в кино.</span></div>
+                    <button type="button" class="grammar-say" data-say="We went to the cinema last week." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">She saw her friend on Monday.</span><span class="grammar-ru">В понедельник она виделась с другом.</span></div>
+                    <button type="button" class="grammar-say" data-say="She saw her friend on Monday." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">They were at home yesterday.</span><span class="grammar-ru">Вчера они были дома.</span></div>
+                    <button type="button" class="grammar-say" data-say="They were at home yesterday." hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">
+                Подсказки времени: <b>yesterday</b> (вчера), <b>last week</b> (на прошлой неделе),
+                <b>two days ago</b> (два дня назад), <b>in 2020</b> (в 2020 году).
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="grammar-section" id="negatives-questions">
+    <div class="grammar-heading">
+        <span class="grammar-number">04</span>
+        <div>
+            <h2>Отрицания и вопросы</h2>
+            <p>Главное правило: <b>to be</b> справляется сам, а Simple-временам нужен помощник <b>do / does / did</b>.</p>
+        </div>
+    </div>
+
+    <div class="grammar-cards">
+        <article class="grammar-panel">
+            <h3>To be: am / is / are, was / were</h3>
+            <p class="grammar-pattern"><b>Отрицание:</b> кто + am/is/are/was/were + <b>not</b></p>
+            <p class="grammar-pattern"><b>Вопрос:</b> am/is/are/was/were + кто + ...?</p>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I am not tired.</span><span class="grammar-ru">Я не устал(а).</span></div>
+                    <button type="button" class="grammar-say" data-say="I am not tired." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Are you ready?</span><span class="grammar-ru">Ты готов(а)?</span></div>
+                    <button type="button" class="grammar-say" data-say="Are you ready?" hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Where is she?</span><span class="grammar-ru">Где она?</span></div>
+                    <button type="button" class="grammar-say" data-say="Where is she?" hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">Помощник do здесь не нужен: <span class="grammar-wrong">Do you be ready?</span> → <span class="grammar-right">Are you ready?</span></p>
+        </article>
+
+        <article class="grammar-panel">
+            <h3>Present Simple: do / does</h3>
+            <p class="grammar-pattern"><b>Отрицание:</b> кто + do/does + <b>not</b> + глагол</p>
+            <p class="grammar-pattern"><b>Вопрос:</b> do/does + кто + глагол ...?</p>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">She does not like coffee.</span><span class="grammar-ru">Она не любит кофе.</span></div>
+                    <button type="button" class="grammar-say" data-say="She does not like coffee." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Do you speak English?</span><span class="grammar-ru">Ты говоришь по-английски?</span></div>
+                    <button type="button" class="grammar-say" data-say="Do you speak English?" hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">What does he do?</span><span class="grammar-ru">Чем он занимается?</span></div>
+                    <button type="button" class="grammar-say" data-say="What does he do?" hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">После <b>does</b> основной глагол — без <b>-s</b>: <span class="grammar-wrong">Does she likes?</span> → <span class="grammar-right">Does she like?</span></p>
+        </article>
+
+        <article class="grammar-panel">
+            <h3>Past Simple: did</h3>
+            <p class="grammar-pattern"><b>Отрицание:</b> кто + did + <b>not</b> + глагол</p>
+            <p class="grammar-pattern"><b>Вопрос:</b> did + кто + глагол ...?</p>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">I did not go out yesterday.</span><span class="grammar-ru">Вчера я никуда не выходил(а).</span></div>
+                    <button type="button" class="grammar-say" data-say="I did not go out yesterday." hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Did she call you?</span><span class="grammar-ru">Она тебе звонила?</span></div>
+                    <button type="button" class="grammar-say" data-say="Did she call you?" hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Where did you go?</span><span class="grammar-ru">Куда ты ходил(а)?</span></div>
+                    <button type="button" class="grammar-say" data-say="Where did you go?" hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">После <b>did</b> глагол возвращается в начальную форму: <span class="grammar-wrong">Did she went?</span> → <span class="grammar-right">Did she go?</span></p>
+        </article>
+
+        <article class="grammar-panel">
+            <h3>Вопрос со специальным словом</h3>
+            <p class="grammar-pattern">
+                <b>What / Where / When / Why / How</b> + помощник + кто + глагол + ...?
+            </p>
+            <div class="grammar-examples">
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Where do you live?</span><span class="grammar-ru">Где ты живёшь?</span></div>
+                    <button type="button" class="grammar-say" data-say="Where do you live?" hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">Why did he leave?</span><span class="grammar-ru">Почему он ушёл?</span></div>
+                    <button type="button" class="grammar-say" data-say="Why did he leave?" hidden>Прослушать</button>
+                </div>
+                <div class="grammar-example">
+                    <div><span class="grammar-en">How often does she study?</span><span class="grammar-ru">Как часто она занимается?</span></div>
+                    <button type="button" class="grammar-say" data-say="How often does she study?" hidden>Прослушать</button>
+                </div>
+            </div>
+            <p class="grammar-small">
+                С <b>to be</b> специальное слово ставится перед ним: <b>Where is she?</b>, а не «Where she is?».
+            </p>
+        </article>
+    </div>
+
+    <div class="grammar-short-answers">
+        <h3>Короткие ответы</h3>
+        <table class="grammar-table">
+            <thead>
+                <tr><th>Вопрос</th><th>Да</th><th>Нет</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Are you tired?</td><td>Yes, I am.</td><td>No, I'm not.</td></tr>
+                <tr><td>Do you speak English?</td><td>Yes, I do.</td><td>No, I don't.</td></tr>
+                <tr><td>Does she work here?</td><td>Yes, she does.</td><td>No, she doesn't.</td></tr>
+                <tr><td>Did they call you?</td><td>Yes, they did.</td><td>No, they didn't.</td></tr>
+            </tbody>
+        </table>
+        <p class="grammar-small">В коротком ответе повторяем вспомогательный глагол: <b>Yes, I do.</b>, а не просто «Yes».</p>
+    </div>
+</section>
+
+<section class="grammar-section" id="self-check">
+    <div class="grammar-heading">
+        <span class="grammar-number">05</span>
+        <div>
+            <h2>Проверьте себя</h2>
+            <p>Сначала ответьте сами, затем откройте подсказку. Ошибка — не провал, а подсказка, что повторить.</p>
+        </div>
+    </div>
+
+    <div class="grammar-check-list">
+        <details class="grammar-check">
+            <summary>My sister ___ a doctor. <span>Вставьте am, is или are.</span></summary>
+            <p><b>is</b> — My sister is a doctor. («Она» — это he / she / it.)</p>
+        </details>
+        <details class="grammar-check">
+            <summary>I ___ at home yesterday. <span>Вставьте was или were.</span></summary>
+            <p><b>was</b> — I was at home yesterday. (С «I» в прошедшем времени — was.)</p>
+        </details>
+        <details class="grammar-check">
+            <summary>He likes tea. <span>Сделайте предложение отрицательным.</span></summary>
+            <p><b>He does not like tea.</b> или <b>He doesn't like tea.</b> После does глагол без -s.</p>
+        </details>
+        <details class="grammar-check">
+            <summary>You speak English. <span>Сделайте вопрос.</span></summary>
+            <p><b>Do you speak English?</b> Present Simple, с «you» используем do.</p>
+        </details>
+        <details class="grammar-check">
+            <summary>She went to work. <span>Сделайте вопрос.</span></summary>
+            <p><b>Did she go to work?</b> После did — начальная форма go, а не went.</p>
+        </details>
+        <details class="grammar-check">
+            <summary>Where ___ you live? <span>Вставьте do, does или did.</span></summary>
+            <p><b>do</b> — Where do you live? Говорим о настоящем, с «you» используем do.</p>
+        </details>
+    </div>
+</section>
+
+<section class="cta grammar-cta">
+    <h2>Теперь — в тренажёр</h2>
+    <p>
+        Грамматика помогает понять правило, а слова и фразы остаются в памяти,
+        когда вы вспоминаете их в коротких сессиях. Начните с колоды «Первые слова»
+        или «Простые предложения».
+    </p>
+    <p class="grammar-cta__actions">
+        <a class="button" href="/">Открыть тренажёр</a>
+        <a class="button button--ghost" href="/decks">Слова по темам</a>
+    </p>
+</section>
+
+<script type="module" src="/js/grammar-page.js"></script>

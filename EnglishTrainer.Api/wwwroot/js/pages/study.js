@@ -9,7 +9,7 @@ import {
 } from '../ui.js';
 import { canSpeak, speak } from '../speech.js';
 import { runSession, stopSession } from '../session.js';
-import { confirmAction } from '../telegram.js';
+import { confirmAction, isTelegram, openExternal } from '../telegram.js';
 
 export async function render(container, context) {
     await showDecks(container, context);
@@ -51,6 +51,8 @@ async function showDecks(container, context) {
                     </button>
                 </div>` : ''}
 
+            ${grammarCta()}
+
             <div class="stat-grid">
                 ${statTile(summary.learnedCards, 'выучено', 'accent', '/words/learned')}
                 ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
@@ -78,6 +80,15 @@ async function showDecks(container, context) {
                 runSession(container, active, (reason) => afterSession(container, context, reason));
             });
         }
+
+        // Внутри Telegram переход на публичную страницу лучше открыть во внешнем
+        // браузере: там остаётся кнопка «назад» и не теряется сессия мини-аппа.
+        container.querySelector('#grammar-link')?.addEventListener('click', (event) => {
+            if (isTelegram()) {
+                event.preventDefault();
+                openExternal(`${location.origin}/grammar`);
+            }
+        });
 
         container.querySelectorAll('[data-start]').forEach((button) => {
             button.addEventListener('click', () => startSession(container, context, Number(button.dataset.start)));
@@ -178,6 +189,24 @@ function statTile(value, label, modifier = '', href = '') {
     return href
         ? `<a class="${className}" href="${href}">${inner}</a>`
         : `<div class="${className}">${inner}</div>`;
+}
+
+/**
+ * Вход в грамматику с главного экрана тренировки.
+ *
+ * Отдельная ссылка на публичную страницу: она открыта и без входа, а в
+ * приложении её не прячем за меню, потому что это следующий шаг после колод.
+ */
+function grammarCta() {
+    return `
+        <a class="grammar-cta" id="grammar-link" href="/grammar">
+            <span class="grammar-cta__icon">${icon('bulb')}</span>
+            <span class="grammar-cta__body">
+                <b>Грамматика без лишней теории</b>
+                <span>To be, Present Simple, Past Simple, отрицания и вопросы — коротко и с примерами.</span>
+            </span>
+            <span class="grammar-cta__arrow">Открыть →</span>
+        </a>`;
 }
 
 function deckCard(deck) {
