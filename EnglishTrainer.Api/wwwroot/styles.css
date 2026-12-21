@@ -1537,9 +1537,15 @@ body.is-telegram .topbar__theme { display: none; }
 /* Ссылка на каталог тем — главный путь к бесплатному контенту с главной.
    Оформлена заметнее, чем ссылка на историю обновлений: это не служебная
    подпись, а вход в раздел, ради которого человек и пришёл из поиска. */
-.home__catalog {
+.home__resources {
     justify-self: center;
-    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.home__catalog {
     padding: 9px 16px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -1752,5 +1758,130 @@ body.is-telegram .topbar__theme { display: none; }
     .word-row__side {
         flex-wrap: wrap;
         justify-content: flex-end;
+    }
+}
+
+/* ── Грамматика и выбор озвучки (v1.4.0) ───────────────────────────────── */
+
+/* Вход в грамматику с экрана тренировки. */
+.grammar-cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 15px 17px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+.grammar-cta:hover {
+    border-color: var(--brand);
+    color: var(--ink);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+.grammar-cta:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.grammar-cta__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.grammar-cta__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.grammar-cta__body b {
+    font-size: 15px;
+}
+
+.grammar-cta__body span {
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+.grammar-cta__arrow {
+    flex: 0 0 auto;
+    color: var(--brand);
+    font-size: 13.5px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* Кнопка «Перевод текстом» рядом со звёздочкой в заголовке карточки. */
+.session-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.session-card__head .prompt-label {
+    margin-bottom: 0;
+    padding-top: 6px;
+}
+
+.session-card__tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.prompt-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--brand);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: right;
+}
+
+.prompt-switch:hover {
+    background: var(--brand-soft);
+}
+
+.prompt-switch:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+}
+
+.speech-settings__actions {
+    margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+    .grammar-cta__arrow {
+        display: none;
     }
 }

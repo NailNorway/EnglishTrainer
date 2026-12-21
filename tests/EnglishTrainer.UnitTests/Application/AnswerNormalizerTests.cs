@@ -56,9 +56,21 @@ public sealed class AnswerNormalizerTests
     // Дефис и апостроф пишут и слитно, и раздельно.
     [InlineData("well known", "well-known", "известный")]
     [InlineData("dont", "don't", "не делать")]
+    // Полные фразы и предложения из новых колод: сокращение и полная форма —
+    // два правильных способа записать один и тот же ответ.
+    [InlineData("I am learning English.", "I'm learning English.", "Я учу английский")]
+    [InlineData("He does not like coffee.", "He doesn't like coffee.", "Он не любит кофе")]
+    [InlineData("We did not go out.", "We didn't go out.", "Мы не выходили")]
+    [InlineData("There is a cat on the sofa.", "There's a cat on the sofa.", "На диване кот")]
+    [InlineData("She cannot come today.", "She can't come today.", "Она не может прийти сегодня")]
+    [InlineData("Let us go home.", "Let's go home.", "Пойдём домой")]
     public void Matches_AcceptsAnswerInAnyAcceptedVariant(
         string answer, string firstAccepted, string secondAccepted) =>
         Assert.True(AnswerNormalizer.Matches(answer, [firstAccepted, secondAccepted]));
+
+    [Fact]
+    public void Matches_DoesNotTreatPossessiveItsAsContraction() =>
+        Assert.False(AnswerNormalizer.Matches("its", ["it's"]));
 
     [Fact]
     public void Matches_RejectsUnrelatedAnswer() =>

@@ -1,0 +1,680 @@
+{
+  "slug": "starter-words",
+  "title": "Первые слова",
+  "description": "Самые нужные слова для знакомства и простых разговоров",
+  "sortOrder": 19,
+  "words": [
+    {
+      "lemma": "hello",
+      "partOfSpeech": "phrase",
+      "ipaUk": "/həˈləʊ/",
+      "ipaUs": "/həˈloʊ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "привет, здравствуйте",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Hello! My name is Anna.",
+          "textRu": "Привет! Меня зовут Анна.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "She said hello and smiled.",
+          "textRu": "Она поздоровалась и улыбнулась.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "goodbye",
+      "partOfSpeech": "phrase",
+      "ipaUk": "/ˌɡʊdˈbaɪ/",
+      "ipaUs": "/ˌɡʊdˈbaɪ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "до свидания, пока",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Goodbye! See you tomorrow.",
+          "textRu": "До свидания! Увидимся завтра.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "He waved goodbye at the door.",
+          "textRu": "Он помахал на прощание у двери.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "friend",
+      "partOfSpeech": "noun",
+      "ipaUk": "/frend/",
+      "ipaUs": "/frend/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "друг",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Tom is my best friend.",
+          "textRu": "Том — мой лучший друг.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "I met a new friend at school.",
+          "textRu": "Я познакомился с новым другом в школе.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "name",
+      "partOfSpeech": "noun",
+      "ipaUk": "/neɪm/",
+      "ipaUs": "/neɪm/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "имя, название",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My name is Alex.",
+          "textRu": "Меня зовут Алекс.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Please write your name here.",
+          "textRu": "Пожалуйста, напишите здесь своё имя.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "family",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈfæməli/",
+      "ipaUs": "/ˈfæməli/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "семья",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My family is small.",
+          "textRu": "Моя семья небольшая.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "We have dinner with family every Sunday.",
+          "textRu": "Мы ужинаем с семьёй каждое воскресенье.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "mother",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈmʌðə/",
+      "ipaUs": "/ˈmʌðər/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "мама, мать",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My mother is a teacher.",
+          "textRu": "Моя мама — учительница.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Her mother likes tea.",
+          "textRu": "Её мама любит чай.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "father",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈfɑːðə/",
+      "ipaUs": "/ˈfɑːðər/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "папа, отец",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "My father works in a bank.",
+          "textRu": "Мой папа работает в банке.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "His father is at home.",
+          "textRu": "Его отец дома.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "sister",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈsɪstə/",
+      "ipaUs": "/ˈsɪstər/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "сестра",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "This is my little sister.",
+          "textRu": "Это моя младшая сестра.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "My sister goes to school.",
+          "textRu": "Моя сестра ходит в школу.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "brother",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈbrʌðə/",
+      "ipaUs": "/ˈbrʌðər/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "брат",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I have one brother.",
+          "textRu": "У меня есть один брат.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Her brother is ten years old.",
+          "textRu": "Её брату десять лет.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "home",
+      "partOfSpeech": "noun",
+      "ipaUk": "/həʊm/",
+      "ipaUs": "/hoʊm/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "дом, родной дом",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I am at home now.",
+          "textRu": "Я сейчас дома.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Welcome to our home!",
+          "textRu": "Добро пожаловать в наш дом!",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "water",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈwɔːtə/",
+      "ipaUs": "/ˈwɔːtər/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "вода",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Can I have a glass of water?",
+          "textRu": "Можно мне стакан воды?",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Please drink more water.",
+          "textRu": "Пожалуйста, пей больше воды.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "food",
+      "partOfSpeech": "noun",
+      "ipaUk": "/fuːd/",
+      "ipaUs": "/fuːd/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "еда",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "The food is very good here.",
+          "textRu": "Здесь очень вкусная еда.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "We buy food at the market.",
+          "textRu": "Мы покупаем продукты на рынке.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "tea",
+      "partOfSpeech": "noun",
+      "ipaUk": "/tiː/",
+      "ipaUs": "/tiː/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "чай",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I drink tea in the morning.",
+          "textRu": "Я пью чай утром.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Would you like some tea?",
+          "textRu": "Хочешь немного чаю?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "coffee",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈkɒfi/",
+      "ipaUs": "/ˈkɔːfi/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "кофе",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "She likes coffee with milk.",
+          "textRu": "Ей нравится кофе с молоком.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "We meet for coffee after work.",
+          "textRu": "Мы встречаемся за кофе после работы.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "morning",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈmɔːnɪŋ/",
+      "ipaUs": "/ˈmɔːrnɪŋ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "утро",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I get up early in the morning.",
+          "textRu": "Я встаю рано утром.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Good morning! How are you?",
+          "textRu": "Доброе утро! Как ты?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "evening",
+      "partOfSpeech": "noun",
+      "ipaUk": "/ˈiːvnɪŋ/",
+      "ipaUs": "/ˈiːvnɪŋ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "вечер",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "In the evening I read a book.",
+          "textRu": "Вечером я читаю книгу.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "We had a quiet evening at home.",
+          "textRu": "Мы провели тихий вечер дома.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "today",
+      "partOfSpeech": "adverb",
+      "ipaUk": "/təˈdeɪ/",
+      "ipaUs": "/təˈdeɪ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "сегодня",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Today is a good day.",
+          "textRu": "Сегодня хороший день.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "What are you doing today?",
+          "textRu": "Что ты делаешь сегодня?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "tomorrow",
+      "partOfSpeech": "adverb",
+      "ipaUk": "/təˈmɒrəʊ/",
+      "ipaUs": "/təˈmɑːroʊ/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "завтра",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "See you tomorrow!",
+          "textRu": "До завтра!",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "I will call you tomorrow.",
+          "textRu": "Я позвоню тебе завтра.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "love",
+      "partOfSpeech": "verb",
+      "ipaUk": "/lʌv/",
+      "ipaUs": "/lʌv/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "любить",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I love my family.",
+          "textRu": "Я люблю свою семью.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "We love walking in the park.",
+          "textRu": "Мы любим гулять в парке.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "help",
+      "partOfSpeech": "verb",
+      "ipaUk": "/help/",
+      "ipaUs": "/help/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "помогать",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "Can you help me, please?",
+          "textRu": "Можешь помочь мне, пожалуйста?",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "I help my mother at home.",
+          "textRu": "Я помогаю маме дома.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "speak",
+      "partOfSpeech": "verb",
+      "ipaUk": "/spiːk/",
+      "ipaUs": "/spiːk/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "говорить, разговаривать",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I speak a little English.",
+          "textRu": "Я немного говорю по-английски.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Please speak more slowly.",
+          "textRu": "Пожалуйста, говорите медленнее.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "understand",
+      "partOfSpeech": "verb",
+      "ipaUk": "/ˌʌndəˈstænd/",
+      "ipaUs": "/ˌʌndərˈstænd/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "понимать",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I understand your question.",
+          "textRu": "Я понимаю ваш вопрос.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Sorry, I do not understand.",
+          "textRu": "Извините, я не понимаю.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "like",
+      "partOfSpeech": "verb",
+      "ipaUk": "/laɪk/",
+      "ipaUs": "/laɪk/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "нравиться, любить",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I like green tea.",
+          "textRu": "Мне нравится зелёный чай.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Do you like this song?",
+          "textRu": "Тебе нравится эта песня?",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    },
+    {
+      "lemma": "learn",
+      "partOfSpeech": "verb",
+      "ipaUk": "/lɜːn/",
+      "ipaUs": "/lɜːrn/",
+      "level": "A1",
+      "translations": [
+        {
+          "text": "учить, изучать",
+          "sense": null,
+          "isPrimary": true
+        }
+      ],
+      "examples": [
+        {
+          "textEn": "I learn English every day.",
+          "textRu": "Я учу английский каждый день.",
+          "audioUrl": null,
+          "attribution": null
+        },
+        {
+          "textEn": "Children learn quickly.",
+          "textRu": "Дети быстро учатся.",
+          "audioUrl": null,
+          "attribution": null
+        }
+      ]
+    }
+  ]
+}

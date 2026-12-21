@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace EnglishTrainer.Application.Text;
 
@@ -53,6 +54,47 @@ public static class AnswerNormalizer
 
     /// <summary>Длина, с которой прощается вторая опечатка.</summary>
     private const int LongWordLength = 9;
+
+    /// <summary>
+    /// Распространённые сокращения и их полные формы.
+    /// </summary>
+    /// <remarks>
+    /// В колодах есть готовые фразы и предложения, поэтому человек пишет не только
+    /// отдельные слова. Без этого «I did not» и «I didn't» считались бы разными
+    /// ответами, хотя оба верны. Варианты без апострофа добавлены для отрицаний:
+    /// «dont» — типичная опечатка, а не другое слово. Сокращения с «'d» не
+    /// раскрываются намеренно: они могут означать и «would», и «had».
+    /// </remarks>
+    private static readonly IReadOnlyDictionary<string, string> Contractions =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["i'm"] = "i am", ["i've"] = "i have", ["i'll"] = "i will",
+            ["you're"] = "you are", ["you've"] = "you have", ["you'll"] = "you will",
+            ["we're"] = "we are", ["we've"] = "we have", ["we'll"] = "we will",
+            ["they're"] = "they are", ["they've"] = "they have", ["they'll"] = "they will",
+            ["he's"] = "he is", ["she's"] = "she is", ["it's"] = "it is",
+            ["that's"] = "that is", ["there's"] = "there is", ["what's"] = "what is",
+            ["who's"] = "who is", ["where's"] = "where is", ["how's"] = "how is",
+            ["let's"] = "let us", ["cannot"] = "can not",
+            ["isn't"] = "is not", ["aren't"] = "are not", ["wasn't"] = "was not",
+            ["weren't"] = "were not", ["don't"] = "do not", ["doesn't"] = "does not",
+            ["didn't"] = "did not", ["haven't"] = "have not", ["hasn't"] = "has not",
+            ["hadn't"] = "had not", ["can't"] = "can not", ["couldn't"] = "could not",
+            ["shouldn't"] = "should not", ["wouldn't"] = "would not",
+            ["won't"] = "will not", ["mustn't"] = "must not",
+            ["dont"] = "do not", ["doesnt"] = "does not", ["didnt"] = "did not",
+            ["isnt"] = "is not", ["arent"] = "are not", ["wasnt"] = "was not",
+            ["werent"] = "were not", ["cant"] = "can not", ["couldnt"] = "could not",
+            ["shouldnt"] = "should not", ["wouldnt"] = "would not",
+            ["wont"] = "will not", ["mustnt"] = "must not",
+            ["havent"] = "have not", ["hasnt"] = "has not", ["hadnt"] = "had not"
+        };
+
+    private static readonly Regex ContractionPattern = new(
+        @"\b(?:" + string.Join('|', Contractions.Keys
+            .OrderByDescending(key => key.Length)
+            .Select(Regex.Escape)) + @")\b",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     public static string Normalize(string? value)
     {
@@ -109,7 +151,7 @@ public static class AnswerNormalizer
     /// </remarks>
     public static AnswerMatch Compare(string? userAnswer, IEnumerable<string> accepted)
     {
-        var answer = Normalize(userAnswer);
+        var answer = Comparable(userAnswer);
 
         if (answer.Length == 0)
             return AnswerMatch.No;
@@ -119,7 +161,7 @@ public static class AnswerNormalizer
 
         foreach (var option in accepted)
         {
-            var reference = Normalize(option);
+            var reference = Comparable(option);
 
             if (reference.Length == 0)
                 continue;
@@ -134,6 +176,32 @@ public static class AnswerNormalizer
         }
 
         return approximate ? new AnswerMatch(true, true) : AnswerMatch.No;
+    }
+
+    /// <summary>
+    /// Приводит американские и британские сокращения к одной форме до сравнения.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Normalize"/> намеренно не меняется: он по-прежнему убирает
+    /// апостроф, поэтому «don't» и «dont» остаются одним и тем же. Здесь же
+    /// сокращение раскрывается до полной формы, чтобы «didn't» и «did not»
+    /// совпали. Обработка идёт до нормализации, пока апостроф ещё на месте:
+    /// иначе было бы уже не отличить «we're» от «were».
+    /// </remarks>
+    private static string Comparable(string? value) =>
+        Normalize(ExpandContractions(value));
+
+    private static string ExpandContractions(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var text = value
+            .Replace('\u2019', '\'')
+            .Replace('\u2018', '\'')
+            .Replace('\u02BC', '\'');
+
+        return ContractionPattern.Replace(text, match => Contractions[match.Value]);
     }
 
     public static bool Matches(string? userAnswer, IEnumerable<string> accepted) =>

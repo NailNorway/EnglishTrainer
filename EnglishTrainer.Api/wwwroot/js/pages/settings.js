@@ -5,6 +5,10 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { esc, icon, toast, setLoading } from '../ui.js';
+import {
+    canSpeak, getEnglishVoices, getListeningMode, getSelectedVoiceURI,
+    setListeningMode, setSelectedVoice, speak
+} from '../speech.js';
 
 export async function render(container, context) {
     container.innerHTML = '<p class="hint">Загрузка…</p>';
@@ -12,6 +16,8 @@ export async function render(container, context) {
     try {
         const profile = await api('/api/me');
         const settings = profile.settings;
+        const speechAvailable = canSpeak();
+        const listeningMode = getListeningMode();
 
         state.profile = profile;
 
@@ -84,6 +90,57 @@ export async function render(container, context) {
                 </div>
             </form>
 
+            <div class="card speech-settings">
+                <div class="section-title" style="margin: 0 0 16px">
+                    ${icon('volume', 'icon--sm')} Озвучка и вопросы
+                </div>
+
+                <div class="form-grid">
+                    <label class="field">
+                        <span>Вопросы «на слух»</span>
+                        <select id="listening-mode">
+                            <option value="audio" ${listeningMode === 'audio' ? 'selected' : ''}>
+                                Озвучивать слово или фразу
+                            </option>
+                            <option value="translation" ${listeningMode === 'translation' ? 'selected' : ''}>
+                                Показывать перевод текстом
+                            </option>
+                        </select>
+                    </label>
+
+                    ${speechAvailable ? `
+                        <label class="field">
+                            <span>Голос браузера</span>
+                            <select id="speech-voice" ${getEnglishVoices().length === 0 ? 'disabled' : ''}>
+                                ${voiceOptionsMarkup()}
+                            </select>
+                        </label>` : ''}
+                </div>
+
+                ${speechAvailable
+                    ? `<div class="row speech-settings__actions">
+                           <button type="button" class="btn btn--ghost" id="test-voice">
+                               ${icon('play', 'icon--sm')} Проверить голос
+                           </button>
+                       </div>`
+                    : `<p class="hint">Браузер не умеет синтезировать речь, поэтому вопросы
+                           на слух показываются переводом текстом.</p>`}
+
+                <p class="hint">
+                    Если голос читает неразборчиво, выберите «Показывать перевод текстом»:
+                    задание и проверка ответа останутся прежними. Переключить способ можно
+                    и прямо в карточке. Выбор запоминается в этом браузере.
+                </p>
+
+                ${speechAvailable
+                    ? `<p class="hint">
+                           Голоса предоставляет браузер. Сначала предлагаются нейросетевые
+                           и онлайн-голоса (Natural, Neural, Google), затем остальные английские.
+                           Кнопка «Проверить голос» произнесёт пример выбранным голосом.
+                       </p>`
+                    : ''}
+            </div>
+
             <div class="card">
                 <div class="section-title" style="margin: 0 0 16px">
                     ${icon('refresh', 'icon--sm')} Часовой пояс
@@ -102,6 +159,7 @@ export async function render(container, context) {
             </div>`;
 
         fillTimeZones(container.querySelector('#timezone'), profile.user.timeZoneId);
+        bindSpeechSettings(container);
 
         container.querySelector('#settings-form').addEventListener('submit', (event) => saveSettings(event, container, context));
         container.querySelector('#reset-settings').addEventListener('click', () => render(container, context));
@@ -113,6 +171,81 @@ export async function render(container, context) {
         toast(error.message, 'error');
         container.innerHTML = `<p class="hint">${esc(error.message)}</p>`;
     }
+}
+
+function bindSpeechSettings(container) {
+    const modeSelect = container.querySelector('#listening-mode');
+
+    modeSelect.addEventListener('change', () => {
+        const mode = setListeningMode(modeSelect.value);
+
+        toast(mode === 'translation'
+            ? 'Вопросы на слух будут показываться переводом'
+            : 'Вопросы на слух снова озвучиваются', 'ok');
+    });
+
+    const voiceSelect = container.querySelector('#speech-voice');
+    const testButton = container.querySelector('#test-voice');
+
+    if (!voiceSelect) {
+        return;
+    }
+
+    const refreshVoices = () => {
+        const voices = getEnglishVoices();
+
+        voiceSelect.disabled = voices.length === 0;
+        voiceSelect.innerHTML = voiceOptionsMarkup();
+
+        if (testButton) {
+            testButton.disabled = voices.length === 0;
+        }
+    };
+
+    refreshVoices();
+
+    // Список голосов приходит асинхронно. Если к моменту открытия настроек
+    // браузер его ещё не отдал, дождёмся события и заполним список.
+    if (getEnglishVoices().length === 0) {
+        window.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices, { once: true });
+    }
+
+    voiceSelect.addEventListener('change', () => {
+        setSelectedVoice(voiceSelect.value);
+        toast('Голос озвучки сохранён', 'ok');
+    });
+
+    testButton?.addEventListener('click', () => {
+        speak('Hello! This is how your English voice sounds.');
+    });
+}
+
+function voiceOptionsMarkup() {
+    const voices = getEnglishVoices();
+
+    if (voices.length === 0) {
+        return '<option value="">Голос ещё не загрузился</option>';
+    }
+
+    const selected = getSelectedVoiceURI();
+
+    return voices.map((voice, index) => `
+        <option value="${esc(voice.voiceURI)}" ${voice.voiceURI === selected ? 'selected' : ''}>
+            ${esc(voice.name)} — ${esc(voiceLanguageName(voice.lang))}${index === 0 ? ' · рекомендуется' : ''}
+        </option>`).join('');
+}
+
+function voiceLanguageName(lang) {
+    const normalized = String(lang ?? '').replace('_', '-').toLowerCase();
+
+    if (normalized === 'en-us') return 'американский';
+    if (normalized === 'en-gb') return 'британский';
+    if (normalized === 'en-au') return 'австралийский';
+    if (normalized === 'en-ca') return 'канадский';
+    if (normalized === 'en-ie') return 'ирландский';
+    if (normalized === 'en-in') return 'индийский';
+
+    return normalized || 'английский';
 }
 
 function fillTimeZones(select, current) {

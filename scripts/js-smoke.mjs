@@ -128,7 +128,7 @@ const responses = {
     },
     '/api/favorites/ids': [],
     '/api/friends': { incoming: [], outgoing: [], accepted: [] },
-    '/api/version': { version: '1.3.1' }
+    '/api/version': { version: '1.4.0' }
 };
 
 const fetchStub = async (path) => {
@@ -144,6 +144,32 @@ const fetchStub = async (path) => {
 };
 
 const listeners = new Map();
+
+// Заглушка Web Speech API: проверяем выбор голоса и текстовый режим без
+// настоящего браузера. Голоса нарочно идут от худшего к лучшему — модуль
+// должен сам поставить Natural-голос первым.
+const spoken = [];
+const fakeVoices = [
+    { name: 'Microsoft David - English (United States)', lang: 'en-US', voiceURI: 'david', localService: true },
+    { name: 'Google US English', lang: 'en-US', voiceURI: 'google', localService: false },
+    { name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'aria', localService: true },
+    { name: 'Milena', lang: 'ru-RU', voiceURI: 'milena', localService: true }
+];
+const speechSynthesisStub = {
+    getVoices: () => fakeVoices,
+    cancel() {},
+    speak(utterance) { spoken.push(utterance); },
+    addEventListener() {}
+};
+
+globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+        this.text = text;
+        this.lang = '';
+        this.rate = 1;
+        this.voice = null;
+    }
+};
 
 const windowStub = {
     addEventListener(type, handler) {
@@ -161,7 +187,7 @@ const windowStub = {
     scrollY: 0,
     scrollTo() {},
     Telegram: undefined,
-    speechSynthesis: undefined,
+    speechSynthesis: speechSynthesisStub,
     ym: undefined
 };
 
@@ -231,6 +257,44 @@ await settle();
 check('модуль загрузился без исключения', importError === null,
     importError ? `— ${importError.constructor.name}: ${importError.message}` : '');
 
+const speech = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/speech.js')).href);
+
+check('Natural-голос выбирается раньше старого локального',
+    speech.getEnglishVoices()[0]?.voiceURI === 'aria',
+    `первый голос: ${speech.getEnglishVoices()[0]?.name}`);
+check('русский голос не попадает в английские', speech.getEnglishVoices().length === 3);
+
+speech.setSelectedVoice('google');
+check('выбранный голос сохраняется', speech.getSelectedVoiceURI() === 'google');
+speech.speak('Hello!', 0.8);
+const utterance = spoken.at(-1);
+check('озвучка использует выбранный голос, язык и скорость',
+    utterance?.voice?.voiceURI === 'google' && utterance.lang === 'en-US' && utterance.rate === 0.8);
+
+speech.setListeningMode('translation');
+check('режим обычного перевода сохраняется', speech.getListeningMode() === 'translation');
+
+const session = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/session.js')).href);
+const dictationCard = {
+    exercise: 2, options: [], prompt: 'кот', promptLanguage: 'ru', audioUrl: null, spokenText: 'cat'
+};
+const translatedQuestion = session.resolveQuestionMode(dictationCard, false);
+check('в текстовом режиме вопрос на слух показывается переводом',
+    translatedQuestion.isDictation
+    && translatedQuestion.audioPrompt === false
+    && translatedQuestion.canSwitchPrompt === true);
+
+speech.setListeningMode('audio');
+const audioQuestion = session.resolveQuestionMode(dictationCard, false);
+check('в аудиорежиме включается озвучка и доступно переключение',
+    audioQuestion.isDictation
+    && audioQuestion.audioPrompt === true
+    && audioQuestion.canSwitchPrompt === true);
+check('обычный ввод английского не превращается в диктант',
+    session.resolveQuestionMode({ ...dictationCard, exercise: 1 }, false).audioPrompt === false);
+
+speech.setSelectedVoice('');
+
 if (!AUTHORIZED) {
     check('главная показана', getElement('screen-home').hidden === false,
         `hidden=${getElement('screen-home').hidden}`);
@@ -267,6 +331,17 @@ if (!AUTHORIZED) {
     await go('/profile');
     check('/profile открывает профиль', getElement('page-title').textContent === 'Профиль',
         `title=${getElement('page-title').textContent}`);
+
+    await go('/settings');
+    check('/settings открывает настройки', getElement('page-title').textContent === 'Настройки',
+        `title=${getElement('page-title').textContent}`);
+    check('в настройках есть выбор голоса и текстового вопроса',
+        String(getElement('content').innerHTML).includes('Озвучка и вопросы')
+        && String(getElement('content').innerHTML).includes('Проверить голос')
+        && String(getElement('content').innerHTML).includes('speech-voice'));
+    check('Natural-голос предложен в настройках первым',
+        String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') >= 0
+        && String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') < String(getElement('content').innerHTML).indexOf('Microsoft David'));
 
     await go('/');
     check('корень возвращает на главную', getElement('screen-home').hidden === false,

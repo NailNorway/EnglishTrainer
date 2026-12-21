@@ -19,9 +19,9 @@ namespace EnglishTrainer.Api.Endpoints;
 /// и он бы неизбежно разошёлся с базой.
 /// </para>
 /// <para>
-/// Ответы дешёвые: карта сайта собирается из девятнадцати адресов, остальное —
-/// константы. Кеш всё равно выставлен, чтобы робот не дёргал базу на каждый
-/// обход, а посетитель не ждал.
+/// Ответы дешёвые: карта сайта собирается из главной, каталога, грамматики и
+/// адресов колод, остальное — константы. Кеш всё равно выставлен, чтобы робот
+/// не дёргал базу на каждый обход, а посетитель не ждал.
 /// </para>
 /// </remarks>
 public static class SeoEndpoints
@@ -174,6 +174,7 @@ public static class SeoEndpoints
             new XElement(ns + "urlset",
                 Url(ns, $"{baseUrl}/", "weekly", "1.0"),
                 Url(ns, $"{baseUrl}/decks", "weekly", "0.9"),
+                Url(ns, $"{baseUrl}/grammar", "monthly", "0.8"),
                 decks.Select(deck => Url(ns, $"{baseUrl}/decks/{deck.Slug}", "monthly", "0.8"))));
 
         return document.Declaration + Environment.NewLine + document.ToString();

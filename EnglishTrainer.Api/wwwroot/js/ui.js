@@ -83,8 +83,8 @@ export function exerciseLabel(exercise) {
     // 0 — выбор варианта, 1 — ввод, 2 — на слух, 3 — написание.
     switch (exercise) {
         case 0: return 'Выберите перевод';
-        case 2: return 'Напишите слово, которое слышите';
-        default: return 'Напишите слово по-английски';
+        case 2: return 'Напишите, что слышите';
+        default: return 'Напишите по-английски';
     }
 }
 
