@@ -13,6 +13,7 @@
 
 import { api } from './api.js';
 import { setForcedTheme } from './theme.js';
+import { confirmDialog } from './ui.js';
 
 /** Объект Telegram.WebApp или null, если страница открыта вне Telegram. */
 const webApp = window.Telegram?.WebApp ?? null;
@@ -149,14 +150,8 @@ export function openExternal(url) {
  * системных окон мессенджера. Возвращается промис, поэтому вызывающий код
  * одинаково ждёт ответа в обоих случаях.
  */
-export function confirmAction(message) {
-    if (webApp?.showConfirm) {
-        return new Promise((resolve) => {
-            webApp.showConfirm(message, (confirmed) => resolve(Boolean(confirmed)));
-        });
-    }
-
-    return Promise.resolve(window.confirm(message));
+export function confirmAction(message, options = {}) {
+    return confirmDialog({ message, ...options });
 }
 
 /**

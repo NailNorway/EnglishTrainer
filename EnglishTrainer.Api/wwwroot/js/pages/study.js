@@ -113,7 +113,9 @@ async function showDecks(container, context) {
         });
 
         container.querySelectorAll('[data-delete-deck]').forEach((button) => {
-            button.addEventListener('click', () => deleteDeck(container, context, button.dataset.deleteDeck));
+            const deck = decks.find((item) => item.slug === button.dataset.deleteDeck);
+            button.addEventListener('click', () => deleteDeck(
+                container, context, button.dataset.deleteDeck, deck?.title ?? '', button));
         });
 
         container.querySelector('#new-deck-form').addEventListener('submit', (event) => createDeck(event, container, context));
@@ -201,16 +203,23 @@ async function createDeck(event, container, context) {
     }
 }
 
-async function deleteDeck(container, context, slug) {
-    const deck = (await safeDecks(container, context)).find((item) => item.slug === slug);
-
+async function deleteDeck(container, context, slug, title, button) {
     const confirmed = await confirmAction(
-        `Удалить колоду «${deck?.title ?? slug}»? Слова останутся в общем словаре, `
-        + 'а прогресс по ним сохранится.');
+        'Колода и её список слов будут удалены без возможности отменить это здесь. '
+        + 'Сами слова останутся в общем словаре, а прогресс изучения сохранится.',
+        {
+            title: title ? `Удалить колоду «${title}»?` : 'Удалить личную колоду?',
+            confirmLabel: 'Удалить колоду',
+            cancelLabel: 'Оставить колоду',
+            danger: true
+        });
 
     if (!confirmed) {
         return;
     }
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
 
     try {
         await api(`/api/decks/${encodeURIComponent(slug)}`, { method: 'DELETE' });
@@ -218,16 +227,9 @@ async function deleteDeck(container, context, slug) {
 
         await showDecks(container, context);
     } catch (error) {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
         toast(error.message, 'error');
-    }
-}
-
-/** Список колод только ради названия в вопросе об удалении. */
-async function safeDecks(container, context) {
-    try {
-        return await api('/api/decks');
-    } catch {
-        return [];
     }
 }
 
@@ -293,7 +295,7 @@ function deckCard(deck) {
                 </button>
                 ${deck.isOwned ? `
                     <button type="button" class="btn btn--ghost btn--sm" data-delete-deck="${esc(deck.slug)}"
-                            title="Удалить колоду">
+                            title="Удалить колоду" aria-label="Удалить личную колоду «${esc(deck.title)}»">
                         ${icon('close', 'icon--sm')}
                     </button>` : ''}
             </div>
@@ -455,7 +457,12 @@ async function importDeckFile(fileInput, button, container, context) {
     const confirmed = await confirmAction(
         `Восстановить ${plural(backup.decks.length, ['колоду', 'колоды', 'колод'])} `
         + `(${plural(wordCount, ['слово', 'слова', 'слов'])})? `
-        + 'Будут созданы новые колоды, существующие останутся без изменений.');
+        + 'Будут созданы новые колоды, существующие останутся без изменений.',
+        {
+            title: 'Восстановить колоды из файла?',
+            confirmLabel: 'Восстановить',
+            cancelLabel: 'Отмена'
+        });
 
     if (!confirmed) {
         return;

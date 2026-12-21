@@ -216,3 +216,93 @@ export function achievementGoal(achievements) {
             <p class="hint">Достижений получено: ${achievements.unlockedCount} из ${achievements.total}</p>
         </div>`;
 }
+
+/**
+ * Модальное подтверждение вместо window.confirm/Telegram.WebApp.showConfirm.
+ *
+ * Нативный confirm в webview может не появиться или вернуть управление без
+ * ответа. Свой <dialog> одинаково работает в браузере и Telegram, блокирует
+ * фон, закрывается Escape/кликом по подложке и по умолчанию ставит фокус на
+ * безопасную кнопку «Отмена». Возвращает Promise<boolean>.
+ */
+let closeActiveConfirm = null;
+
+export function confirmDialog({
+    title = 'Подтвердите действие',
+    message = '',
+    confirmLabel = 'Подтвердить',
+    cancelLabel = 'Отмена',
+    danger = false
+} = {}) {
+    const dialog = document.getElementById('confirm-dialog');
+
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        return Promise.resolve(window.confirm(message));
+    }
+
+    // Повторный вызов не должен оставить прошлый Promise без ответа.
+    if (closeActiveConfirm) {
+        closeActiveConfirm(false);
+    }
+
+    return new Promise((resolve) => {
+        const heading = dialog.querySelector('#confirm-dialog-title');
+        const text = dialog.querySelector('#confirm-dialog-text');
+        const confirmButton = dialog.querySelector('#confirm-dialog-ok');
+        const cancelButton = dialog.querySelector('#confirm-dialog-cancel');
+        const previousFocus = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+        let settled = false;
+
+        const cleanup = () => {
+            confirmButton.removeEventListener('click', onConfirm);
+            cancelButton.removeEventListener('click', onCancelClick);
+            dialog.removeEventListener('cancel', onCancel);
+            dialog.removeEventListener('click', onBackdrop);
+            dialog.removeEventListener('close', onClose);
+        };
+
+        const finish = (value) => {
+            if (settled) return;
+            settled = true;
+            if (closeActiveConfirm === finish) closeActiveConfirm = null;
+            cleanup();
+            if (dialog.open) dialog.close();
+            resolve(value);
+
+            if (previousFocus?.isConnected) {
+                setTimeout(() => previousFocus.focus({ preventScroll: true }), 0);
+            }
+        };
+
+        const onConfirm = () => finish(true);
+        const onCancelClick = () => finish(false);
+        const onCancel = (event) => {
+            event.preventDefault();
+            finish(false);
+        };
+        const onBackdrop = (event) => {
+            if (event.target === dialog) finish(false);
+        };
+        const onClose = () => finish(false);
+
+        heading.textContent = title;
+        text.textContent = message;
+        confirmButton.textContent = confirmLabel;
+        cancelButton.textContent = cancelLabel;
+        confirmButton.classList.toggle('btn--danger', danger);
+        confirmButton.classList.toggle('btn--primary', !danger);
+
+        closeActiveConfirm = finish;
+        confirmButton.addEventListener('click', onConfirm);
+        cancelButton.addEventListener('click', onCancelClick);
+        dialog.addEventListener('cancel', onCancel);
+        dialog.addEventListener('click', onBackdrop);
+        dialog.addEventListener('close', onClose);
+
+        dialog.showModal();
+        // Enter случайно не должен подтвердить опасное действие.
+        cancelButton.focus({ preventScroll: true });
+    });
+}

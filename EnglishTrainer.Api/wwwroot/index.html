@@ -445,6 +445,19 @@
     </div>
 </dialog>
 
+<dialog class="confirm-dialog" id="confirm-dialog"
+        aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+    <div class="confirm-dialog__card">
+        <div class="confirm-dialog__icon" aria-hidden="true">!</div>
+        <h2 id="confirm-dialog-title">Подтвердите действие</h2>
+        <p id="confirm-dialog-text"></p>
+        <div class="confirm-dialog__actions">
+            <button type="button" class="btn btn--ghost" id="confirm-dialog-cancel">Отмена</button>
+            <button type="button" class="btn btn--danger" id="confirm-dialog-ok">Подтвердить</button>
+        </div>
+    </div>
+</dialog>
+
 <script type="module" src="/js/app.js"></script>
 </body>
 </html>
