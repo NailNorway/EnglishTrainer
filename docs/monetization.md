@@ -60,7 +60,7 @@
 4. Проверить, что блок отдаётся:
 
    ```bash
-   curl -sS https://englishrainer.site/decks | grep -c yandex_rtb
+   curl -sS https://englishtrainer.site/decks | grep -c yandex_rtb
    ```
 
 Высота места под блок зарезервирована заранее, поэтому появление баннера

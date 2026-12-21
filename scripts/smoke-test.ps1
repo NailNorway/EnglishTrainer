@@ -1058,6 +1058,8 @@ Assert-That ($grammarPage.StatusCode -eq 200 -and $grammarPage.Content -match 'P
 $sitemapXml = Invoke-WebRequest -Uri "$BaseUrl/sitemap.xml" -UseBasicParsing -TimeoutSec 15
 Assert-That ($sitemapXml.Content -match '/grammar' -and $sitemapXml.Content -match '/decks/first-phrases') `
     'В карте сайта есть грамматика и новые колоды'
+Assert-That ($sitemapXml.Content -match '<loc>https://englishtrainer.site/</loc>') `
+    'Карта сайта собрана на новом домене englishtrainer.site'
 
 # --- Итог ------------------------------------------------------------------
 Write-Host ''

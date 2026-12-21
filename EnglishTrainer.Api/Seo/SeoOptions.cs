@@ -20,7 +20,7 @@ public sealed class SeoOptions
     /// Публичный адрес сайта без завершающей косой черты: из него собираются
     /// абсолютные ссылки в <c>sitemap.xml</c>, <c>canonical</c> и разметке.
     /// </summary>
-    public string PublicBaseUrl { get; set; } = "https://englishrainer.site";
+    public string PublicBaseUrl { get; set; } = "https://englishtrainer.site";
 
     /// <summary>
     /// Номер счётчика Яндекс.Метрики. Строкой, а не числом намеренно: пустое
