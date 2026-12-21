@@ -157,6 +157,33 @@ public sealed class WordRepositoryTests
     }
 
     [Fact]
+    public async Task SearchAsync_UnionsBothMatchesDeduplicatesAndSortsBeforeLimit()
+    {
+        await using var scope = await TestDatabase.BeginAsync();
+        var repository = new WordRepository(scope.Context);
+        var prefix = $"sr{Guid.NewGuid():N}"[..12];
+
+        var byLemma = await TestData.AddWordAsync(
+            scope.Context, lemma: $"{prefix}a", translation: "обычный перевод");
+        var byTranslation = await TestData.AddWordAsync(
+            scope.Context, lemma: "zz" + Guid.NewGuid().ToString("N")[..10],
+            translation: $"{prefix} перевод");
+        var byBoth = await TestData.AddWordAsync(
+            scope.Context, lemma: $"{prefix}c", translation: $"{prefix} ещё перевод");
+
+        // UNION, а не OR: слово, совпавшее сразу по двум условиям, должно
+        // вернуться один раз. Сортировка и лимит — после объединения.
+        var found = await repository.SearchAsync(prefix, limit: 10);
+        Assert.Equal([byLemma.Id, byBoth.Id, byTranslation.Id], found.Select(w => w.Id));
+
+        var limited = await repository.SearchAsync(prefix, limit: 2);
+        Assert.Equal([byLemma.Id, byBoth.Id], limited.Select(w => w.Id));
+
+        // Переводы по-прежнему загружены для карточек поиска.
+        Assert.All(found, word => Assert.NotEmpty(word.Translations));
+    }
+
+    [Fact]
     public async Task SearchAsync_WithShortOrEmptyQuery_ReturnsNothing()
     {
         await using var scope = await TestDatabase.BeginAsync();

@@ -4,6 +4,7 @@ using EnglishTrainer.Domain.Exceptions;
 using EnglishTrainer.Domain.Repositories;
 using EnglishTrainer.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace EnglishTrainer.Infrastructure.Repositories;
 
@@ -150,6 +151,19 @@ public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
             // а не 500 и не второй ответ, искажающий журнал повторений.
             throw new ConflictException(
                 "Карточка уже обработана или сессия изменилась. Обновите страницу и повторите.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation
+        })
+        {
+            // Уникальные индексы защищают и от гонок: например, две встречные
+            // заявки в друзья одновременно пытаются создать пару A↔B. Один запрос
+            // побеждает, второй получает понятный конфликт 409 вместо 500.
+            // Тот же ответ получают, например, одновременные регистрация и вход
+            // с одинаковыми данными; транзакция SaveChanges уже откатана.
+            throw new ConflictException(
+                "Данные уже были созданы другим запросом. Обновите страницу и повторите.");
         }
     }
 }

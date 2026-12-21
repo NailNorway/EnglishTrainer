@@ -198,17 +198,49 @@ public sealed class WordRepository(AppDbContext context) : IWordRepository
 
         var normalized = query.Trim().ToLowerInvariant();
 
-        // Совпадение ищется с начала строки: так запрос опирается на индексы
-        // и не деградирует с ростом словаря. Заодно это предсказуемее для
-        // человека — «land» находит landscape, но не «island».
-        return await context.Words
-            .Where(w => w.Lemma.ToLower().StartsWith(normalized)
-                        || w.Translations.Any(t => t.Text.ToLower().StartsWith(normalized)))
+        // Два условия объединены через UNION, а не через OR. С OR PostgreSQL
+        // не может одновременно применить индексы к слову и к переводу: план
+        // читает весь словарь и только потом проверяет совпадения. UNION даёт
+        // два индексных поиска по выражениям lower(lemma) и lower(text)
+        // (индексы созданы в миграции AddSearchIndexesViewsAndFriendshipGuard),
+        // а повтор слова, совпавшего и по написанию, и по переводу, убирает
+        // DISTINCT внутри UNION. Сортировка и лимит применяются к самому UNION,
+        // до загрузки карточек и переводов.
+        var byLemma = context.Words
+            .Where(w => w.Lemma.ToLower().StartsWith(normalized))
+            .Select(w => new { w.Id, w.Lemma });
+
+        var byTranslation = context.Words
+            .Where(w => w.Translations.Any(t => t.Text.ToLower().StartsWith(normalized)))
+            .Select(w => new { w.Id, w.Lemma });
+
+        var matches = await byLemma
+            .Union(byTranslation)
             .OrderBy(w => w.Lemma)
             .Take(limit)
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        if (matches.Count == 0)
+            return [];
+
+        // Второй запрос — только за уже выбранными карточками: IN по первичному
+        // ключу и переводы. Так сортировка с LIMIT не тянет за собой JOIN всех
+        // слов словаря и сохраняет порядок, который вернул UNION.
+        // List, а не массив: компилятор C# подставил бы для массива Contains
+        // из ReadOnlySpan, а EF Core не умеет превратить его в SQL-параметр.
+        var ids = matches.Select(w => w.Id).ToList();
+        var words = await context.Words
+            .Where(w => ids.Contains(w.Id))
             .Include(w => w.Translations)
             .AsNoTracking()
             .ToListAsync(ct);
+
+        var position = matches
+            .Select((word, index) => (word.Id, index))
+            .ToDictionary(item => item.Id, item => item.index);
+
+        return [.. words.OrderBy(w => position[w.Id])];
     }
 }
 
