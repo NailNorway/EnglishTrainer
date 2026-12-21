@@ -60,3 +60,10 @@
 		format console
 	}
 }
+
+# www — только редирект на основной адрес: один сайт не должен открываться
+# по двум именам, иначе поисковик увидит две копии. Сертификат для www Caddy
+# выпускает сам, как и для основного домена.
+www.englishtrainer.site {
+	redir https://englishtrainer.site{uri} permanent
+}
