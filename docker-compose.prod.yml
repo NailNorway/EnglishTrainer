@@ -79,9 +79,9 @@ x-app-environment: &app-environment
   Seo__MetrikaWebvisor: ${SEO_METRIKA_WEBVISOR:-false}
 
   # Имя файла подтверждения. Значение по умолчанию — файл, выданный для
-  # englishrainer.site: имя не секрет, а пустая переменная в .env молча
-  # отключила бы подтверждение прав. Другой домен — другое имя, задаётся здесь.
-  Seo__YandexVerificationFile: ${SEO_YANDEX_VERIFICATION_FILE:-yandex_40975086de533cb4.html}
+  # Токен привязан к домену и после переезда выдаётся заново. Пустое значение
+  # безопасно отключает маршрут, пока новый файл не добавлен в .env.
+  Seo__YandexVerificationFile: ${SEO_YANDEX_VERIFICATION_FILE:-}
   Seo__GoogleVerificationFile: ${SEO_GOOGLE_VERIFICATION_FILE:-}
 
   # Реклама РСЯ. Выключена, пока сайт не одобрен; после одобрения блок
