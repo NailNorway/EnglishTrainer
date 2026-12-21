@@ -2,7 +2,7 @@
 
 **Приложение работает и активно развивается.**
 
-- Сайт: [englishrainer.site](https://englishrainer.site/)
+- Сайт: [englishrainer.site](https://englisthrainer.site/)
 - Telegram-бот: [@cool_english_trainer_bot](https://t.me/cool_english_trainer_bot)
 
 ## Контакты
