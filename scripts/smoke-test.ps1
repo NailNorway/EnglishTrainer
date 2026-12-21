@@ -607,6 +607,16 @@ $activity = Invoke-Api -Method GET -Path "/api/stats/activity?from=$from&to=$to"
 Assert-That ($activity.days.Count -eq 30) "Активность вернула 30 дней (получено $($activity.days.Count))"
 Assert-That ($activity.retention.Count -gt 0) 'Кривая удержания не пуста'
 
+$insights = Invoke-Api -Method GET -Path '/api/stats/retention?days=90'
+Assert-That ($insights.reviewed -gt 0 -and $insights.days -eq 90) `
+    "Подробное удержание вернуло ответы за период: $($insights.reviewed)"
+Assert-That ($insights.byInterval.Count -gt 0) 'Удержание разбито по интервалам перед повтором'
+Assert-That ($insights.byExercise.Count -gt 0) 'Удержание разбито по видам упражнений'
+Assert-That (@($insights.byExercise | Where-Object { $_.exercise -eq 1 -and $_.reviewed -gt 0 }).Count -gt 0) `
+    'Ответы ввода по переводу попали в разбивку упражнений'
+$badRetention = Get-StatusCode -Method GET -Path '/api/stats/retention?days=1'
+Assert-That ($badRetention -eq 400) "Слишком короткий период удержания отклонён (код $badRetention)"
+
 $decksAfter = Invoke-Api -Method GET -Path '/api/decks'
 $progressed = @($decksAfter | Where-Object { $_.startedWords -gt 0 })
 Assert-That ($progressed.Count -gt 0) "Прогресс виден в колодах, затронуто колод: $($progressed.Count)"
@@ -912,6 +922,25 @@ Assert-That ($afterRemoveWord.totalWords -eq 1) 'Слово убрано из к
 $removeMissing = Get-StatusCode -Method DELETE -Path "/api/decks/$($ownDeck.slug)/words/$wordId"
 Assert-That ($removeMissing -eq 404) "Повторное удаление слова даёт 404 (код $removeMissing)"
 
+# Пакетный импорт: одна корректная строка, уже существующая и битая.
+$bulkLemma = 'batch' + [Guid]::NewGuid().ToString('N').Substring(0, 10)
+$bulkImport = Invoke-Api -Method POST -Path "/api/decks/$($ownDeck.slug)/words/import" -Body @{
+    words = @(
+        @{ line = 2; lemma = $bulkLemma; translation = 'пакетное слово'; partOfSpeech = 'noun' },
+        @{ line = 3; lemma = 'landscape'; translation = 'пейзаж'; partOfSpeech = 'noun' },
+        @{ line = 4; lemma = 'broken'; translation = '   '; partOfSpeech = 'noun' }
+    )
+}
+Assert-That ($bulkImport.added -eq 1 -and $bulkImport.newWordsCreated -eq 1) `
+    "Пакетный импорт добавил корректную строку (добавлено: $($bulkImport.added))"
+Assert-That ($bulkImport.skipped.Count -eq 2) `
+    "Пакетный импорт вернул две пропущенные строки: $($bulkImport.skipped.Count)"
+$bulkWords = Invoke-Api -Method GET -Path "/api/decks/$($ownDeck.slug)/words"
+Assert-That (@($bulkWords | Where-Object { $_.lemma -eq $bulkLemma }).Count -eq 1) `
+    'Импортированное слово появилось в колоде'
+$bulkEmpty = Get-StatusCode -Method POST -Path "/api/decks/$($ownDeck.slug)/words/import" -Body @{ words = @() }
+Assert-That ($bulkEmpty -eq 400) "Пустой пакет импорта отклонён (код $bulkEmpty)"
+
 # Системную колоду править нельзя — и она отвечает 404, а не 403: 403
 # подтверждал бы, что колода существует.
 $systemDeckWrite = Get-StatusCode -Method POST -Path "/api/decks/$($deck.slug)/words" -Body @{ wordId = $wordId }
@@ -930,6 +959,11 @@ Assert-That (@($foreignExport.decks | Where-Object { $_.title -eq 'Слова с
 
 $foreignAdd = Get-StatusCode -Method POST -Path "/api/decks/$($ownDeck.slug)/words" -Body @{ wordId = $wordId }
 Assert-That ($foreignAdd -eq 404) "В чужую колоду слово не добавить (код $foreignAdd)"
+
+$foreignBulk = Get-StatusCode -Method POST -Path "/api/decks/$($ownDeck.slug)/words/import" -Body @{
+    words = @(@{ line = 1; lemma = 'private'; translation = 'личное'; partOfSpeech = 'noun' })
+}
+Assert-That ($foreignBulk -eq 404) "В чужую колоду нельзя импортировать слова (код $foreignBulk)"
 
 $foreignDelete = Get-StatusCode -Method DELETE -Path "/api/decks/$($ownDeck.slug)"
 Assert-That ($foreignDelete -eq 404) "Чужую колоду не удалить (код $foreignDelete)"

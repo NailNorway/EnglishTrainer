@@ -58,6 +58,46 @@ export async function render(container, context) {
 
             <p class="hint words-lead">${esc(meta.description)}</p>
 
+            ${items.length ? `
+                <div class="card words-filters">
+                    <label class="field words-filters__search">
+                        <span>Поиск по словам и переводам</span>
+                        <input type="search" id="words-query" placeholder="например, travel или путешествие"
+                               autocomplete="off">
+                    </label>
+                    <label class="field">
+                        <span>Часть речи</span>
+                        <select id="words-pos">
+                            <option value="">Любая</option>
+                            <option value="noun">Существительное</option>
+                            <option value="verb">Глагол</option>
+                            <option value="adjective">Прилагательное</option>
+                            <option value="adverb">Наречие</option>
+                            <option value="phrase">Фраза</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Уровень</span>
+                        <select id="words-level">
+                            <option value="">Любой</option>
+                            <option value="1">A1</option><option value="2">A2</option>
+                            <option value="3">B1</option><option value="4">B2</option>
+                            <option value="5">C1</option><option value="6">C2</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Сортировка</span>
+                        <select id="words-sort">
+                            <option value="due">Скоро повторять</option>
+                            <option value="alpha">По алфавиту</option>
+                            <option value="progress">Самый большой интервал</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="hint words-count" id="words-count" aria-live="polite"></p>
+                <div id="words-results"></div>`
+                : ''}
+
             ${meta.start && items.length
                 ? `<div class="row words-start">
                        <button type="button" class="btn btn--primary" id="start-due">
@@ -66,11 +106,7 @@ export async function render(container, context) {
                    </div>`
                 : ''}
 
-            ${items.length
-                ? `<div class="word-list word-list--progress">
-                       ${items.map((item) => wordRow(item)).join('')}
-                   </div>`
-                : wordsEmptyState(scope)}`;
+            ${items.length ? '' : wordsEmptyState(scope)}`;
 
         container.querySelector('#words-back')
             .addEventListener('click', () => context.navigate('study'));
@@ -84,8 +120,9 @@ export async function render(container, context) {
             context.navigate('study');
         });
 
-        bindSpeakButtons(container);
-        bindWordRows(container, items, meta);
+        if (items.length) {
+            bindWordFilters(container, items, meta);
+        }
     } catch (error) {
         container.innerHTML = emptyState({
             iconName: 'bulb',
@@ -97,6 +134,85 @@ export async function render(container, context) {
         container.querySelector('#words-retry')
             .addEventListener('click', () => render(container, context));
     }
+}
+
+/** Чистая сортировка/фильтрация: используется экраном слов и js-smoke. */
+export function filterWordItems(items, filters = {}) {
+    const query = String(filters.query ?? '').trim().toLowerCase().replaceAll('ё', 'е');
+    const pos = filters.pos ?? '';
+    const level = filters.level ? Number(filters.level) : null;
+    const sort = filters.sort ?? 'due';
+
+    return items
+        .filter((item) => {
+            const word = item.word;
+
+            if (pos && word.partOfSpeech !== pos) return false;
+            if (level !== null && Number(word.level) !== level) return false;
+            if (!query) return true;
+
+            const haystack = [
+                word.lemma,
+                ...(word.translations ?? []).map((translation) => translation.text)
+            ].join(' ').toLowerCase().replaceAll('ё', 'е');
+            return haystack.includes(query);
+        })
+        .sort((left, right) => {
+            if (sort === 'alpha') {
+                return left.word.lemma.localeCompare(right.word.lemma, 'en');
+            }
+
+            if (sort === 'progress') {
+                return Number(right.intervalDays ?? 0) - Number(left.intervalDays ?? 0);
+            }
+
+            return Date.parse(left.dueAtUtc ?? 0) - Date.parse(right.dueAtUtc ?? 0);
+        });
+}
+
+function bindWordFilters(container, items, meta) {
+    const query = container.querySelector('#words-query');
+    const pos = container.querySelector('#words-pos');
+    const level = container.querySelector('#words-level');
+    const sort = container.querySelector('#words-sort');
+    const results = container.querySelector('#words-results');
+    const count = container.querySelector('#words-count');
+
+    const apply = () => {
+        const filters = {
+            query: query.value,
+            pos: pos.value,
+            level: level.value,
+            sort: sort.value
+        };
+        const visible = filterWordItems(items, filters);
+        const active = Boolean(filters.query.trim() || filters.pos || filters.level);
+
+        count.textContent = `Показано ${visible.length} из ${items.length} слов${active ? ' · фильтры включены' : ''}`;
+        results.innerHTML = visible.length
+            ? `<div class="word-list word-list--progress">${visible.map((item) => wordRow(item)).join('')}</div>`
+            : `<div class="card words-no-match" role="status">
+                   <p class="hint" style="margin-top:0">Среди ваших слов нет подходящих. Попробуйте изменить запрос или сбросить фильтры.</p>
+                   <button type="button" class="btn btn--ghost btn--sm" id="words-clear-filters">Сбросить фильтры</button>
+               </div>`;
+
+        bindSpeakButtons(results);
+        bindWordRows(results, visible, meta);
+        results.querySelector('#words-clear-filters')?.addEventListener('click', () => {
+            query.value = '';
+            pos.value = '';
+            level.value = '';
+            sort.value = 'due';
+            apply();
+            query.focus();
+        });
+    };
+
+    query.addEventListener('input', apply);
+    pos.addEventListener('change', apply);
+    level.addEventListener('change', apply);
+    sort.addEventListener('change', apply);
+    apply();
 }
 
 function wordsEmptyState(scope) {

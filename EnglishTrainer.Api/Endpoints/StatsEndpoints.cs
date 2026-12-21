@@ -66,6 +66,21 @@ public static class StatsEndpoints
         .WithSummary("Активность по дням и кривая удержания")
         .WithDescription("Дни без занятий возвращаются с нулями, чтобы на графике были видны пропуски.");
 
+        group.MapGet("/retention", async (
+            int? days,
+            HttpContext context,
+            StatsService service,
+            CancellationToken ct) =>
+        {
+            var insights = await service.GetRetentionInsightsAsync(
+                context.User.GetUserId(), days ?? 90, ct);
+            return Results.Ok(insights);
+        })
+        .WithSummary("Подробное удержание по интервалам и упражнениям")
+        .WithDescription(
+            "Доля ответов без оценки «забыл» за период, разбивка по интервалу перед "
+            + "повтором и виду упражнения. Использует существующий журнал SM-2.");
+
         // Достижения лежат под /api/stats, а не под своим корнем: это тот же
         // прогресс, только поданный наградами. Отдельный корень заставлял бы
         // клиента держать в голове ещё одну ветку маршрутов ради одного метода.

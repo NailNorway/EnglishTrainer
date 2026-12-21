@@ -123,7 +123,7 @@ public sealed class StatsService(
         var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var retention = await reviewLogs.GetRetentionAsync(userId, fromUtc, ct);
 
-        return new ActivityDto(
+            return new ActivityDto(
             from,
             to,
             days,
@@ -133,6 +133,94 @@ public sealed class StatsService(
                     p.Reviewed,
                     p.Correct,
                     p.Reviewed == 0 ? 0 : Math.Round((double)p.Correct / p.Reviewed, 3)))
-                .ToList());
+               .ToList());
+    }
+
+    /// <summary>
+    /// Удержание без внедрения FSRS: считаем по уже записанному журналу SM-2.
+    /// Новых полей истории не требуется, а старые ответы остаются сопоставимыми.
+    /// </summary>
+    public async Task<RetentionInsightsDto> GetRetentionInsightsAsync(
+        int userId, int days = 90, CancellationToken ct = default)
+    {
+        if (days is < 7 or > 365)
+            throw new ValidationException("Период удержания должен быть от 7 до 365 дней.");
+
+        var fromUtc = clock.UtcNow.AddDays(-days);
+        var logs = await reviewLogs.GetInsightsAsync(userId, fromUtc, ct);
+        var reviewed = logs.Count;
+        var kept = logs.Count(log => log.Rating != ReviewRating.Again);
+
+        double Ratio(IEnumerable<ReviewLog> source)
+        {
+            var items = source.ToList();
+            return items.Count == 0 ? 0 : Math.Round(
+                items.Count(item => item.Rating != ReviewRating.Again) * 1.0 / items.Count, 3);
+        }
+
+        var intervalOrder = new[] { "new", "same-day", "1-3", "4-7", "8-20", "21+" };
+        var byInterval = intervalOrder
+            .Select(key =>
+            {
+                var items = logs.Where(log => IntervalKey(log) == key).ToList();
+                return items.Count == 0
+                    ? null
+                    : new RetentionBucketDto(
+                        key,
+                        items.Count,
+                        items.Count(item => item.Rating != ReviewRating.Again),
+                        Ratio(items));
+            })
+            .Where(bucket => bucket is not null)
+            .Select(bucket => bucket!)
+            .ToList();
+
+        var byExercise = logs
+            .GroupBy(log => log.Exercise)
+            .OrderBy(group => (int)group.Key)
+            .Select(group => new RetentionExerciseDto(
+                (int)group.Key,
+                group.Count(),
+                group.Count(log => log.Rating != ReviewRating.Again),
+                Ratio(group)))
+            .ToList();
+
+        var daily = logs
+            .GroupBy(log => DateOnly.FromDateTime(log.ReviewedAt))
+            .OrderBy(group => group.Key)
+            .Select(group =>
+            {
+                var correct = group.Count(log => log.Rating != ReviewRating.Again);
+                return new RetentionPointDto(
+                    group.Key,
+                    group.Count(),
+                    correct,
+                    Math.Round(correct * 1.0 / group.Count(), 3));
+            })
+            .ToList();
+
+        return new RetentionInsightsDto(
+            days,
+            fromUtc,
+            reviewed,
+            kept,
+            Ratio(logs),
+            logs.Count(log => log.Rating == ReviewRating.Again),
+            logs.Count(log => log.Rating == ReviewRating.Hard),
+            logs.Count(log => log.Rating == ReviewRating.Good),
+            logs.Count(log => log.Rating == ReviewRating.Easy),
+            byInterval,
+            byExercise,
+            daily);
+    }
+
+    private static string IntervalKey(ReviewLog log)
+    {
+        if (log.PhaseBefore == CardPhase.New) return "new";
+        if (log.ElapsedDays < 1) return "same-day";
+        if (log.ElapsedDays < 4) return "1-3";
+        if (log.ElapsedDays < 8) return "4-7";
+        if (log.ElapsedDays < 21) return "8-20";
+        return "21+";
     }
 }

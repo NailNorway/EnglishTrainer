@@ -140,6 +140,13 @@ const responses = {
     },
     '/api/study/session/active': null,
     '/api/achievements': { unlockedCount: 0, total: 0, nextGoal: null },
+    '/api/stats/retention': {
+        days: 90, fromUtc: '2026-09-22T00:00:00Z', reviewed: 100, kept: 82, accuracy: 0.82,
+        again: 18, hard: 5, good: 70, easy: 7,
+        byInterval: [{ key: 'new', reviewed: 30, kept: 27, accuracy: 0.9 }],
+        byExercise: [{ exercise: 4, reviewed: 25, kept: 21, accuracy: 0.84 }],
+        daily: [{ date: '2026-12-20', reviewed: 10, correct: 8, accuracy: 0.8 }]
+    },
     '/api/version': { version: '1.4.0' }
 };
 
@@ -287,6 +294,38 @@ speech.setListeningMode('translation');
 check('режим обычного перевода сохраняется', speech.getListeningMode() === 'translation');
 
 const session = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/session.js')).href);
+const studyModule = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/pages/study.js')).href);
+const wordsModule = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/pages/words.js')).href);
+
+const parsedImport = studyModule.parseWordImport([
+    'слово; перевод; часть речи; пример; перевод примера',
+    '# комментарий',
+    'borrow; брать на время; глагол; Can I borrow it?; Можно взять?',
+    'take\tсделать\tфраза',
+    'broken-line',
+    'weird; странно; неизвестная'
+].join('\n'));
+check('импорт понимает заголовок, ;, табуляцию и русские части речи',
+    parsedImport.rows.length === 2
+    && parsedImport.rows[0].partOfSpeech === 'verb'
+    && parsedImport.rows[0].exampleRu === 'Можно взять?'
+    && parsedImport.rows[1].partOfSpeech === 'phrase');
+check('импорт отдельно сообщает о проблемных строках с номером',
+    parsedImport.issues.length === 2
+    && parsedImport.issues[0].line === 5
+    && parsedImport.issues[1].line === 6);
+
+const filterItems = [
+    { word: { lemma: 'travel', partOfSpeech: 'verb', level: 2, translations: [{ text: 'путешествовать' }] }, intervalDays: 4, dueAtUtc: '2026-12-22T00:00:00Z' },
+    { word: { lemma: 'journey', partOfSpeech: 'noun', level: 3, translations: [{ text: 'путешествие' }] }, intervalDays: 9, dueAtUtc: '2026-12-21T00:00:00Z' }
+];
+check('поиск по переводу и фильтр по части речи работают вместе',
+    wordsModule.filterWordItems(filterItems, { query: 'путешеств', pos: 'noun' }).length === 1
+    && wordsModule.filterWordItems(filterItems, { query: 'путешеств', pos: 'noun' })[0].word.lemma === 'journey');
+check('сортировка слов по сроку и интервалу не смешивает направления',
+    wordsModule.filterWordItems(filterItems, { sort: 'due' })[0].word.lemma === 'journey'
+    && wordsModule.filterWordItems(filterItems, { sort: 'progress' })[0].word.lemma === 'journey');
+
 const dictationCard = {
     exercise: 2, options: [], prompt: 'кот', promptLanguage: 'ru', audioUrl: null, spokenText: 'cat'
 };
@@ -304,6 +343,11 @@ check('в аудиорежиме включается озвучка и дост
     && audioQuestion.canSwitchPrompt === true);
 check('обычный ввод английского не превращается в диктант',
     session.resolveQuestionMode({ ...dictationCard, exercise: 1 }, false).audioPrompt === false);
+const listeningContext = session.resolveQuestionMode({
+    exercise: 5, prompt: 'I _____ here every day.', promptLanguage: 'en', options: []
+}, false);
+check('аудирование предложения остаётся диктантом без подмены вариантами',
+    listeningContext.isDictation && listeningContext.audioPrompt && !listeningContext.canSwitchPrompt);
 
 speech.setSelectedVoice('');
 
@@ -393,11 +437,19 @@ if (!AUTHORIZED) {
         String(getElement('content').innerHTML).includes('Озвучка и вопросы')
         && String(getElement('content').innerHTML).includes('Проверить голос')
         && String(getElement('content').innerHTML).includes('speech-voice'));
-    check('Natural-голос предложен в настройках первым',
-        String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') >= 0
-        && String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') < String(getElement('content').innerHTML).indexOf('Microsoft David'));
+      check('Natural-голос предложен в настройках первым',
+          String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') >= 0
+          && String(getElement('content').innerHTML).indexOf('Microsoft Aria Online') < String(getElement('content').innerHTML).indexOf('Microsoft David'));
 
-    await go('/');
+      await go('/progress');
+      const progressHtml = String(getElement('content').innerHTML);
+      check('/progress показывает удержание по интервалам и упражнениям',
+          progressHtml.includes('Удержание по дням')
+          && progressHtml.includes('После какого интервала вспомнили')
+          && progressHtml.includes('Слово в контексте')
+          && progressHtml.includes('82%'));
+
+      await go('/');
     check('корень возвращает на главную', getElement('screen-home').hidden === false,
         `hidden=${getElement('screen-home').hidden}`);
     check('адрес при этом — /', locationStub.pathname === '/');

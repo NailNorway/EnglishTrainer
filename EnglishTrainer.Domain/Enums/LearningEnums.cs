@@ -135,8 +135,14 @@ public enum ExerciseKind
     Listening = 2,
 
     /// <summary>Написание: ввести слово по переводу.</summary>
-    Spelling = 3
-}
+      Spelling = 3,
+
+      /// <summary>Распознавание значения в контексте: выбрать слово в пропуске предложения.</summary>
+      ContextChoice = 4,
+
+      /// <summary>Аудирование в контексте: услышать предложение и вписать пропущенное слово.</summary>
+      ListeningContext = 5
+  }
 
 /// <summary>Откуда взялось «слово дня».</summary>
 /// <remarks>

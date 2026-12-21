@@ -401,6 +401,198 @@
         { "textEn": "There was an awkward silence after his question.", "textRu": "После его вопроса повисла неловкая пауза.", "audioUrl": null, "attribution": null },
         { "textEn": "It felt awkward to ask for more money.", "textRu": "Было неудобно просить больше денег.", "audioUrl": null, "attribution": null }
       ]
+    },
+    {
+      "lemma": "make a decision", "partOfSpeech": "phrase", "ipaUk": "/meɪk ə dɪˈsɪʒn/", "ipaUs": "/meɪk ə dɪˈsɪʒən/", "level": "A2",
+      "translations": [{ "text": "принимать решение, решить", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "We need to make a decision before Friday.", "textRu": "Нам нужно принять решение до пятницы.", "audioUrl": null, "attribution": null },
+        { "textEn": "She made a decision to change jobs.", "textRu": "Она решила сменить работу.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "take a break", "partOfSpeech": "phrase", "ipaUk": "/teɪk ə breɪk/", "ipaUs": "/teɪk ə breɪk/", "level": "A2",
+      "translations": [{ "text": "сделать перерыв, отдохнуть", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Let's take a break and have some coffee.", "textRu": "Давай сделаем перерыв и выпьем кофе.", "audioUrl": null, "attribution": null },
+        { "textEn": "You should take a break from the screen.", "textRu": "Тебе стоит отдохнуть от экрана.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "pay attention", "partOfSpeech": "phrase", "ipaUk": "/peɪ əˈtenʃn/", "ipaUs": "/peɪ əˈtenʃən/", "level": "A2",
+      "translations": [{ "text": "обращать внимание, слушать внимательно", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Please pay attention to the details.", "textRu": "Пожалуйста, обращайте внимание на детали.", "audioUrl": null, "attribution": null },
+        { "textEn": "He did not pay attention to the warning.", "textRu": "Он не обратил внимания на предупреждение.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "keep in touch", "partOfSpeech": "phrase", "ipaUk": "/kiːp ɪn tʌtʃ/", "ipaUs": "/kiːp ɪn tʌtʃ/", "level": "A2",
+      "translations": [{ "text": "поддерживать связь, не терять контакт", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Let's keep in touch after the course.", "textRu": "Давай поддерживать связь после курса.", "audioUrl": null, "attribution": null },
+        { "textEn": "We kept in touch for many years.", "textRu": "Мы поддерживали связь много лет.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "get ready", "partOfSpeech": "phrase", "ipaUk": "/ɡet ˈredi/", "ipaUs": "/ɡet ˈredi/", "level": "A2",
+      "translations": [{ "text": "готовиться, собираться", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "I need ten minutes to get ready.", "textRu": "Мне нужно десять минут, чтобы собраться.", "audioUrl": null, "attribution": null },
+        { "textEn": "We are getting ready for the trip.", "textRu": "Мы готовимся к поездке.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "take part", "partOfSpeech": "phrase", "ipaUk": "/teɪk pɑːt/", "ipaUs": "/teɪk pɑːrt/", "level": "B1",
+      "translations": [{ "text": "участвовать, принимать участие", "sense": "в мероприятии или проекте", "isPrimary": true }],
+      "examples": [
+        { "textEn": "Would you like to take part in the discussion?", "textRu": "Хотели бы вы принять участие в обсуждении?", "audioUrl": null, "attribution": null },
+        { "textEn": "More than fifty students took part in the competition.", "textRu": "Более пятидесяти студентов участвовали в соревновании.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "make sense", "partOfSpeech": "phrase", "ipaUk": "/meɪk sens/", "ipaUs": "/meɪk sens/", "level": "B1",
+      "translations": [{ "text": "иметь смысл, быть понятным", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Does this sentence make sense to you?", "textRu": "Это предложение тебе понятно?", "audioUrl": null, "attribution": null },
+        { "textEn": "It makes sense to book tickets early.", "textRu": "Есть смысл купить билеты заранее.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "take care of", "partOfSpeech": "phrase", "ipaUk": "/teɪk keər əv/", "ipaUs": "/teɪk ker əv/", "level": "A2",
+      "translations": [{ "text": "заботиться о, ухаживать за", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Could you take care of my cat this weekend?", "textRu": "Не мог бы ты присмотреть за моим котом в эти выходные?", "audioUrl": null, "attribution": null },
+        { "textEn": "She takes care of her elderly neighbour.", "textRu": "Она заботится о пожилой соседке.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "look forward to", "partOfSpeech": "phrase", "ipaUk": "/lʊk ˈfɔːwəd tuː/", "ipaUs": "/lʊk ˈfɔːrwərd tuː/", "level": "B1",
+      "translations": [{ "text": "с нетерпением ждать", "sense": "перед существительным или -ing", "isPrimary": true }],
+      "examples": [
+        { "textEn": "I look forward to hearing from you.", "textRu": "Я с нетерпением жду вашего ответа.", "audioUrl": null, "attribution": null },
+        { "textEn": "The children are looking forward to the holidays.", "textRu": "Дети с нетерпением ждут каникул.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "get used to", "partOfSpeech": "phrase", "ipaUk": "/ɡet ˈjuːst tuː/", "ipaUs": "/ɡet ˈjuːst tuː/", "level": "B1",
+      "translations": [{ "text": "привыкать к, привыкнуть к", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "It takes time to get used to a new city.", "textRu": "Нужно время, чтобы привыкнуть к новому городу.", "audioUrl": null, "attribution": null },
+        { "textEn": "She is getting used to working from home.", "textRu": "Она привыкает работать из дома.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "find out", "partOfSpeech": "phrase", "ipaUk": "/faɪnd aʊt/", "ipaUs": "/faɪnd aʊt/", "level": "A2",
+      "translations": [{ "text": "выяснить, узнать", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "I will find out the answer tomorrow.", "textRu": "Я узнаю ответ завтра.", "audioUrl": null, "attribution": null },
+        { "textEn": "We found out that the museum was closed.", "textRu": "Мы выяснили, что музей закрыт.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "give up", "partOfSpeech": "phrase", "ipaUk": "/ɡɪv ʌp/", "ipaUs": "/ɡɪv ʌp/", "level": "A2",
+      "translations": [{ "text": "сдаваться, бросить", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Do not give up after the first mistake.", "textRu": "Не сдавайся после первой ошибки.", "audioUrl": null, "attribution": null },
+        { "textEn": "He gave up sugar for a month.", "textRu": "Он на месяц отказался от сахара.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "look after", "partOfSpeech": "phrase", "ipaUk": "/lʊk ˈɑːftə/", "ipaUs": "/lʊk ˈæftər/", "level": "B1",
+      "translations": [{ "text": "присматривать за, заботиться о", "sense": "в отсутствие человека", "isPrimary": true }],
+      "examples": [
+        { "textEn": "My parents look after my dog when I travel.", "textRu": "Мои родители присматривают за моей собакой, когда я путешествую.", "audioUrl": null, "attribution": null },
+        { "textEn": "Thank you for looking after the children.", "textRu": "Спасибо, что присмотрели за детьми.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "carry on", "partOfSpeech": "phrase", "ipaUk": "/ˈkæri ɒn/", "ipaUs": "/ˈkæri ɑːn/", "level": "B1",
+      "translations": [{ "text": "продолжать, не останавливаться", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Please carry on with your work.", "textRu": "Пожалуйста, продолжайте работать.", "audioUrl": null, "attribution": null },
+        { "textEn": "The weather was bad, but we carried on.", "textRu": "Погода была плохая, но мы продолжили путь.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "come back", "partOfSpeech": "phrase", "ipaUk": "/kʌm bæk/", "ipaUs": "/kʌm bæk/", "level": "A1",
+      "translations": [{ "text": "возвращаться, вернуться", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Please come back before dark.", "textRu": "Пожалуйста, вернись до темноты.", "audioUrl": null, "attribution": null },
+        { "textEn": "She came back home late yesterday.", "textRu": "Вчера она поздно вернулась домой.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "turn on", "partOfSpeech": "phrase", "ipaUk": "/tɜːn ɒn/", "ipaUs": "/tɜːrn ɑːn/", "level": "A1",
+      "translations": [{ "text": "включать, включить", "sense": "свет, прибор, воду", "isPrimary": true }],
+      "examples": [
+        { "textEn": "Can you turn on the light, please?", "textRu": "Можешь включить свет, пожалуйста?", "audioUrl": null, "attribution": null },
+        { "textEn": "I turned on the computer and checked my email.", "textRu": "Я включил компьютер и проверил почту.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "turn off", "partOfSpeech": "phrase", "ipaUk": "/tɜːn ɒf/", "ipaUs": "/tɜːrn ɔːf/", "level": "A1",
+      "translations": [{ "text": "выключать, выключить", "sense": "свет, прибор", "isPrimary": true }],
+      "examples": [
+        { "textEn": "Do not forget to turn off the lights.", "textRu": "Не забудь выключить свет.", "audioUrl": null, "attribution": null },
+        { "textEn": "He turned off his phone during the film.", "textRu": "Во время фильма он выключил телефон.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "wake up", "partOfSpeech": "phrase", "ipaUk": "/weɪk ʌp/", "ipaUs": "/weɪk ʌp/", "level": "A1",
+      "translations": [{ "text": "просыпаться, будить", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "I usually wake up at seven o'clock.", "textRu": "Я обычно просыпаюсь в семь часов.", "audioUrl": null, "attribution": null },
+        { "textEn": "The noise woke me up in the middle of the night.", "textRu": "Шум разбудил меня посреди ночи.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "get up", "partOfSpeech": "phrase", "ipaUk": "/ɡet ʌp/", "ipaUs": "/ɡet ʌp/", "level": "A1",
+      "translations": [{ "text": "вставать, встать", "sense": "с постели, стула", "isPrimary": true }],
+      "examples": [
+        { "textEn": "I get up at half past six every day.", "textRu": "Я встаю каждый день в половине седьмого.", "audioUrl": null, "attribution": null },
+        { "textEn": "Everyone got up when the teacher entered.", "textRu": "Все встали, когда вошёл учитель.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "go out", "partOfSpeech": "phrase", "ipaUk": "/ɡəʊ aʊt/", "ipaUs": "/ɡoʊ aʊt/", "level": "A1",
+      "translations": [{ "text": "выходить из дома, гулять, бывать в людях", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Do you want to go out for dinner tonight?", "textRu": "Хочешь сегодня пойти куда-нибудь поужинать?", "audioUrl": null, "attribution": null },
+        { "textEn": "We went out for a walk after the rain.", "textRu": "После дождя мы вышли погулять.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "have a rest", "partOfSpeech": "phrase", "ipaUk": "/hæv ə rest/", "ipaUs": "/hæv ə rest/", "level": "A2",
+      "translations": [{ "text": "отдохнуть, передохнуть", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Let's sit down and have a rest.", "textRu": "Давай сядем и немного отдохнём.", "audioUrl": null, "attribution": null },
+        { "textEn": "He had a rest after lunch.", "textRu": "После обеда он отдохнул.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "catch a cold", "partOfSpeech": "phrase", "ipaUk": "/kætʃ ə kəʊld/", "ipaUs": "/kætʃ ə koʊld/", "level": "A2",
+      "translations": [{ "text": "простудиться, подхватить простуду", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Put on a warm coat or you will catch a cold.", "textRu": "Надень тёплое пальто, а то простудишься.", "audioUrl": null, "attribution": null },
+        { "textEn": "She caught a cold during the trip.", "textRu": "Она простудилась во время поездки.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "make friends", "partOfSpeech": "phrase", "ipaUk": "/meɪk frendz/", "ipaUs": "/meɪk frendz/", "level": "A2",
+      "translations": [{ "text": "заводить друзей, подружиться", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "It is easy to make friends in a small class.", "textRu": "В маленькой группе легко заводить друзей.", "audioUrl": null, "attribution": null },
+        { "textEn": "She made friends with a student from Spain.", "textRu": "Она подружилась со студентом из Испании.", "audioUrl": null, "attribution": null }
+      ]
+    },
+    {
+      "lemma": "do your best", "partOfSpeech": "phrase", "ipaUk": "/duː jɔː best/", "ipaUs": "/duː jʊr best/", "level": "A2",
+      "translations": [{ "text": "делать всё возможное, стараться", "sense": null, "isPrimary": true }],
+      "examples": [
+        { "textEn": "Just do your best and do not worry about the result.", "textRu": "Просто сделай всё возможное и не волнуйся о результате.", "audioUrl": null, "attribution": null },
+        { "textEn": "She did her best in the exam.", "textRu": "На экзамене она сделала всё от неё зависящее.", "audioUrl": null, "attribution": null }
+      ]
     }
   ]
 }

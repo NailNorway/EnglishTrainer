@@ -132,6 +132,21 @@ public static class DeckEndpoints
         .WithSummary("Убрать слово из своей колоды")
         .WithDescription("Само слово остаётся в словаре: его могут использовать другие колоды.");
 
+        decks.MapPost("/{slug}/words/import", async (
+            string slug,
+            ImportDeckWordsRequestDto request,
+            HttpContext context,
+            WordImportService service,
+            CancellationToken ct) =>
+        {
+            var result = await service.ImportAsync(context.User.GetUserId(), slug, request, ct);
+            return Results.Ok(result);
+        })
+        .WithSummary("Пакетно добавить слова в личную колоду")
+        .WithDescription(
+            "До 1000 строк за запрос. Некорректные и уже существующие строки возвращаются "
+            + "в skipped с номером строки и причиной; остальные добавляются одной транзакцией.");
+
         var words = app.MapGroup("/api/words")
             .WithTags("Словарь")
             .RequireAuthorization();

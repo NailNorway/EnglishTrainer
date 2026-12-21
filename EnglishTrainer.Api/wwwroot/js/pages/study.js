@@ -11,6 +11,8 @@ import { canSpeak, speak } from '../speech.js';
 import { runSession, stopSession } from '../session.js';
 import { confirmAction, isTelegram, openExternal } from '../telegram.js';
 
+let pendingImportNotice = null;
+
 export async function render(container, context) {
     await showDecks(container, context);
 }
@@ -68,7 +70,7 @@ async function showDecks(container, context) {
                     ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
                     ${statTile(summary.dueNow, 'пора повторить', '', '/words/due')}
                     ${statTile(reviewedTodayLabel(summary), 'ответов сегодня')}
-                    ${statTile(`${summary.accuracyLast30Days}%`, 'удержание')}
+                    ${statTile(`${summary.accuracyLast30Days}%`, 'удержание', '', '/progress')}
                     ${statTile(`🔥 ${summary.currentStreak}`, 'серия дней', 'flame')}
                 </div>
 
@@ -519,7 +521,7 @@ async function showDeckWords(container, context, slug) {
                       + 'повторений и доступны отдельной тренировкой. Кнопка с динамиком произносит слово.'}
             </p>
 
-            ${deck.isOwned ? addWordBlock() : ''}
+              ${deck.isOwned ? `${addWordBlock()}${wordImportNotice()}` : ''}
 
             ${words.length
                 ? `<div class="word-list">${words.map((word) => wordRow(word, deck.isOwned)).join('')}</div>`
@@ -527,7 +529,7 @@ async function showDeckWords(container, context, slug) {
                        В колоде пока нет слов — добавьте первое выше.
                    </p></div>`}`;
 
-        container.querySelector('#back').addEventListener('click', () => showDecks(container, context));
+          container.querySelector('#back').addEventListener('click', () => showDecks(container, context));
 
         bindSpeakButtons(container);
 
@@ -602,6 +604,41 @@ function addWordBlock() {
             </form>
 
             <div id="word-search-results" style="margin-top: 12px"></div>
+        </details>
+
+        <details class="card import-words">
+            <summary>${icon('download', 'icon--sm')} Импорт списка слов</summary>
+            <div class="import-words__body">
+                <p>
+                    Вставьте список или выберите CSV/TSV-файл. Одна строка — одно слово.
+                    Разделитель <code>;</code> или табуляция (Excel). Порядок столбцов:
+                    слово; перевод; часть речи; английский пример; русский пример.
+                </p>
+                <pre class="import-words__sample">hello; привет; phrase
+borrow; брать на время; verb; Can I borrow your pen?; Можно взять твою ручку?</pre>
+                <p class="hint">
+                    Часть речи: noun, verb, adjective, adverb, phrase (или по-русски).
+                    Если не указать — будет noun. За один раз до 1000 строк. Строки с ошибками
+                    и уже существующие в колоде пропускаются, остальные добавляются.
+                </p>
+                <label class="field">
+                    <span>Слова для добавления</span>
+                    <textarea id="import-words-text" rows="7" spellcheck="false"
+                              placeholder="borrow; брать на время; verb"></textarea>
+                </label>
+                <div class="row import-words__actions">
+                    <button type="button" class="btn btn--primary" id="import-words-submit">
+                        ${icon('plus', 'icon--sm')} Добавить из строк
+                    </button>
+                    <label class="btn btn--ghost import-words__file">
+                        ${icon('download', 'icon--sm')} Выбрать файл
+                        <input type="file" id="import-words-file"
+                               accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
+                    </label>
+                </div>
+                <p class="hint" id="import-words-preview" aria-live="polite"></p>
+                <div class="form-alert" id="import-words-alert" role="alert" hidden></div>
+            </div>
         </details>`;
 }
 
@@ -614,6 +651,172 @@ function bindWordManagement(container, context, slug) {
 
     container.querySelectorAll('[data-remove-word]').forEach((button) => {
         button.addEventListener('click', () => removeWord(container, context, slug, Number(button.dataset.removeWord)));
+    });
+    bindWordImport(container, context, slug);
+}
+
+/**
+ * Разбирает вставленный список до отправки. Чистая функция: её же проверяет
+ * js-smoke, а сервер всё равно повторно валидирует каждую строку.
+ */
+export function parseWordImport(text) {
+    const rows = [];
+    const issues = [];
+    const posAliases = {
+        'noun': 'noun', 'существительное': 'noun', 'сущ': 'noun', 'сущ.': 'noun',
+        'verb': 'verb', 'глагол': 'verb', 'гл': 'verb', 'гл.': 'verb',
+        'adjective': 'adjective', 'прилагательное': 'adjective', 'прил': 'adjective', 'прил.': 'adjective',
+        'adverb': 'adverb', 'наречие': 'adverb', 'нареч': 'adverb', 'нареч.': 'adverb',
+        'phrase': 'phrase', 'фраза': 'phrase', 'выражение': 'phrase'
+    };
+    let headerChecked = false;
+
+    String(text ?? '').replace(/\r/g, '').split('\n').forEach((raw, index) => {
+        const line = raw.trim();
+        if (!line || line.startsWith('#') || line.startsWith('//')) return;
+
+        const separator = line.includes('\t') ? '\t' : ';';
+        const parts = line.split(separator).map((part) => part.trim());
+        const first = parts[0].toLowerCase();
+        const second = (parts[1] ?? '').toLowerCase();
+
+        if (!headerChecked) {
+            headerChecked = true;
+            if (['слово', 'word', 'lemma', 'английское слово'].includes(first)
+                && ['перевод', 'translation', 'meaning'].includes(second)) return;
+        }
+
+        if (parts.length < 2 || !parts[0] || !parts[1]) {
+            issues.push({ line: index + 1, message: 'Нужны минимум слово и перевод через ; или табуляцию.' });
+            return;
+        }
+
+        const rawPos = (parts[2] ?? '').toLowerCase().replace(/\s+/g, ' ');
+        const partOfSpeech = rawPos ? posAliases[rawPos] : 'noun';
+        if (!partOfSpeech) {
+            issues.push({ line: index + 1, message: `Неизвестная часть речи «${parts[2]}».` });
+            return;
+        }
+
+        rows.push({
+            line: index + 1,
+            lemma: parts[0],
+            translation: parts[1],
+            partOfSpeech,
+            exampleEn: parts[3] || null,
+            exampleRu: parts.slice(4).join(separator).trim() || null
+        });
+    });
+
+    return { rows, issues };
+}
+
+function importNoticeHtml(result, extraIssues = []) {
+    const skipped = [
+        ...extraIssues,
+        ...(result.skipped ?? []).map((issue) => ({ line: issue.line, message: issue.message }))
+    ].sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+    const summary = result.added > 0
+        ? `Добавлено слов: ${result.added}. Новых: ${result.newWordsCreated}, уже были в словаре: ${result.existingWordsReused}.`
+        : 'Ни одно слово не добавлено.';
+
+    return `
+        <b>${esc(summary)}</b>
+        ${skipped.length ? `
+            <p style="margin:8px 0 4px">Пропущено строк: ${skipped.length}.</p>
+            <ul class="import-issues">
+                ${skipped.slice(0, 20).map(issue =>
+                    `<li>${issue.line ? `Строка ${issue.line}: ` : ''}${esc(issue.message)}</li>`).join('')}
+            </ul>
+            ${skipped.length > 20 ? `<p class="hint">Показаны первые 20 из ${skipped.length}.</p>` : ''}`
+            : '<p style="margin:8px 0 0">Все строки прошли проверку.</p>'}`;
+}
+
+function wordImportNotice() {
+    if (!pendingImportNotice) return '';
+    const notice = pendingImportNotice;
+    pendingImportNotice = null;
+    return `<div class="form-alert ${notice.result.added > 0 ? 'form-alert--ok' : 'form-alert--error'} import-result"
+                 role="status" tabindex="-1">${importNoticeHtml(notice.result, notice.issues)}</div>`;
+}
+
+function bindWordImport(container, context, slug) {
+    const textarea = container.querySelector('#import-words-text');
+    const submit = container.querySelector('#import-words-submit');
+    const file = container.querySelector('#import-words-file');
+    const preview = container.querySelector('#import-words-preview');
+    const alert = container.querySelector('#import-words-alert');
+
+    const updatePreview = () => {
+        const parsed = parseWordImport(textarea.value);
+        preview.textContent = parsed.rows.length || parsed.issues.length
+            ? `Готово строк: ${parsed.rows.length}. Проблем в разборе: ${parsed.issues.length}.`
+            : 'Пока пусто — вставьте строки или выберите файл.';
+    };
+
+    textarea.addEventListener('input', updatePreview);
+    file.addEventListener('change', async () => {
+        const chosen = file.files?.[0];
+        file.value = '';
+        if (!chosen) return;
+
+        if (chosen.size > 2 * 1024 * 1024) {
+            alert.textContent = 'Файл больше 2 МБ. Разделите список или вставьте часть строк вручную.';
+            alert.className = 'form-alert form-alert--error';
+            alert.hidden = false;
+            return;
+        }
+
+        textarea.value = await chosen.text();
+        alert.hidden = true;
+        updatePreview();
+    });
+
+    submit.addEventListener('click', async () => {
+        if (submit.disabled) return;
+        const parsed = parseWordImport(textarea.value);
+        alert.hidden = true;
+
+        if (parsed.rows.length === 0) {
+            alert.innerHTML = `<b>Нечего добавлять.</b>${parsed.issues.length
+                ? `<ul class="import-issues">${parsed.issues.slice(0, 10).map(issue =>
+                    `<li>Строка ${issue.line}: ${esc(issue.message)}</li>`).join('')}</ul>` : ''}`;
+            alert.className = 'form-alert form-alert--error';
+            alert.hidden = false;
+            return;
+        }
+
+        if (parsed.rows.length > 1000) {
+            alert.textContent = 'За один раз можно добавить не больше 1000 строк. Разделите список на части.';
+            alert.className = 'form-alert form-alert--error';
+            alert.hidden = false;
+            return;
+        }
+
+        setBusy(submit, true, 'Добавляем…');
+
+        try {
+            const result = await api(`/api/decks/${encodeURIComponent(slug)}/words/import`, {
+                method: 'POST',
+                body: { words: parsed.rows }
+            });
+
+            if (result.added > 0) {
+                pendingImportNotice = { result, issues: parsed.issues };
+                toast(`Добавлено слов: ${result.added}`, 'ok');
+                await showDeckWords(container, context, slug);
+            } else {
+                alert.innerHTML = importNoticeHtml(result, parsed.issues);
+                alert.className = 'form-alert form-alert--error';
+                alert.hidden = false;
+                setBusy(submit, false, 'Добавить из строк');
+            }
+        } catch (error) {
+            alert.textContent = error.message;
+            alert.className = 'form-alert form-alert--error';
+            alert.hidden = false;
+            setBusy(submit, false, 'Добавить из строк');
+        }
     });
 }
 
@@ -956,7 +1159,7 @@ async function showSummary(container, context, stats = null) {
                 ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
                 ${statTile(summary.dueNow, 'пора повторить', '', '/words/due')}
             ${statTile(reviewedTodayLabel(summary), 'ответов сегодня')}
-                ${statTile(`${summary.accuracyLast30Days}%`, 'удержание')}
+            ${statTile(`${summary.accuracyLast30Days}%`, 'удержание', '', '/progress')}
                 ${statTile(`🔥 ${summary.currentStreak}`, 'серия дней', 'flame')}
             </div>
 

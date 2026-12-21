@@ -296,6 +296,10 @@ public interface IReviewLogRepository
     /// </summary>
     Task<IReadOnlyList<RetentionPoint>> GetRetentionAsync(
         int userId, DateTime fromUtc, CancellationToken ct = default);
+
+    /// <summary>Сырые записи за период для разбивки удержания по интервалам и упражнениям.</summary>
+    Task<IReadOnlyList<ReviewLog>> GetInsightsAsync(
+        int userId, DateTime fromUtc, CancellationToken ct = default);
 }
 
 /// <summary>Точка кривой удержания за день.</summary>

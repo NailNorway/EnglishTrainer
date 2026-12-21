@@ -68,6 +68,12 @@ export async function render(container, context) {
                 ${tile(profile.friendCount, 'друзей')}
             </div>
 
+            <div class="row" style="margin: 14px 0 6px">
+                <button type="button" class="btn btn--primary btn--sm" id="to-progress">
+                    ${icon('chart', 'icon--sm')} Удержание: интервалы и упражнения
+                </button>
+            </div>
+
             <div class="section-title">${icon('star', 'icon--sm')} Достижения
                 <span class="badge">${achievements.unlockedCount} из ${achievements.total}</span>
             </div>
@@ -168,6 +174,7 @@ export async function render(container, context) {
         container.querySelector('#logout')?.addEventListener('click', context.logout);
 
         container.querySelector('#to-updates').addEventListener('click', () => context.navigate('updates'));
+        container.querySelector('#to-progress').addEventListener('click', () => context.navigate('progress'));
 
         // Версия спрашивается у сервера: номер в интерфейсе должен совпадать
         // с той сборкой, которая работает. Не ответил — кнопка остаётся без номера.

@@ -79,8 +79,16 @@ public sealed class ReviewLogRepository(AppDbContext context) : IReviewLogReposi
 
         return grouped
             .Select(x => new RetentionPoint(DateOnly.FromDateTime(x.Date), x.Reviewed, x.Correct))
-            .ToList();
+              .ToList();
     }
+
+    public async Task<IReadOnlyList<ReviewLog>> GetInsightsAsync(
+        int userId, DateTime fromUtc, CancellationToken ct = default) =>
+        await context.ReviewLogs
+            .Where(l => l.UserId == userId && l.ReviewedAt >= fromUtc)
+            .OrderBy(l => l.ReviewedAt)
+            .AsNoTracking()
+            .ToListAsync(ct);
 }
 
 /// <summary>Дневная статистика: источник данных для серии дней и графиков.</summary>

@@ -71,6 +71,12 @@ jobs:
       - name: Сборка
         run: dotnet build --no-restore --configuration Release
 
+      - name: Словарь и интерфейс без браузера
+        run: |
+          node scripts/dictionary-quality.mjs
+          node scripts/js-smoke.mjs
+          SMOKE_TOKEN=1 node scripts/js-smoke.mjs
+
       - name: Все тесты решения
         run: >
           dotnet test EnglishTrainer.sln

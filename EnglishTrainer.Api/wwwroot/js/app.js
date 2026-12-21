@@ -34,6 +34,7 @@ import * as profile from './pages/profile.js';
 import * as player from './pages/user.js';
 import * as updates from './pages/updates.js';
 import * as words from './pages/words.js';
+import * as progress from './pages/progress.js';
 
 /*
  * Разделы меню. Адрес профиля игрока — единственный с переменной частью
@@ -53,7 +54,8 @@ const routes = [
     { path: 'profile', title: 'Профиль', icon: 'user', page: profile },
     { path: 'words', title: 'Слова', page: words, nav: 'study', menu: false },
     { path: 'user', title: 'Профиль игрока', page: player, nav: 'friends', menu: false },
-    { path: 'updates', title: 'Что нового', page: updates, nav: 'profile', menu: false }
+      { path: 'updates', title: 'Что нового', page: updates, nav: 'profile', menu: false },
+      { path: 'progress', title: 'Удержание', page: progress, nav: 'profile', menu: false }
 ];
 
 /** Элементы разметки адресуются по id, поэтому короткая ссылка читается легче. */

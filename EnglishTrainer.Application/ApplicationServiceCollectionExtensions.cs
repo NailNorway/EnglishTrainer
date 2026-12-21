@@ -34,6 +34,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<StatsService>();
         services.AddScoped<TelegramService>();
         services.AddScoped<TelegramReminderService>();
+        services.AddScoped<WordImportService>();
 
         services.AddSingleton<ISrsScheduler>(_ => new Sm2SrsScheduler());
         services.AddSingleton<SrsOptions>();

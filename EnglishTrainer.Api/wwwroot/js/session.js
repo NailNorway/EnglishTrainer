@@ -23,6 +23,8 @@ import {
  * «card.exercise === 2» в условии не читается.
  */
 const LISTENING = 2;
+const CONTEXT_CHOICE = 4;
+const LISTENING_CONTEXT = 5;
 
 /** Скорость обычного и замедленного произношения. */
 const SPEECH_RATE = 0.9;
@@ -37,7 +39,7 @@ const SLOW_SPEECH_RATE = 0.55;
  */
 export function resolveQuestionMode(card, hasChoices) {
     // Диктант возможен, если есть запись или браузер умеет говорить.
-    const isDictation = card.exercise === LISTENING && !hasChoices;
+    const isDictation = (card.exercise === LISTENING || card.exercise === LISTENING_CONTEXT) && !hasChoices;
     const speechAvailable = isDictation && (Boolean(card.audioUrl) || canSpeak());
 
     // У упражнения на слух на сервере уже есть русский перевод — он нужен
@@ -106,7 +108,7 @@ export function stopSession() {
  */
 function renderQuestion(card, audioPrompt) {
     if (!audioPrompt) {
-        return `<p class="prompt">${esc(card.prompt)}</p>`;
+        return `<p class="prompt${card.exercise === CONTEXT_CHOICE ? ' prompt--context' : ''}">${highlightCloze(card.prompt)}</p>`;
     }
 
     // Запись, если она когда-нибудь появится в словаре, важнее синтеза:
@@ -120,8 +122,19 @@ function renderQuestion(card, audioPrompt) {
                <button type="button" class="btn btn--ghost" id="listen-slow">Медленнее</button>
            </div>`;
 
+    const cloze = card.exercise === LISTENING_CONTEXT && card.prompt
+        ? `<p class="prompt prompt--context">${highlightCloze(card.prompt)}</p>`
+        : '';
+
     return `${player}
-            <p class="hint">Напишите то, что услышали.</p>`;
+            <p class="hint">${card.exercise === LISTENING_CONTEXT
+                ? 'Прослушайте предложение и впишите пропущенное слово.'
+                : 'Напишите то, что услышали.'}</p>
+            ${cloze}`;
+}
+
+function highlightCloze(prompt) {
+    return esc(prompt).replace(/_{3,}/g, '<span class="cloze-blank">___</span>');
 }
 
 /**
@@ -210,6 +223,8 @@ export function runSession(container, session, onExit) {
         // не слышно, читается как поломка.
         const label = audioPrompt
             ? exerciseLabel(card.exercise)
+            : card.exercise === LISTENING_CONTEXT
+                ? 'Вставьте слово в предложение'
             : isDictation
                 ? 'Напишите по-английски'
                 : exerciseLabel(card.exercise);
@@ -242,6 +257,7 @@ export function runSession(container, session, onExit) {
                 ${renderQuestion(card, audioPrompt)}
 
                 ${!audioPrompt && card.promptLanguage === 'en' && transcription
+                    && card.exercise !== CONTEXT_CHOICE && card.exercise !== LISTENING_CONTEXT
                     ? `<p class="ipa">${esc(transcription)}</p>` : ''}
 
                 ${hasChoices

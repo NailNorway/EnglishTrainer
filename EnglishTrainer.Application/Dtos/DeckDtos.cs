@@ -64,3 +64,25 @@ public sealed record DeckImportResultDto(
     int WordsImported,
     int NewWordsCreated,
     int ExistingWordsReused);
+
+/// <summary>Одна строка пакетного импорта слов в личную колоду.</summary>
+public sealed record ImportDeckWordDto(
+    int? Line,
+    string Lemma,
+    string Translation,
+    string PartOfSpeech,
+    string? ExampleEn = null,
+    string? ExampleRu = null);
+
+/// <summary>Пакет до 1000 слов. Строки проверяются независимо: одна опечатка не отменяет остальные.</summary>
+public sealed record ImportDeckWordsRequestDto(IReadOnlyList<ImportDeckWordDto> Words);
+
+/// <summary>Почему строка пропущена. Line — номер строки в исходном файле/тексте.</summary>
+public sealed record WordImportIssueDto(int? Line, string Message);
+
+/// <summary>Итог пакетного добавления. Успешные строки сохраняются одной транзакцией.</summary>
+public sealed record WordImportResultDto(
+    int Added,
+    int NewWordsCreated,
+    int ExistingWordsReused,
+    IReadOnlyList<WordImportIssueDto> Skipped);

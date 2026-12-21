@@ -262,6 +262,31 @@ public sealed record ActivityDto(
 
 public sealed record RetentionPointDto(DateOnly Date, int Reviewed, int Correct, double Accuracy);
 
+/// <summary>Срез удержания за период: ответы без оценки «забыл» и их доля.</summary>
+public sealed record RetentionBucketDto(string Key, int Reviewed, int Kept, double Accuracy);
+
+/// <summary>Удержание по виду упражнения. Exercise — значение ExerciseKind.</summary>
+public sealed record RetentionExerciseDto(int Exercise, int Reviewed, int Kept, double Accuracy);
+
+/// <summary>
+/// Подробное удержание: не школьная оценка, а доля ответов без оценки «забыл»
+/// (Rating != Again). Срезы по интервалу перед повтором и виду упражнения
+/// помогают увидеть, где именно человек забывает слова.
+/// </summary>
+public sealed record RetentionInsightsDto(
+    int Days,
+    DateTime FromUtc,
+    int Reviewed,
+    int Kept,
+    double Accuracy,
+    int Again,
+    int Hard,
+    int Good,
+    int Easy,
+    IReadOnlyList<RetentionBucketDto> ByInterval,
+    IReadOnlyList<RetentionExerciseDto> ByExercise,
+    IReadOnlyList<RetentionPointDto> Daily);
+
 // ─────────────────────────── Профиль ───────────────────────────
 
 /// <summary>Изменение ника и отображаемого имени.</summary>

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Mapping;
 using EnglishTrainer.Application.Text;
@@ -398,7 +399,7 @@ public sealed class StudySessionService(
         var word = item.Word
             ?? throw new InvalidOperationException("Слово не загружено вместе с элементом сессии.");
 
-        var accepted = AcceptedAnswers(word);
+        var accepted = AcceptedAnswers(word, item.Exercise);
         var match = AnswerNormalizer.Compare(request.Answer, accepted);
         var isCorrect = match.IsMatch;
 
@@ -546,7 +547,8 @@ public sealed class StudySessionService(
             // пользователь может ответить в любую сторону.
             ExerciseKind.MultipleChoice => [.. translations, word.Lemma],
             // При вводе английского слова ответом считается только само слово.
-            ExerciseKind.Spelling or ExerciseKind.Listening => [word.Lemma],
+            ExerciseKind.Spelling or ExerciseKind.Listening
+                or ExerciseKind.ContextChoice or ExerciseKind.ListeningContext => [word.Lemma],
             _ => [.. translations, word.Lemma]
         };
     }
@@ -562,11 +564,13 @@ public sealed class StudySessionService(
         return phase switch
         {
             CardPhase.New => ExerciseKind.Typing,
-            CardPhase.Review or CardPhase.Relearning => (Math.Abs(mixed) % 3) switch
+            CardPhase.Review or CardPhase.Relearning => (Math.Abs(mixed) % 5) switch
             {
                 0 => ExerciseKind.MultipleChoice,
                 1 => ExerciseKind.Typing,
-                _ => ExerciseKind.Listening
+                2 => ExerciseKind.Listening,
+                3 => ExerciseKind.ContextChoice,
+                _ => ExerciseKind.ListeningContext
             },
             _ => ExerciseKind.Typing
         };
@@ -629,6 +633,43 @@ public sealed class StudySessionService(
         var audioUrl = FindAudioUrl(word);
         var exercise = item.Exercise;
 
+        if (exercise == ExerciseKind.ContextChoice)
+        {
+            var cloze = FindCloze(word);
+            var options = await BuildContextOptionsAsync(word, item.WordId, userId, ct);
+
+            if (cloze is not null && options.Count >= 2)
+            {
+                return item.ToStudyCard(
+                    exercise, cloze, PromptLanguageEnglish, word.IpaUk, word.IpaUs, audioUrl, options);
+            }
+
+            // В старой колоде может не быть примера с этой формой слова:
+            // тогда контекстное задание заменяется обычным выбором перевода.
+            exercise = ExerciseKind.MultipleChoice;
+        }
+
+        if (exercise == ExerciseKind.ListeningContext)
+        {
+            var sentence = FindExampleSentence(word);
+
+            if (sentence is not null)
+            {
+                return item.ToStudyCard(
+                    exercise,
+                    BuildCloze(sentence, word.Lemma) ?? sentence,
+                    PromptLanguageEnglish,
+                    word.IpaUk,
+                    word.IpaUs,
+                    audioUrl,
+                    options: null,
+                    answerLength: word.Lemma.Length,
+                    spokenText: sentence);
+            }
+
+            exercise = ExerciseKind.Listening;
+        }
+
         if (exercise == ExerciseKind.MultipleChoice)
         {
             var options = await BuildOptionsAsync(word, item.WordId, userId, ct);
@@ -680,13 +721,64 @@ public sealed class StudySessionService(
     /// строгая проверка «только в одну сторону» отмечала бы верный ответ
     /// как ошибку. Для алгоритма повторений важна честность оценки, а не формальность.
     /// </remarks>
-    private static List<string> AcceptedAnswers(Word word) =>
-        [.. WordTranslations.All(word), word.Lemma];
-
     private static string? FindAudioUrl(Word word) =>
         word.Examples
             .Select(e => e.AudioUrl)
             .FirstOrDefault(url => !string.IsNullOrWhiteSpace(url));
+
+    /// <summary>Самое короткое предложение с целым словом — пригодный контекст для пропуска.</summary>
+    private static string? FindExampleSentence(Word word)
+    {
+        foreach (var example in word.Examples.OrderBy(e => e.TextEn.Length))
+        {
+            if (BuildCloze(example.TextEn, word.Lemma) is not null)
+                return example.TextEn;
+        }
+
+        return null;
+    }
+
+    private static string? FindCloze(Word word) =>
+        FindExampleSentence(word) is { } sentence ? BuildCloze(sentence, word.Lemma) : null;
+
+    /// <summary>
+    /// Заменяет только целое вхождение — не часть другого слова. Пробел остаётся
+    /// видимым пропуском, поэтому задание читается и без подсветки.
+    /// </summary>
+    private static string? BuildCloze(string sentence, string lemma)
+    {
+        if (string.IsNullOrWhiteSpace(sentence) || string.IsNullOrWhiteSpace(lemma))
+            return null;
+
+        var pattern = $@"(?<!\w){Regex.Escape(lemma)}(?!\w)";
+        var regex = new Regex(
+            pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+
+        return regex.IsMatch(sentence) ? regex.Replace(sentence, "_____", 1) : null;
+    }
+
+    private async Task<IReadOnlyList<string>> BuildContextOptionsAsync(
+        Word word, int wordId, int userId, CancellationToken ct)
+    {
+        var siblings = await words.GetDistractorsAsync(wordId, ChoiceOptionCount + 2, ct);
+        var distractors = siblings
+            .Select(sibling => sibling.Lemma)
+            .Where(lemma => !string.IsNullOrWhiteSpace(lemma)
+                && !string.Equals(lemma, word.Lemma, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(ChoiceOptionCount - 1)
+            .ToList();
+
+        if (distractors.Count < 2)
+            return [];
+
+        var options = new List<string> { word.Lemma };
+        options.AddRange(distractors);
+
+        return options
+            .OrderBy(option => unchecked(option.GetHashCode() * 31 ^ userId ^ wordId))
+            .ToList();
+    }
 
     /// <summary>
     /// Варианты ответа: правильный перевод плюс дистракторы из той же колоды.
