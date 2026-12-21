@@ -125,7 +125,9 @@ export function toast(message, kind = '') {
     element.hidden = false;
 
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => { element.hidden = true; }, 4200);
+    // Ошибку пользователю нужно успеть прочитать и понять, что делать;
+    // обычное подтверждение можно скрыть быстрее.
+    toast.timer = setTimeout(() => { element.hidden = true; }, kind === 'error' ? 6000 : 4200);
 }
 
 /** Индикатор загрузки поверх страницы. */
@@ -136,7 +138,7 @@ export function setLoading(on) {
 /** Пустое состояние: объясняет, что делать, вместо пустого экрана. */
 export function emptyState({ iconName = 'bulb', title, text, action = '' }) {
     return `
-        <div class="empty">
+        <div class="empty" role="status" aria-live="polite">
             <div class="empty__icon">${icon(iconName)}</div>
             <div class="empty__title">${esc(title)}</div>
             <p class="empty__text">${esc(text)}</p>

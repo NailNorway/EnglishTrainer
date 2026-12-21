@@ -6,6 +6,7 @@
  */
 
 const TOKEN_KEY = 'englishtrainer.token';
+const REQUEST_TIMEOUT_MS = 20_000;
 
 /** Ошибка запроса с сохранённым кодом ответа: по нему страницы решают, что делать. */
 export class ApiError extends Error {
@@ -50,13 +51,27 @@ export async function api(path, { method = 'GET', body, anonymous = false, quiet
         }
     }
 
-    const response = await fetch(path, {
-        method,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body)
-    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    return unwrap(response, method, path, anonymous, quiet);
+    try {
+        const response = await fetch(path, {
+            method,
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal: controller.signal
+        });
+
+        return await unwrap(response, method, path, anonymous, quiet);
+    } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
+
+        throw transportError(error);
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /**
@@ -74,9 +89,27 @@ export async function apiUpload(path, formData, method = 'POST') {
         headers.Authorization = `Bearer ${token}`;
     }
 
-    const response = await fetch(path, { method, headers, body: formData });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    return unwrap(response, method, path, false, false);
+    try {
+        const response = await fetch(path, {
+            method,
+            headers,
+            body: formData,
+            signal: controller.signal
+        });
+
+        return await unwrap(response, method, path, false, false);
+    } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
+
+        throw transportError(error);
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /** Общий разбор ответа: коды, текст ошибки и признак истёкшего сеанса. */
@@ -97,7 +130,16 @@ async function unwrap(response, method, path, anonymous, quiet) {
 
     if (!response.ok) {
         // Сервер отдаёт ProblemDetails: у ожидаемых ошибок есть понятный текст.
-        const message = (payload && (payload.detail || payload.title)) || `Ошибка ${response.status}`;
+        let message = (payload && (payload.detail || payload.title)) || '';
+
+        if (response.status >= 500) {
+            // Технический текст исключения или HTML прокси не помогает человеку.
+            message = 'Сервер временно недоступен. Попробуйте ещё раз через минуту.';
+        } else if (!message) {
+            message = response.status === 429
+                ? 'Слишком много попыток. Попробуйте чуть позже.'
+                : `Не удалось выполнить действие (ошибка ${response.status}).`;
+        }
 
         if (!quiet) {
             console.warn(`API ${method} ${path} → ${response.status}: ${message}`);
@@ -107,6 +149,19 @@ async function unwrap(response, method, path, anonymous, quiet) {
     }
 
     return payload;
+}
+
+/** Сетевая ошибка и таймаут: показываем человеку причину и что делать дальше. */
+function transportError(error) {
+    if (error?.name === 'AbortError') {
+        return new ApiError(
+            'Сервер отвечает слишком долго. Проверьте соединение и попробуйте ещё раз.',
+            0);
+    }
+
+    return new ApiError(
+        'Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.',
+        0);
 }
 
 function safeParse(text) {

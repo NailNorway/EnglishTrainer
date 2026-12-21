@@ -58,6 +58,7 @@
     <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#content">Перейти к содержимому</a>
 
 <!--
     Текст для тех, у кого не выполняется JavaScript: часть роботов, режим
@@ -98,6 +99,7 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 20h14"/></symbol>
     <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/></symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v1h6v-1c0-.4.1-.8.5-1.1A6 6 0 0 0 12 2z"/></symbol>
     <!-- Глаз для кнопки показа пароля: в наборе его не было, а похожая по смыслу
@@ -190,8 +192,8 @@
 <div class="auth-screen" id="screen-auth" hidden>
     <div class="auth-card">
         <div class="brand brand--lg">English<span>Trainer</span></div>
-        <h1>Слова английского языка</h1>
-        <p class="lead">
+        <h1 id="auth-title">Войти в EnglishTrainer</h1>
+        <p class="lead" id="auth-lead">
             Короткие сессии: сначала то, что пора повторить, потом новые слова.
             Ответ проверяется на сервере, интервалы повторения пересчитываются
             алгоритмом — поэтому слова остаются в памяти, а не просто листаются.
@@ -404,13 +406,13 @@
 <div class="app" id="app" hidden>
     <aside class="sidebar">
         <a class="brand" href="/" title="EnglishTrainer — на главную" aria-label="EnglishTrainer — на главную">English<span>Trainer</span></a>
-        <nav class="nav" id="nav"></nav>
+        <nav class="nav" id="nav" aria-label="Разделы приложения"></nav>
         <div class="sidebar-foot" id="sidebar-foot"></div>
     </aside>
 
     <div class="main">
         <header class="topbar">
-            <h1 id="page-title"></h1>
+            <h1 id="page-title" tabindex="-1"></h1>
             <div class="topbar-actions" id="topbar-actions"></div>
 
             <!-- «Что нового» стоит в шапке, а не только в профиле: страницу ищут
@@ -426,14 +428,14 @@
             <button type="button" class="btn btn--ghost btn--icon topbar__theme" id="theme-toggle"
                     aria-label="Переключить тему" title="Переключить тему"></button>
         </header>
-        <div class="content" id="content"></div>
+        <main class="content" id="content" tabindex="-1"></main>
     </div>
 </div>
 
-<div class="toast" id="toast" hidden></div>
-<div class="loader" id="loader" hidden><div class="spinner"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Загрузка" hidden><div class="spinner"></div></div>
 
-<dialog class="word-dialog" id="word-dialog">
+<dialog class="word-dialog" id="word-dialog" aria-label="Слово и примеры употребления">
     <div class="word-dialog__card">
         <button type="button" class="word-dialog__close" id="word-dialog-close"
                 aria-label="Закрыть" title="Закрыть">

@@ -32,3 +32,35 @@ public sealed record WordSearchResultDto(
     string Lemma,
     string PartOfSpeech,
     string PrimaryTranslation);
+
+/// <summary>Одно слово в переносимой резервной копии личной колоды.</summary>
+/// <remarks>
+/// Храним только то, что можно восстановить средствами обычного добавления:
+/// написание, часть речи, основной перевод и необязательный пример. Прогресс
+/// изучения и внутренние идентификаторы в файл не попадают: они принадлежат
+/// аккаунту, а не содержимому колоды.
+/// </remarks>
+public sealed record DeckBackupWordDto(
+    string Lemma,
+    string PartOfSpeech,
+    string Translation,
+    string? ExampleEn = null,
+    string? ExampleRu = null);
+
+public sealed record DeckBackupDeckDto(
+    string Title,
+    string? Description,
+    IReadOnlyList<DeckBackupWordDto> Words);
+
+/// <summary>Переносимый JSON-файл личных колод.</summary>
+public sealed record DeckBackupDto(
+    int FormatVersion,
+    DateTime ExportedAtUtc,
+    IReadOnlyList<DeckBackupDeckDto> Decks);
+
+/// <summary>Итог восстановления: колоды создаются заново, существующие не меняются.</summary>
+public sealed record DeckImportResultDto(
+    int DecksImported,
+    int WordsImported,
+    int NewWordsCreated,
+    int ExistingWordsReused);

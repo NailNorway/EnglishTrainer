@@ -12,7 +12,7 @@ import {
 } from './speech.js';
 import { hideBackButton, showBackButton } from './telegram.js';
 import {
-    esc, icon, emptyState, toast, humanInterval, kindLabel, exerciseLabel, starButton
+    esc, icon, toast, humanInterval, kindLabel, exerciseLabel, starButton
 } from './ui.js';
 
 /**
@@ -141,7 +141,11 @@ export function runSession(container, session, onExit) {
         nextCard: null,
         totalItems: session.totalItems,
         shownAt: 0,
-        busy: false
+        busy: false,
+        answered: 0,
+        correct: 0,
+        requeued: 0,
+        startedAt: Date.now()
     };
 
     if (!run.card) {
@@ -150,15 +154,29 @@ export function runSession(container, session, onExit) {
     }
 
     listen(document, 'keydown', (event) => {
-        // В поле ввода клавиши принадлежат полю: Enter отправляет форму,
-        // цифры — это часть ответа, а не выбор варианта.
-        if (event.target instanceof HTMLInputElement) {
+        // В полях ввода и меню сочетания клавиш принадлежат элементу.
+        // Enter/Space на сфокусированной кнопке должны нажать именно её,
+        // а не перейти к следующей карточке через глобальный обработчик.
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+
+        const target = event.target instanceof Element ? event.target : null;
+
+        if (target?.closest('input, textarea, select, [contenteditable="true"]')) {
             return;
         }
 
         const nextButton = container.querySelector('#next');
 
         if (nextButton && (event.key === 'Enter' || event.key === ' ')) {
+            // Кнопка «Дальше» и так получает фокус после ответа. Если человек
+            // перевёл фокус на озвучку, звезду или другую кнопку, не перехватываем
+            // его нажатие: иначе вместо прослушивания начиналась следующая карточка.
+            if (target?.closest('button, a, summary, [role="button"]')) {
+                return;
+            }
+
             event.preventDefault();
             nextButton.click();
             return;
@@ -240,6 +258,8 @@ export function runSession(container, session, onExit) {
                        </form>
                        ${card.answerLength ? `<p class="hint">Подсказка: в ответе ${card.answerLength} символов.</p>` : ''}`}
 
+                <div class="form-alert form-alert--error session-alert" id="session-alert" role="alert" hidden></div>
+
                 <div class="row session-actions">
                     <button type="button" class="btn btn--ghost btn--sm" id="dont-know">
                         ${icon('bulb', 'icon--sm')} Не знаю — показать ответ
@@ -247,7 +267,7 @@ export function runSession(container, session, onExit) {
                 </div>
             </div>
 
-            <div id="result-slot"></div>`;
+            <div id="result-slot" aria-live="polite" aria-atomic="true"></div>`;
 
         container.querySelector('#session-exit').addEventListener('click', exit);
         container.querySelector('#dont-know').addEventListener('click', () => answer(null, true));
@@ -307,6 +327,17 @@ export function runSession(container, session, onExit) {
 
             input.focus();
         }
+
+        // При выборе вариантов и озвучке фокус тоже должен попасть в элемент
+        // задания, иначе после замены разметки он теряется и клавиатурному
+        // пользователю приходится заново обходить всю страницу.
+        if (hasChoices) {
+            container.querySelector('.choice')?.focus({ preventScroll: true });
+        } else if (audioPrompt && card.audioUrl) {
+            container.querySelector('audio')?.focus({ preventScroll: true });
+        } else if (audioPrompt) {
+            container.querySelector('#listen')?.focus({ preventScroll: true });
+        }
     }
 
     /** Отправляет ответ. `dontKnow` — «не знаю»: ответа нет, оценка «забыл». */
@@ -319,6 +350,7 @@ export function runSession(container, session, onExit) {
         }
 
         run.busy = true;
+        clearSessionAlert();
 
         for (const id of ['#check', '#dont-know']) {
             const button = container.querySelector(id);
@@ -346,11 +378,10 @@ export function runSession(container, session, onExit) {
 
             renderResult(result);
         } catch (error) {
-            toast(error.message, 'error');
-
             // 409 означает, что карточка уже отвечена или сессия устарела:
             // продолжать по устаревшей очереди нельзя, возвращаемся к списку колод.
             if (error instanceof ApiError && error.status === 409) {
+                toast(error.message, 'error');
                 await exit();
                 return;
             }
@@ -361,11 +392,41 @@ export function runSession(container, session, onExit) {
                 const button = container.querySelector(id);
                 if (button) button.disabled = false;
             }
+
+            // Ошибка сети или сервера не должна исчезать через четыре секунды
+            // вместе с toast: ответ остаётся в поле, а сообщение и повторная
+            // попытка — прямо возле действий карточки.
+            const alert = container.querySelector('#session-alert');
+
+            if (alert) {
+                alert.textContent = error.message;
+                alert.hidden = false;
+            }
+        }
+    }
+
+    function clearSessionAlert() {
+        const alert = container.querySelector('#session-alert');
+
+        if (alert) {
+            alert.textContent = '';
+            alert.hidden = true;
         }
     }
 
     function renderResult(result) {
+        run.answered++;
+
+        if (result.isCorrect) {
+            run.correct++;
+        }
+
+        if (result.requeued) {
+            run.requeued++;
+        }
+
         const transcription = [result.ipaUk, result.ipaUs].filter(Boolean).join('   ');
+        const isLast = !run.nextCard;
 
         container.querySelector('#result-slot').innerHTML = `
             <div class="card-view" style="margin-top: 16px">
@@ -405,7 +466,8 @@ export function runSession(container, session, onExit) {
                 </p>
 
                 <button type="button" class="btn btn--primary" id="next">
-                    ${icon('play', 'icon--sm')} Дальше
+                    ${icon(isLast ? 'check' : 'play', 'icon--sm')}
+                    ${isLast ? 'Завершить и посмотреть итоги' : 'Дальше'}
                 </button>
             </div>`;
 
@@ -452,16 +514,63 @@ export function runSession(container, session, onExit) {
         onExit('exit');
     }
 
+    function sessionResult() {
+        const durationSeconds = Math.max(1, Math.round((Date.now() - run.startedAt) / 1000));
+        const accuracy = run.answered ? Math.round(run.correct * 100 / run.answered) : 0;
+
+        return {
+            answered: run.answered,
+            correct: run.correct,
+            requeued: run.requeued,
+            accuracy,
+            durationSeconds
+        };
+    }
+
     function renderFinished() {
         stopSession();
+        const stats = sessionResult();
+        const feedback = stats.accuracy >= 80
+            ? 'Хороший результат: большая часть слов вспомнилась сразу.'
+            : stats.accuracy >= 50
+                ? 'Больше половины ответов верные. Следующие повторения помогут закрепить остальное.'
+                : 'Ошибки — нормальная часть тренировки. Слова вернутся позже и постепенно запомнятся.';
 
-        container.innerHTML = emptyState({
-            iconName: 'check',
-            title: 'Сессия закончена',
-            text: 'Все карточки пройдены. Прогресс сохранён, следующие повторения назначены.',
-            action: '<button type="button" class="btn btn--primary" id="to-summary">Показать итоги</button>'
-        });
+        container.innerHTML = `
+            <section class="session-finish" role="status" aria-live="polite">
+                <div class="empty__icon">${icon('check')}</div>
+                <h2 id="finish-title" tabindex="-1">Тренировка завершена</h2>
+                <p class="hint session-finish__lead">
+                    Вы прошли все карточки очереди. Ответы уже сохранили следующий срок повторения.
+                </p>
 
-        container.querySelector('#to-summary').addEventListener('click', () => onExit('finished'));
+                <div class="stat-grid session-finish__stats">
+                    <div class="stat"><b>${stats.answered}</b><span>ответов</span></div>
+                    <div class="stat"><b>${stats.correct}</b><span>верно</span></div>
+                    <div class="stat"><b>${stats.accuracy}%</b><span>точность</span></div>
+                    <div class="stat"><b>${formatDuration(stats.durationSeconds)}</b><span>время</span></div>
+                </div>
+
+                <p class="session-finish__feedback">${feedback}</p>
+                ${stats.requeued > 0
+                    ? `<p class="hint">${stats.requeued} из этих карточек вернулись на повтор в этой же тренировке — так слова закрепляются лучше.</p>`
+                    : ''}
+
+                <button type="button" class="btn btn--primary" id="to-summary">Посмотреть общий прогресс</button>
+            </section>`;
+
+        container.querySelector('#finish-title').focus({ preventScroll: true });
+        container.querySelector('#to-summary').addEventListener('click', () => onExit('finished', stats));
+    }
+
+    function formatDuration(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        if (!minutes) {
+            return `${seconds} с`;
+        }
+
+        return seconds ? `${minutes} мин ${seconds} с` : `${minutes} мин`;
     }
 }

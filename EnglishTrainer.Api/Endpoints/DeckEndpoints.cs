@@ -24,6 +24,34 @@ public static class DeckEndpoints
         .WithSummary("Колоды с прогрессом пользователя")
         .WithDescription("Прогресс считается по каждому слову колоды: начато и выучено.");
 
+        decks.MapGet("/export", async (
+            HttpContext context,
+            DeckBackupService service,
+            CancellationToken ct) =>
+        {
+            var backup = await service.ExportAsync(context.User.GetUserId(), ct);
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.Ok(backup);
+        })
+        .WithSummary("Экспортировать личные колоды")
+        .WithDescription(
+            "Возвращает JSON только с личными колодами владельца: названия, описания, "
+            + "слова, основной перевод и пример. Прогресс и системные колоды не входят.");
+
+        decks.MapPost("/import", async (
+            DeckBackupDto backup,
+            HttpContext context,
+            DeckBackupService service,
+            CancellationToken ct) =>
+        {
+            var result = await service.ImportAsync(context.User.GetUserId(), backup, ct);
+            return Results.Ok(result);
+        })
+        .WithSummary("Восстановить личные колоды из файла")
+        .WithDescription(
+            "Создаёт личные колоды заново и не изменяет существующие. Формат проверяется "
+            + "до записи; слова переиспользуются по написанию и части речи.");
+
         decks.MapPost("/", async (
             CreateDeckRequestDto request,
             HttpContext context,

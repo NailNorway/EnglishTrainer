@@ -50,6 +50,7 @@
     }
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
     <header class="site-header">
         <a class="site-header__brand" href="/">English<span>Trainer</span></a>
         <nav class="site-header__nav" aria-label="Разделы сайта">
@@ -58,7 +59,7 @@
         </nav>
     </header>
 
-    <main class="page">
+    <main class="page" id="main-content" tabindex="-1">
         @RenderBody()
     </main>
 

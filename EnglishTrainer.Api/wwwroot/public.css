@@ -1143,3 +1143,61 @@ a:hover {
         padding: 11px 12px;
     }
 }
+
+/* Клавиатурный пользователь может пропустить шапку и сразу открыть материал. */
+.skip-link {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    z-index: 100;
+    transform: translateY(-160%);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 650;
+    box-shadow: var(--shadow);
+    transition: transform .12s ease;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    color: #fff;
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+#main-content:focus {
+    outline: none;
+}
+
+@media (max-width: 560px) {
+    /* Компактные кнопки озвучки и оглавления на телефоне получают удобную цель. */
+    .grammar-say {
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .grammar-toc a,
+    .site-header__nav a,
+    .share-links__telegram {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

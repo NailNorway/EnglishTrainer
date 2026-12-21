@@ -20,6 +20,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<AuthService>();
         services.AddScoped<AchievementService>();
         services.AddScoped<CustomDeckService>();
+        services.AddScoped<DeckBackupService>();
         services.AddScoped<DeckService>();
         services.AddScoped<FavoriteService>();
         services.AddScoped<FriendService>();

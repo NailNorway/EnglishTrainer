@@ -1885,3 +1885,271 @@ body.is-telegram .topbar__theme { display: none; }
         display: none;
     }
 }
+
+/* ── Этап 4: первый шаг, фокус и мобильные цели ─────────────────────────── */
+
+/*
+ * Доступность начинается с предсказуемого фокуса. Раньше он был настроен
+ * только у отдельных элементов, а обычные кнопки и ссылки зависели от
+ * браузерного оформления. Одинаковое видимое кольцо помогает проходить
+ * интерфейс с клавиатуры и не терять позицию после перерисовки страницы.
+ */
+.skip-link {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    z-index: 100;
+    transform: translateY(-160%);
+    padding: 10px 14px;
+    border-radius: var(--r);
+    background: var(--brand);
+    color: #fff;
+    font-weight: 650;
+    box-shadow: var(--shadow-lg);
+    transition: transform .12s ease;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    color: #fff;
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
+
+:where(a, button, summary, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+#page-title:focus,
+#content:focus {
+    outline: none;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Первый вход: вместо шести нулевых плиток — один объяснённый следующий шаг. */
+.first-run {
+    margin: 4px 0 26px;
+    padding: 24px;
+    border: 1px solid var(--brand);
+    border-radius: var(--r-lg);
+    background:
+        radial-gradient(500px 180px at 100% 0%, var(--brand-soft) 0%, transparent 70%),
+        var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.first-run h2 {
+    margin: 0 0 8px;
+    font-size: clamp(23px, 3vw, 30px);
+    letter-spacing: -.02em;
+}
+
+.first-run__lead {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--ink-2);
+}
+
+.first-run__steps {
+    counter-reset: first-step;
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 0;
+    max-width: 72ch;
+    list-style: none;
+}
+
+.first-run__steps li {
+    position: relative;
+    min-height: 30px;
+    padding-left: 44px;
+}
+
+.first-run__steps li::before {
+    counter-increment: first-step;
+    content: counter(first-step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.first-run__steps b {
+    display: block;
+    font-size: 15px;
+}
+
+.first-run__steps span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.first-run__actions,
+.deck-backup__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Резервная копия: редкое действие, поэтому раскрывается по запросу. */
+.deck-backup__body {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.deck-backup__body p {
+    max-width: 76ch;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+}
+
+.deck-backup__body .hint {
+    margin: 0;
+}
+
+.session-alert {
+    margin-top: 14px;
+}
+
+.session-finish {
+    padding: 32px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.session-finish h2 {
+    margin: 0 0 8px;
+}
+
+.session-finish__lead {
+    max-width: 56ch;
+    margin: 0 auto;
+}
+
+.session-finish__stats {
+    max-width: 660px;
+    margin: 22px auto;
+    text-align: left;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+
+.session-finish__feedback {
+    max-width: 58ch;
+    margin: 0 auto 20px;
+    font-weight: 550;
+}
+
+@media (max-width: 820px) {
+    /*
+     * Вне Telegram мобильная шапка — две строки: логотип и выход из аккаунта,
+     * ниже все пять разделов равномерно. Раньше меню уезжало вправо и его
+     * приходилось прокручивать вбок, чтобы добраться до настроек или профиля.
+     * Внутри Telegram остаётся собственная нижняя панель из правил выше.
+     */
+    body:not(.is-telegram) .sidebar {
+        flex-wrap: wrap;
+        overflow: visible;
+        gap: 6px 10px;
+        padding: 10px 12px 8px;
+    }
+
+    body:not(.is-telegram) .brand {
+        margin-right: auto;
+        padding: 0;
+    }
+
+    body:not(.is-telegram) .sidebar-foot {
+        order: 2;
+        margin: 0;
+        padding: 0;
+    }
+
+    body:not(.is-telegram) .foot-link {
+        display: none;
+    }
+
+    body:not(.is-telegram) .nav {
+        order: 3;
+        width: 100%;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    /* На телефоне цели не меньше 44×44 CSS-пикселей. */
+    .btn,
+    .btn--sm {
+        min-height: 44px;
+    }
+
+    .nav-item {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+        padding-inline: 6px;
+    }
+
+    .btn--icon {
+        min-width: 44px;
+    }
+
+    .star,
+    .word-row__speak,
+    .prompt-switch {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .field__eye {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .topbar__updates {
+        min-height: 40px;
+    }
+
+    .first-run {
+        padding: 18px;
+    }
+
+    .session-finish {
+        padding: 26px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -8,7 +8,7 @@
 
 import { api } from '../api.js';
 import {
-    esc, icon, humanInterval, formatDate
+    esc, icon, humanInterval, formatDate, emptyState
 } from '../ui.js';
 import { canSpeak, speak } from '../speech.js';
 import { startSession } from './study.js';
@@ -70,13 +70,7 @@ export async function render(container, context) {
                 ? `<div class="word-list word-list--progress">
                        ${items.map((item) => wordRow(item)).join('')}
                    </div>`
-                : `<div class="card"><p class="hint" style="margin: 0">
-                       ${scope === 'due'
-                           ? 'Сейчас повторять нечего — все слова ждут своего срока.'
-                           : scope === 'learned'
-                               ? 'Выученных слов пока нет. Они появятся, когда интервал повторения превысит месяц.'
-                               : 'В работе пока нет слов. Начните тренировку — и они появятся здесь.'}
-                   </p></div>`}`;
+                : wordsEmptyState(scope)}`;
 
         container.querySelector('#words-back')
             .addEventListener('click', () => context.navigate('study'));
@@ -86,18 +80,51 @@ export async function render(container, context) {
                 .addEventListener('click', () => startSession(container, context, undefined, false, true));
         }
 
+        container.querySelector('#words-empty-study')?.addEventListener('click', () => {
+            context.navigate('study');
+        });
+
         bindSpeakButtons(container);
         bindWordRows(container, items, meta);
     } catch (error) {
-        container.innerHTML = `
-            <div class="card">
-                <p class="hint" style="margin-top: 0">${esc(error.message)}</p>
-                <button type="button" class="btn btn--primary" id="words-retry">Повторить</button>
-            </div>`;
+        container.innerHTML = emptyState({
+            iconName: 'bulb',
+            title: 'Не удалось загрузить слова',
+            text: error.message,
+            action: '<button type="button" class="btn btn--primary" id="words-retry">Повторить</button>'
+        });
 
         container.querySelector('#words-retry')
             .addEventListener('click', () => render(container, context));
     }
+}
+
+function wordsEmptyState(scope) {
+    const content = scope === 'due'
+        ? {
+            iconName: 'check',
+            title: 'Сейчас повторять нечего',
+            text: 'Все начатые слова ждут своего срока. Можно выбрать другую колоду и начать новые слова — они тоже попадут в расписание.',
+            actionText: 'Выбрать колоду'
+        }
+        : scope === 'learned'
+            ? {
+                iconName: 'book',
+                title: 'Выученных слов пока нет',
+                text: 'Слово становится выученным, когда интервал повторения достигает месяца. Продолжайте тренировки — и здесь появится ваш прогресс.',
+                actionText: 'К тренировке'
+            }
+            : {
+                iconName: 'book',
+                title: 'В работе пока нет слов',
+                text: 'Начните короткую тренировку — слова, которые вы уже увидели, появятся здесь вместе со сроком следующего повторения.',
+                actionText: 'Начать тренировку'
+            };
+
+    return emptyState({
+        ...content,
+        action: `<button type="button" class="btn btn--primary" id="words-empty-study">${icon('play', 'icon--sm')} ${content.actionText}</button>`
+    });
 }
 
 function scopeFromPath() {

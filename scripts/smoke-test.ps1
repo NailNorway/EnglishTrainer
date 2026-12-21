@@ -868,6 +868,21 @@ $found = Invoke-Api -Method GET -Path '/api/words?query=landscape'
 Assert-That ((@($found | Where-Object { $_.lemma -eq 'landscape' })).Count -ge 1) `
     'Слово попало в общий словарь и находится поиском'
 
+$backup = Invoke-Api -Method GET -Path '/api/decks/export'
+Assert-That ($backup.formatVersion -eq 1) 'Экспорт личных колод вернул формат версии 1'
+$backupDeck = @($backup.decks | Where-Object { $_.title -eq 'Слова с работы' })
+Assert-That ($backupDeck.Count -eq 1) 'В экспорт попала личная колода пользователя'
+Assert-That (@($backup.decks).Count -eq 1) 'Системные колоды в экспорт не попадают'
+Assert-That (@($backupDeck[0].words | Where-Object { $_.lemma -eq 'landscape' }).Count -eq 1) `
+    'Экспорт сохранил слово личной колоды'
+Assert-That ($backupDeck[0].words[0].translation -eq 'пейзаж') `
+    'Экспорт сохранил основной перевод'
+
+$badBackup = $backup | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+$badBackup.formatVersion = 99
+$badImport = Get-StatusCode -Method POST -Path '/api/decks/import' -Body $badBackup
+Assert-That ($badImport -eq 400) "Неподдерживаемая версия экспорта отклонена (код $badImport)"
+
 # Повторное добавление того же слова в ту же колоду — конфликт, а не дубль.
 $duplicateWord = Get-StatusCode -Method POST -Path "/api/decks/$($ownDeck.slug)/words" -Body @{
     word = @{ lemma = 'landscape'; translation = 'пейзаж'; partOfSpeech = 'noun' }
@@ -909,6 +924,10 @@ Assert-That ($systemDeckDelete -eq 404) "Системную колоду не у
 # и на добавление слова, и на удаление колоды.
 $script:token = $other.accessToken
 
+$foreignExport = Invoke-Api -Method GET -Path '/api/decks/export'
+Assert-That (@($foreignExport.decks | Where-Object { $_.title -eq 'Слова с работы' }).Count -eq 0) `
+    'Чужой экспорт не содержит личную колоду владельца'
+
 $foreignAdd = Get-StatusCode -Method POST -Path "/api/decks/$($ownDeck.slug)/words" -Body @{ wordId = $wordId }
 Assert-That ($foreignAdd -eq 404) "В чужую колоду слово не добавить (код $foreignAdd)"
 
@@ -935,6 +954,20 @@ Assert-That ($goneDeck -eq 404) "Удалённая колода больше н
 $wordSurvived = Invoke-Api -Method GET -Path '/api/words?query=landscape'
 Assert-That ((@($wordSurvived | Where-Object { $_.lemma -eq 'landscape' })).Count -ge 1) `
     'Слово осталось в общем словаре после удаления колоды'
+
+$restore = Invoke-Api -Method POST -Path '/api/decks/import' -Body $backup
+Assert-That ($restore.decksImported -eq 1) 'Резервная копия восстановила одну колоду'
+Assert-That ($restore.wordsImported -eq 1) 'Резервная копия восстановила слово колоды'
+$afterRestore = Invoke-Api -Method GET -Path '/api/decks'
+$restoredDeck = @($afterRestore | Where-Object { $_.title -eq 'Слова с работы' -and $_.isOwned -eq $true })
+Assert-That ($restoredDeck.Count -eq 1) 'Восстановленная колода появилась в списке пользователя'
+Assert-That ($restoredDeck[0].slug -ne $ownDeck.slug) 'Восстановление создало новую колоду, а не вернуло старый slug'
+$restoredWords = Invoke-Api -Method GET -Path "/api/decks/$($restoredDeck[0].slug)/words"
+Assert-That (@($restoredWords | Where-Object { $_.lemma -eq 'landscape' }).Count -eq 1) `
+    'В восстановленной колоде есть сохранённое слово'
+$restoredExport = Invoke-Api -Method GET -Path '/api/decks/export'
+Assert-That (@($restoredExport.decks | Where-Object { $_.title -eq 'Слова с работы' }).Count -eq 1) `
+    'Повторный экспорт видит восстановленную колоду'
 
 # --- Прерывание сессии -----------------------------------------------------
 Write-Step 'Прерывание сессии'

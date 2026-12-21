@@ -35,6 +35,13 @@ async function showDecks(container, context) {
             // сразу после возврата на эту страницу.
             api('/api/achievements')
         ]);
+        const hasActivity = summary.cardsInProgress > 0
+            || summary.learnedCards > 0
+            || summary.reviewedToday > 0
+            || summary.currentStreak > 0;
+        const isFirstRun = !hasActivity && !(active && active.currentCard);
+        const firstDeck = decks.find((deck) => deck.slug === 'starter-words')
+            ?? decks.find((deck) => !deck.isOwned);
 
         container.innerHTML = `
             ${active && active.currentCard ? `
@@ -51,20 +58,24 @@ async function showDecks(container, context) {
                     </button>
                 </div>` : ''}
 
-            ${grammarCta()}
+            ${isFirstRun && firstDeck ? firstRunCard(firstDeck) : ''}
 
-            <div class="stat-grid">
-                ${statTile(summary.learnedCards, 'выучено', 'accent', '/words/learned')}
-                ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
-                ${statTile(summary.dueNow, 'пора повторить', '', '/words/due')}
-                ${statTile(`${summary.reviewedToday} из ${summary.dailyGoal}`, 'ответов сегодня')}
-                ${statTile(`${summary.accuracyLast30Days}%`, 'удержание')}
-                ${statTile(`🔥 ${summary.currentStreak}`, 'серия дней', 'flame')}
-            </div>
+            ${isFirstRun && firstDeck ? '' : `
+                ${grammarCta()}
 
-            ${achievementGoal(achievements)}
+                <div class="stat-grid">
+                    ${statTile(summary.learnedCards, 'выучено', 'accent', '/words/learned')}
+                    ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
+                    ${statTile(summary.dueNow, 'пора повторить', '', '/words/due')}
+                    ${statTile(reviewedTodayLabel(summary), 'ответов сегодня')}
+                    ${statTile(`${summary.accuracyLast30Days}%`, 'удержание')}
+                    ${statTile(`🔥 ${summary.currentStreak}`, 'серия дней', 'flame')}
+                </div>
 
-            <div class="section-title">
+                ${achievementGoal(achievements)}
+            `}
+
+            <div class="section-title" id="decks-title">
                 ${icon('book', 'icon--sm')} Колоды
                 <span class="badge">${decks.length}</span>
             </div>
@@ -73,11 +84,12 @@ async function showDecks(container, context) {
                 ${decks.map(deckCard).join('')}
             </div>
 
-            ${newDeckForm()}`;
+            ${newDeckForm()}
+            ${deckBackupBlock(decks.filter((deck) => deck.isOwned).length)}`;
 
         if (active && active.currentCard) {
             container.querySelector('#resume').addEventListener('click', () => {
-                runSession(container, active, (reason) => afterSession(container, context, reason));
+                runSession(container, active, (reason, stats) => afterSession(container, context, reason, stats));
             });
         }
 
@@ -103,6 +115,16 @@ async function showDecks(container, context) {
         });
 
         container.querySelector('#new-deck-form').addEventListener('submit', (event) => createDeck(event, container, context));
+        bindDeckBackup(container, context, decks);
+
+        if (isFirstRun && firstDeck) {
+            container.querySelector('#first-start')?.addEventListener('click', () => {
+                startSession(container, context, firstDeck.id);
+            });
+            container.querySelector('#first-choose')?.addEventListener('click', () => {
+                container.querySelector('#decks-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
     } catch (error) {
         container.innerHTML = emptyState({
             iconName: 'bulb',
@@ -113,6 +135,31 @@ async function showDecks(container, context) {
 
         container.querySelector('#retry').addEventListener('click', () => showDecks(container, context));
     }
+}
+
+/** Первый вход: один понятный следующий шаг вместо пустой статистики. */
+function firstRunCard(deck) {
+    return `
+        <section class="first-run" aria-labelledby="first-run-title">
+            <p class="eyebrow">Первый вход</p>
+            <h2 id="first-run-title">Начните с одной короткой тренировки</h2>
+            <p class="first-run__lead">
+                Настраивать ничего не нужно. Мы уже подобрали тему
+                «${esc(deck.title)}» — это короткий способ попробовать тренажёр.
+            </p>
+            <ol class="first-run__steps">
+                <li><b>Нажмите «Начать первые слова».</b><span>Появится карточка с заданием.</span></li>
+                <li><b>Ответьте, как получается.</b><span>Ошибки не наказываются: слово вернётся в этой или следующих тренировках.</span></li>
+                <li><b>Посмотрите итог.</b><span>В конце увидите, сколько ответов было и что ждёт вас дальше.</span></li>
+            </ol>
+            <div class="first-run__actions">
+                <button type="button" class="btn btn--primary" id="first-start">
+                    ${icon('play', 'icon--sm')} Начать первые слова
+                </button>
+                <button type="button" class="btn btn--ghost" id="first-choose">Выбрать другую колоду</button>
+            </div>
+            <p class="hint">Это займёт около двух минут. Прервать можно в любой момент — прогресс уже сделанных ответов сохранится.</p>
+        </section>`;
 }
 
 /* ── Свои колоды ────────────────────────────────────────────────────────── */
@@ -189,6 +236,17 @@ function statTile(value, label, modifier = '', href = '') {
     return href
         ? `<a class="${className}" href="${href}">${inner}</a>`
         : `<div class="${className}">${inner}</div>`;
+}
+
+/** «2 из 10» до цели, «20 · цель 10» после — чтобы перевыполнение не читалось как ошибка. */
+function reviewedTodayLabel(summary) {
+    if (!summary.dailyGoal || summary.dailyGoal <= 0) {
+        return String(summary.reviewedToday);
+    }
+
+    return summary.reviewedToday >= summary.dailyGoal
+        ? `${summary.reviewedToday} · цель ${summary.dailyGoal}`
+        : `${summary.reviewedToday} из ${summary.dailyGoal}`;
 }
 
 /**
@@ -278,6 +336,142 @@ function newDeckForm() {
                 </div>
             </form>
         </details>`;
+}
+
+/**
+ * Резервная копия личных колод. Скрыта в <details>, потому что это редкое
+ * действие, но всегда доступна и при пустом списке — тогда можно восстановить
+ * колоды из файла на новом аккаунте или устройстве.
+ */
+function deckBackupBlock(ownedCount) {
+    return `
+        <details class="card new-deck deck-backup">
+            <summary>${icon('refresh', 'icon--sm')} Экспорт и восстановление личных колод</summary>
+            <div class="deck-backup__body">
+                <p>
+                    Файл содержит только ваши личные колоды: названия, описания и слова
+                    с переводом. Системные колоды, пароль и прогресс тренировок в него не входят.
+                </p>
+                <p class="hint">
+                    Восстановление создаёт новые колоды и не удаляет существующие.
+                    Прогресс уже знакомых слов остаётся общим для аккаунта.
+                </p>
+                <div class="deck-backup__actions">
+                    <button type="button" class="btn btn--primary" id="export-decks"
+                            ${ownedCount === 0 ? 'disabled' : ''}>
+                        ${icon('download', 'icon--sm')} Скачать копию
+                        ${ownedCount > 0 ? `(${ownedCount})` : ''}
+                    </button>
+                    <button type="button" class="btn btn--ghost" id="import-decks">
+                        ${icon('refresh', 'icon--sm')} Восстановить из файла
+                    </button>
+                    <input type="file" id="import-decks-file" accept=".json,application/json" hidden>
+                </div>
+                ${ownedCount === 0
+                    ? '<p class="hint">Личных колод пока нет — кнопка скачивания станет доступна после создания первой.</p>'
+                    : ''}
+            </div>
+        </details>`;
+}
+
+function bindDeckBackup(container, context, decks) {
+    const exportButton = container.querySelector('#export-decks');
+    const importButton = container.querySelector('#import-decks');
+    const fileInput = container.querySelector('#import-decks-file');
+
+    if (!exportButton || !importButton || !fileInput) {
+        return;
+    }
+
+    if (decks.some((deck) => deck.isOwned)) {
+        exportButton.addEventListener('click', () => exportDecks(exportButton));
+    }
+
+    importButton.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => importDeckFile(fileInput, importButton, container, context));
+}
+
+async function exportDecks(button) {
+    setBusy(button, true, 'Готовим файл…');
+
+    try {
+        const backup = await api('/api/decks/export');
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const date = new Date().toISOString().slice(0, 10);
+
+        link.href = url;
+        link.download = `englishtrainer-decks-${date}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        toast('Файл с личными колодами скачан', 'ok');
+    } catch (error) {
+        toast(error.message, 'error');
+    } finally {
+        setBusy(button, false, 'Скачать копию');
+    }
+}
+
+async function importDeckFile(fileInput, button, container, context) {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+
+    if (!file) {
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        toast('Файл больше 20 МБ. Выберите резервную копию колод EnglishTrainer.', 'error');
+        return;
+    }
+
+    let backup;
+
+    try {
+        backup = JSON.parse(await file.text());
+    } catch {
+        toast('Не удалось прочитать JSON. Выберите файл, скачанный кнопкой «Скачать копию».', 'error');
+        return;
+    }
+
+    if (!backup || backup.formatVersion !== 1 || !Array.isArray(backup.decks) || backup.decks.length === 0) {
+        toast('Это не файл резервной копии EnglishTrainer или он повреждён.', 'error');
+        return;
+    }
+
+    if (backup.decks.length > 200
+        || backup.decks.some((deck) => !deck || !Array.isArray(deck.words))) {
+        toast('Файл резервной копии повреждён: проверьте список колод и слов.', 'error');
+        return;
+    }
+
+    const wordCount = backup.decks.reduce((sum, deck) => sum + deck.words.length, 0);
+    const confirmed = await confirmAction(
+        `Восстановить ${plural(backup.decks.length, ['колоду', 'колоды', 'колод'])} `
+        + `(${plural(wordCount, ['слово', 'слова', 'слов'])})? `
+        + 'Будут созданы новые колоды, существующие останутся без изменений.');
+
+    if (!confirmed) {
+        return;
+    }
+
+    setBusy(button, true, 'Восстанавливаем…');
+
+    try {
+        const result = await api('/api/decks/import', { method: 'POST', body: backup });
+        toast(
+            `Восстановлено колод: ${result.decksImported}, слов: ${result.wordsImported}. `
+            + 'Существующие колоды не изменены.',
+            'ok');
+        await showDecks(container, context);
+    } catch (error) {
+        setBusy(button, false, 'Восстановить из файла');
+        toast(error.message, 'error');
+    }
 }
 
 /* ── Слова колоды ───────────────────────────────────────────────────────── */
@@ -649,7 +843,7 @@ export async function startSession(container, context, deckId, cram = false, onl
             return;
         }
 
-        runSession(container, session, (reason) => afterSession(container, context, reason));
+        runSession(container, session, (reason, stats) => afterSession(container, context, reason, stats));
     } catch (error) {
         toast(error.message, 'error');
         await showDecks(container, context);
@@ -722,16 +916,16 @@ function formatNextDue(isoUtc) {
     return `${due.toLocaleDateString('ru-RU')} в ${time}`;
 }
 
-async function afterSession(container, context, reason) {
+async function afterSession(container, context, reason, stats = null) {
     if (reason === 'finished') {
-        await showSummary(container, context);
+        await showSummary(container, context, stats);
         return;
     }
 
     await showDecks(container, context);
 }
 
-async function showSummary(container, context) {
+async function showSummary(container, context, stats = null) {
     stopSession();
 
     try {
@@ -741,9 +935,11 @@ async function showSummary(container, context) {
         container.innerHTML = `
             <div class="card" style="text-align: center; padding: 32px">
                 <div class="empty__icon" style="margin-bottom: 16px">${icon('check')}</div>
-                <h2>Сессия закончена</h2>
+                <h2 id="summary-title" tabindex="-1">Сессия закончена</h2>
                 <p class="hint" style="margin-bottom: 22px">
-                    Прогресс сохранён, время следующих повторений пересчитано.
+                    ${stats?.answered
+                        ? `В этой тренировке: ${stats.correct} из ${stats.answered} верно, точность ${stats.accuracy}%.`
+                        : 'Прогресс сохранён, время следующих повторений пересчитано.'}
                 </p>
                 <div class="row" style="justify-content: center">
                     <button type="button" class="btn btn--primary" id="again">
@@ -759,7 +955,7 @@ async function showSummary(container, context) {
                 ${statTile(summary.learnedCards, 'выучено', 'accent', '/words/learned')}
                 ${statTile(summary.cardsInProgress, 'в работе', '', '/words/in-progress')}
                 ${statTile(summary.dueNow, 'пора повторить', '', '/words/due')}
-                ${statTile(`${summary.reviewedToday} из ${summary.dailyGoal}`, 'ответов сегодня')}
+            ${statTile(reviewedTodayLabel(summary), 'ответов сегодня')}
                 ${statTile(`${summary.accuracyLast30Days}%`, 'удержание')}
                 ${statTile(`🔥 ${summary.currentStreak}`, 'серия дней', 'flame')}
             </div>
@@ -771,6 +967,8 @@ async function showSummary(container, context) {
 
         container.querySelector('#again').addEventListener('click', () => showDecks(container, context));
         container.querySelector('#favorites').addEventListener('click', () => context.navigate('favorites'));
+        window.scrollTo({ top: 0, left: 0 });
+        container.querySelector('#summary-title')?.focus({ preventScroll: true });
     } catch (error) {
         toast(error.message, 'error');
         await showDecks(container, context);

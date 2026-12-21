@@ -128,6 +128,18 @@ const responses = {
     },
     '/api/favorites/ids': [],
     '/api/friends': { incoming: [], outgoing: [], accepted: [] },
+    '/api/decks': [
+        {
+            id: 1, slug: 'starter-words', title: 'Первые слова', description: 'Первая колода',
+            totalWords: 24, startedWords: 0, learnedWords: 0, isOwned: false
+        }
+    ],
+    '/api/stats/summary': {
+        learnedCards: 0, cardsInProgress: 0, dueNow: 0, reviewedToday: 0,
+        dailyGoal: 10, currentStreak: 0, accuracyLast30Days: 0
+    },
+    '/api/study/session/active': null,
+    '/api/achievements': { unlockedCount: 0, total: 0, nextGoal: null },
     '/api/version': { version: '1.4.0' }
 };
 
@@ -295,6 +307,28 @@ check('обычный ввод английского не превращает�
 
 speech.setSelectedVoice('');
 
+// Сетевые ошибки и 500 от прокси не должны показывать человеку «Failed to fetch»
+// или английский заголовок ASP.NET. Проверяем общий клиент без реальной сети.
+const apiModule = await import(pathToFileURL(resolve(ROOT, 'EnglishTrainer.Api/wwwroot/js/api.js')).href);
+const realFetch = globalThis.fetch;
+try {
+    globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+    let networkError = null;
+    try { await apiModule.api('/api/network-smoke', { anonymous: true }); } catch (error) { networkError = error; }
+    check('обрыв сети даёт понятное сообщение по-русски',
+        networkError?.status === 0 && networkError.message.includes('Нет соединения с сервером'),
+        networkError?.message);
+
+    globalThis.fetch = async () => ({ ok: false, status: 503, text: async () => '<html>Bad gateway</html>' });
+    let serverError = null;
+    try { await apiModule.api('/api/server-smoke', { anonymous: true }); } catch (error) { serverError = error; }
+    check('ошибка 5xx не показывает технический текст прокси',
+        serverError?.status === 503 && serverError.message.includes('Сервер временно недоступен'),
+        serverError?.message);
+} finally {
+    globalThis.fetch = realFetch;
+}
+
 if (!AUTHORIZED) {
     check('главная показана', getElement('screen-home').hidden === false,
         `hidden=${getElement('screen-home').hidden}`);
@@ -327,6 +361,16 @@ if (!AUTHORIZED) {
     check('меню нарисовано со ссылками-путями',
         String(getElement('nav').innerHTML).includes('href="/study"'),
         'ссылки /study в меню нет');
+    check('активный раздел отмечен для экранного диктора',
+        String(getElement('nav').innerHTML).includes('aria-current="page"'));
+    const studyHtml = String(getElement('content').innerHTML);
+    check('первый вход показывает один понятный следующий шаг',
+        studyHtml.includes('first-run') && studyHtml.includes('Начать первые слова')
+        && !studyHtml.includes('stat-grid'));
+    check('на странице тренировки доступен экспорт и восстановление колод',
+        studyHtml.includes('Экспорт и восстановление личных колод')
+        && studyHtml.includes('id="export-decks"')
+        && studyHtml.includes('id="import-decks"'));
 
     await go('/friends');
     check('/friends переключает раздел', getElement('page-title').textContent === 'Друзья',

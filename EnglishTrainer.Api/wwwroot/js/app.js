@@ -18,9 +18,9 @@
  * в routes их нет: адреса /forgot и /reset перехватывает роутер.
  */
 
-import { api, getToken, setToken, onUnauthorized } from './api.js';
+import { api, getToken, setToken, onUnauthorized, ApiError } from './api.js';
 import { state, refreshFavorites, setUser } from './state.js';
-import { esc, icon, setLoading, avatar } from './ui.js';
+import { esc, icon, setLoading, avatar, emptyState } from './ui.js';
 import { initTheme, toggleTheme, resolvedTheme } from './theme.js';
 import { initSpeech } from './speech.js';
 import { initTelegram, signInWithTelegram, telegramInitData, openExternal } from './telegram.js';
@@ -193,9 +193,15 @@ async function boot() {
     try {
         await loadShell();
         await enterApp();
-    } catch {
-        // Токен есть, но сервер его не принял — показываем вход.
-        showAuth();
+    } catch (error) {
+        // При истёкшем токене обработчик 401 уже показал форму входа.
+        // Сетевой сбой или 5xx нельзя молча выдавать за «разлогинили»:
+        // показываем причину, а токен оставляем — после повтора сеанс оживёт.
+        if (error instanceof ApiError && error.status === 401) {
+            return;
+        }
+
+        showAuth(error?.message || 'Не удалось загрузить приложение. Попробуйте ещё раз.');
     } finally {
         setLoading(false);
     }
@@ -421,6 +427,11 @@ function setAuthMode(mode) {
 
     const isRegistration = mode === 'register';
 
+    $('auth-title').textContent = isRegistration ? 'Создайте аккаунт за минуту' : 'Войти в EnglishTrainer';
+    $('auth-lead').textContent = isRegistration
+        ? 'Понадобятся только email и пароль. Ник понадобится для друзей и его можно придумать сразу или позже.'
+        : 'Введите email или ник и пароль — мы откроем ваши колоды и текущую тренировку.';
+
     // При входе принимается и email, и ник, при регистрации — только email:
     // без смены подписи человек с ником не понимает, что от него хотят.
     $('identifier-label').textContent = isRegistration ? 'Email' : 'Email или ник';
@@ -567,7 +578,10 @@ async function authenticate() {
     } catch (error) {
         setNotice('auth-alert', error.message, 'error');
 
-        if (!isRegistration) {
+        // Пароль очищаем только при неверных данных входа. При обрыве сети
+        // введённое остаётся в форме: человек уже набрал его и хочет повторить
+        // отправку, а не вводить заново.
+        if (!isRegistration && error instanceof ApiError && error.status === 401) {
             // Email или ник остаётся на месте, а пароль очищается: переписывают
             // обычно именно его, и курсор сразу оказывается в нужном поле.
             $('password').value = '';
@@ -946,8 +960,8 @@ async function enterExistingSession() {
     try {
         await loadShell();
         await enterApp();
-    } catch {
-        showAuth();
+    } catch (error) {
+        showAuth(error?.message || 'Не удалось загрузить приложение. Попробуйте ещё раз.');
     } finally {
         setLoading(false);
     }
@@ -973,7 +987,7 @@ function renderUserChip() {
                 <b>${esc(user.displayName)}</b>
                 <span>@${esc(user.username)}</span>
             </div>
-            <button type="button" class="star" id="logout" title="Выйти">${icon('logout')}</button>
+            <button type="button" class="star" id="logout" title="Выйти" aria-label="Выйти из аккаунта">${icon('logout')}</button>
         </div>
 
         <!-- Ссылка на «Что нового» вместе с версией: в мини-аппе этого блока нет
@@ -1040,7 +1054,8 @@ function renderNav() {
         const count = route.badge ? state.badges[route.badge] ?? 0 : 0;
 
         return `
-            <a class="nav-item ${route.path === currentPath ? 'is-active' : ''}" href="/${route.path}">
+            <a class="nav-item ${route.path === currentPath ? 'is-active' : ''}" href="/${route.path}"
+               ${route.path === currentPath ? 'aria-current="page"' : ''}>
                 ${icon(route.icon)}
                 <span>${esc(route.title)}</span>
                 ${count > 0 ? `<span class="badge badge--brand">${count}</span>` : ''}
@@ -1117,6 +1132,12 @@ function interceptLink(event) {
     const link = event.target.closest?.('a[href]');
 
     if (!link || link.target || link.hasAttribute('download')) {
+        return;
+    }
+
+    // Ссылки-якоря на этой же странице (например, «перейти к содержимому»)
+    // должны прокручивать документ средствами браузера, а не попадать в SPA-роутер.
+    if (link.getAttribute('href')?.startsWith('#')) {
         return;
     }
 
@@ -1210,7 +1231,14 @@ async function route() {
     try {
         await matched.page.render(elements.content, context);
     } catch (error) {
-        elements.content.innerHTML = `<p class="hint">${esc(error.message)}</p>`;
+        elements.content.innerHTML = emptyState({
+            iconName: 'bulb',
+            title: 'Не удалось открыть раздел',
+            text: error?.message || 'Проверьте соединение и попробуйте ещё раз.',
+            action: '<button type="button" class="btn btn--primary" id="route-retry">Повторить</button>'
+        });
+        elements.content.querySelector('#route-retry')
+            ?.addEventListener('click', () => { void route(); });
     }
 
     // Страница могла обновить счётчики (например, принять заявку в друзья),
@@ -1218,6 +1246,12 @@ async function route() {
     renderNav();
 
     trackPageView(path);
+    window.scrollTo({ top: 0, left: 0 });
+
+    // После клиентского перехода курсор и диктор остаются на прежней кнопке,
+    // которой уже нет в документе. Явный фокус на заголовке сообщает, куда
+    // открылся новый раздел, не заставляя проходить меню заново.
+    elements.title.focus({ preventScroll: true });
 }
 
 // ── Учёт просмотров ──────────────────────────────────────────────────────
