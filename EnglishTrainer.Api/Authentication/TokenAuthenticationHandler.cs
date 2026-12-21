@@ -1,4 +1,7 @@
 using System.Text.Encodings.Web;
+using System.Globalization;
+using System.Security.Claims;
+using EnglishTrainer.Domain.Repositories;
 using EnglishTrainer.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
@@ -27,26 +30,29 @@ public sealed class TokenAuthenticationHandler : AuthenticationHandler<Authentic
     private const string BearerPrefix = "Bearer ";
 
     private readonly JwtTokenValidator _validator;
+    private readonly IUserRepository _users;
 
     public TokenAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
-        JwtTokenValidator validator)
+        JwtTokenValidator validator,
+        IUserRepository users)
         : base(options, logger, encoder)
     {
         _validator = validator;
+        _users = users;
     }
 
-    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Headers.TryGetValue(HeaderNames.Authorization, out var headerValues))
-            return Task.FromResult(AuthenticateResult.NoResult());
+            return AuthenticateResult.NoResult();
 
         var header = headerValues.ToString();
 
         if (!header.StartsWith(BearerPrefix, StringComparison.OrdinalIgnoreCase))
-            return Task.FromResult(AuthenticateResult.NoResult());
+            return AuthenticateResult.NoResult();
 
         var validation = _validator.Validate(header[BearerPrefix.Length..].Trim());
 
@@ -55,10 +61,28 @@ public sealed class TokenAuthenticationHandler : AuthenticationHandler<Authentic
             // Причина отказа уходит в лог, но не в тело ответа: иначе клиент
             // получает подсказку, чем именно не устроен его токен.
             Logger.LogDebug("Токен отклонён: {Reason}", validation.Error);
-            return Task.FromResult(AuthenticateResult.Fail(validation.Error ?? "Некорректный токен."));
+            return AuthenticateResult.Fail(validation.Error ?? "Некорректный токен.");
         }
 
-        return Task.FromResult(AuthenticateResult.Success(
-            new AuthenticationTicket(validation.Principal, Scheme.Name)));
+        var subject = validation.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        var version = validation.Principal.FindFirstValue("ver");
+
+        if (!int.TryParse(subject, NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId)
+            || !int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out var tokenVersion))
+        {
+            return AuthenticateResult.Fail("Некорректные данные токена.");
+        }
+
+        // Подписи и срока мало: после смены пароля версия в базе становится
+        // больше и заранее выданный токен обязан перестать работать.
+        var user = await _users.GetByIdAsync(userId, Context.RequestAborted);
+        if (user is null || user.TokenVersion != tokenVersion)
+        {
+            Logger.LogDebug("Токен отклонён: пользователь не найден или токен отозван.");
+            return AuthenticateResult.Fail("Токен отозван.");
+        }
+
+        return AuthenticateResult.Success(
+            new AuthenticationTicket(validation.Principal, Scheme.Name));
     }
 }

@@ -646,6 +646,10 @@ namespace EnglishTrainer.Infrastructure.Migrations
                         .HasDefaultValue("UTC")
                         .HasColumnName("time_zone_id");
 
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("token_version");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(32)

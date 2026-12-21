@@ -40,6 +40,12 @@ public class Deck : Entity
     public ICollection<DeckWord> Words { get; set; } = new List<DeckWord>();
 
     /// <summary>
+    /// Можно ли показывать колоду и её слова этому пользователю.
+    /// Системные колоды публичны, личная — только её владельцу.
+    /// </summary>
+    public bool IsVisibleTo(int userId) => IsSystem || OwnerId == userId;
+
+    /// <summary>
     /// Можно ли править эту колоду данному пользователю.
     /// </summary>
     /// <remarks>

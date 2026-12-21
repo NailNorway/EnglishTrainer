@@ -192,6 +192,9 @@ services:
     environment:
       # Домен, на который выдан сертификат. Сертификат Caddy получает сам.
       SITE_ADDRESS: ${PUBLIC_URL:?задайте PUBLIC_URL в .env}
+      # Необязательный второй сайт (www-редирект). По умолчанию — пустая
+      # заглушка; для englishtrainer.site deploy.ps1 включает отдельный файл.
+      CADDY_SITE_FILE: ${CADDY_SITE_FILE:-/etc/caddy/sites/no-www.caddy}
     ports:
       # 80-й занят всегда: через него Let's Encrypt подтверждает владение
       # доменом (HTTP-01). Проверка идёт через 80-й, а не через TLS-ALPN на
@@ -205,6 +208,7 @@ services:
       - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy:/etc/caddy/sites:ro
       - caddy-data:/data
       - caddy-config:/config
 

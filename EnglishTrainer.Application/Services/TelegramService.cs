@@ -210,7 +210,7 @@ public sealed class TelegramService(
                 "Этот Telegram ещё не привязан к аккаунту. Откройте профиль на сайте, " +
                 "нажмите «Привязать Telegram» — или отправьте боту команду /start.");
 
-        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email);
+        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email, user.TokenVersion);
 
         return new AuthResponseDto(token.Value, token.ExpiresAtUtc, user.ToDto());
     }
@@ -242,7 +242,7 @@ public sealed class TelegramService(
         var user = await users.GetByTelegramIdAsync(data.UserId, ct)
             ?? throw new NotFoundException("Привязка не сохранилась. Попробуйте ещё раз.");
 
-        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email);
+        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email, user.TokenVersion);
 
         return new AuthResponseDto(token.Value, token.ExpiresAtUtc, user.ToDto());
     }

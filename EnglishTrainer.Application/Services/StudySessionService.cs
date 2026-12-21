@@ -69,9 +69,14 @@ public sealed class StudySessionService(
 
         if (existing is not null)
         {
+            // Защита и от уже созданной до исправления сессии по чужой колоде.
+            var visible = existing.DeckId is null
+                || await decks.GetByIdAsync(existing.DeckId.Value, ct) is { } existingDeck
+                    && existingDeck.IsVisibleTo(userId);
+
             // Колода не задана — значит, запрошена общая тренировка, и подходит
             // любая активная очередь. Колода задана — подходит только своя.
-            var sameDeck = deckId is null || existing.DeckId == deckId;
+            var sameDeck = visible && (deckId is null || existing.DeckId == deckId);
 
             // Отвеченная очередь — та же ловушка, что и пустая: возвращать её
             // значит показывать «сессия закончена» на каждый запрос.
@@ -94,8 +99,14 @@ public sealed class StudySessionService(
         var nowUtc = clock.UtcNow;
         var localDate = clock.TodayFor(user.TimeZoneId);
 
-        if (deckId is not null && await decks.GetByIdAsync(deckId.Value, ct) is null)
-            throw NotFoundException.For("Колода", deckId.Value);
+        if (deckId is not null)
+        {
+            var requestedDeck = await decks.GetByIdAsync(deckId.Value, ct);
+
+            // Нельзя собрать очередь по чужой личной колоде, даже зная её числовой id.
+            if (requestedDeck is null || !requestedDeck.IsVisibleTo(userId))
+                throw NotFoundException.For("Колода", deckId.Value);
+        }
 
         // 1. Повторения: самые просроченные первыми — они «горячие», их забывают быстрее.
         // Вне расписания берутся карточки с самым близким сроком, даже если он ещё

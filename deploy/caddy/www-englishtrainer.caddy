@@ -1,0 +1,9 @@
+# www — только редирект на основной адрес: один сайт не должен открываться
+# по двум именам, иначе поисковик увидит две копии. Сертификат для www Caddy
+# выпускает сам, как и для основного домена.
+#
+# Этот файл подключается только при CADDY_SITE_FILE=/etc/caddy/sites/www-englishtrainer.caddy.
+# На другом домене его не включайте: чужой www не сможет пройти ACME.
+www.englishtrainer.site {
+	redir https://englishtrainer.site{uri} permanent
+}

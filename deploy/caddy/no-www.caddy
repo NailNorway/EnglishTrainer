@@ -1,0 +1,6 @@
+# Пустая заглушка для необязательного второго сайта Caddy.
+#
+# Она нужна, чтобы импорт из основного Caddyfile всегда указывал на
+# существующий файл. Если нужен редирект с www, укажите в .env:
+#   CADDY_SITE_FILE=/etc/caddy/sites/www-englishtrainer.caddy
+# Для основного домена englishtrainer.site это делает scripts/deploy.ps1.

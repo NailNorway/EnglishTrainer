@@ -1,5 +1,6 @@
 using EnglishTrainer.Domain.Entities;
 using EnglishTrainer.Domain.Enums;
+using EnglishTrainer.Domain.Exceptions;
 using EnglishTrainer.Domain.Repositories;
 using EnglishTrainer.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -136,6 +137,19 @@ public sealed class DailyStatRepository(AppDbContext context) : IDailyStatReposi
 /// </summary>
 public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
 {
-    public Task<int> SaveChangesAsync(CancellationToken ct = default) =>
-        context.SaveChangesAsync(ct);
+    public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            return await context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Например, два вкладки одновременно отправили ответ на одну карточку.
+            // EF откатывает всю транзакцию SaveChanges; наружу это конфликт 409,
+            // а не 500 и не второй ответ, искажающий журнал повторений.
+            throw new ConflictException(
+                "Карточка уже обработана или сессия изменилась. Обновите страницу и повторите.");
+        }
+    }
 }

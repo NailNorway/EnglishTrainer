@@ -46,6 +46,9 @@ public sealed class DeckService(
         var deck = await decks.GetBySlugAsync(slug, ct)
             ?? throw NotFoundException.For("Колода", slug);
 
+        if (!deck.IsVisibleTo(userId))
+            throw NotFoundException.For("Колода", slug);
+
         var wordIds = await words.GetWordIdsInDeckAsync(deck.Id, ct);
         var states = await cardStates.GetForWordsAsync(userId, wordIds, ct);
 
@@ -66,6 +69,9 @@ public sealed class DeckService(
     {
         var deck = await decks.GetBySlugAsync(slug, ct)
             ?? throw NotFoundException.For("Колода", slug);
+
+        if (!deck.IsVisibleTo(userId))
+            throw NotFoundException.For("Колода", slug);
 
         var list = await words.GetByDeckAsync(deck.Id, includeDetails: false, ct);
         return list.Select(w => w.ToDto()).ToList();

@@ -12,6 +12,13 @@
 
   <PropertyGroup>
     <RootNamespace>EnglishTrainer.TestRunner</RootNamespace>
+    <!--
+      Это библиотека, а не тестовый проект. Пакет xunit нужен только для чтения
+      его атрибутов; без явного false solution-wide `dotnet test` пытается
+      запустить TestRunner как тестовый проект и падает, не найдя testhost.
+    -->
+    <IsTestProject>false</IsTestProject>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

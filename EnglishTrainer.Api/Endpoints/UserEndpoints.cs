@@ -2,6 +2,7 @@ using EnglishTrainer.Api.Authentication;
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Media;
 using EnglishTrainer.Application.Services;
+using EnglishTrainer.Api.RateLimiting;
 using EnglishTrainer.Domain.Abstractions;
 using EnglishTrainer.Domain.Exceptions;
 
@@ -53,7 +54,8 @@ public static class UserEndpoints
         .WithSummary("Сменить пароль")
         .WithDescription(
             "Текущий пароль обязателен: иначе украденный токен превращался бы " +
-            "в полный захват аккаунта — достаточно сменить пароль и не пустить владельца.");
+            "в полный захват аккаунта — достаточно сменить пароль и не пустить владельца.")
+        .RequireRateLimiting(AuthRateLimits.PasswordChange);
 
         group.MapPut("/settings", async (
             HttpContext context,

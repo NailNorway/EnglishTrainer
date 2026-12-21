@@ -29,7 +29,7 @@ public sealed class JwtTokenTests
     {
         var (issuer, validator, _) = CreateServices();
 
-        var token = issuer.Issue(userId: 42, publicId: Guid.NewGuid(), email: "user@example.com");
+        var token = issuer.Issue(userId: 42, publicId: Guid.NewGuid(), email: "user@example.com", tokenVersion: 7);
 
         var result = validator.Validate(token.Value);
 
@@ -37,6 +37,7 @@ public sealed class JwtTokenTests
         var principal = Assert.IsType<ClaimsPrincipal>(result.Principal);
         Assert.Equal("42", principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
         Assert.Equal("user@example.com", principal.FindFirst(ClaimTypes.Name)?.Value);
+        Assert.Equal("7", principal.FindFirst("ver")?.Value);
     }
 
     [Fact]
@@ -44,7 +45,7 @@ public sealed class JwtTokenTests
     {
         var (issuer, validator, _) = CreateServices(secret: Secret, lifetimeMinutes: 60);
 
-        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com");
+        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com", 0);
 
         Assert.Equal(Now.AddMinutes(60), token.ExpiresAtUtc);
         Assert.True(validator.Validate(token.Value).IsValid);
@@ -54,7 +55,7 @@ public sealed class JwtTokenTests
     public void ExpiredToken_IsRejected()
     {
         var (issuer, validator, clock) = CreateServices(secret: Secret, lifetimeMinutes: 60);
-        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com");
+        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com", 0);
 
         clock.Advance(TimeSpan.FromMinutes(61));
 
@@ -68,7 +69,7 @@ public sealed class JwtTokenTests
     public void TamperedPayload_IsRejected()
     {
         var (issuer, validator, _) = CreateServices();
-        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com");
+        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com", 0);
 
         // Подменяем полезную нагрузку, оставляя исходную подпись:
         // так выглядит попытка выдать себя за другого пользователя.
@@ -88,7 +89,7 @@ public sealed class JwtTokenTests
         var (issuer, _, _) = CreateServices(secret: Secret);
         var (_, validatorWithOtherKey, _) = CreateServices(secret: OtherSecret);
 
-        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com");
+        var token = issuer.Issue(42, Guid.NewGuid(), "user@example.com", 0);
 
         Assert.False(validatorWithOtherKey.Validate(token.Value).IsValid);
     }
@@ -122,7 +123,7 @@ public sealed class JwtTokenTests
             LifetimeMinutes = 60
         });
         var clock = new FixedClock(Now);
-        var token = new JwtTokenIssuer(options, clock).Issue(42, Guid.NewGuid(), "user@example.com");
+        var token = new JwtTokenIssuer(options, clock).Issue(42, Guid.NewGuid(), "user@example.com", 0);
 
         var (_, validator, _) = CreateServices();
 

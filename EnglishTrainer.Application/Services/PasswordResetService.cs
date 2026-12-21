@@ -63,9 +63,11 @@ public sealed class PasswordResetService(
 
         await unitOfWork.SaveChangesAsync(ct);
 
-        // Токен кодируется для адреса: в base64url встречаются «-» и «_»,
-        // которые в строке запроса допустимы, но экранировать надёжнее.
-        var link = $"{resetLinkBase}?token={Uri.EscapeDataString(token)}";
+        // Токен идёт во фрагменте (#token=…): браузер не отправляет фрагмент
+        // на сервер, поэтому одноразовый секрет не попадает в access-логи
+        // прокси и не утекает в Referer. Старые ссылки с ?token=… продолжает
+        // принимать интерфейс — они живут не дольше срока действия токена.
+        var link = $"{resetLinkBase}#token={Uri.EscapeDataString(token)}";
 
         await emailSender.SendAsync(
             new EmailMessage(user.Email, "Сброс пароля EnglishTrainer", BuildBody(user, link)), ct);
@@ -90,6 +92,7 @@ public sealed class PasswordResetService(
             ?? throw NotFoundException.For("Пользователь", stored.UserId);
 
         user.PasswordHash = passwordHasher.Hash(password);
+        user.InvalidateAccessTokens();
 
         await InvalidateActiveTokensAsync(user.Id, ct);
 
@@ -114,6 +117,7 @@ public sealed class PasswordResetService(
             return false;
 
         user.PasswordHash = passwordHasher.Hash(password);
+        user.InvalidateAccessTokens();
 
         // Старые ссылки сброса становятся бесполезны: пароль уже установлен вручную.
         await InvalidateActiveTokensAsync(user.Id, ct);

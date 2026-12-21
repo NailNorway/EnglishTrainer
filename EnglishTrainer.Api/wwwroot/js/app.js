@@ -735,23 +735,32 @@ function setResetFormEnabled(on) {
 }
 
 /**
- * Токен из адреса вида /reset?token=… Читаем строку вручную, а не через
- * URLSearchParams: тот превращает «+» в пробел и испортил бы токен в base64.
+ * Токен приходит во фрагменте /reset#token=… — он не уходит на сервер и
+ * не попадает в журналы. Старые ссылки с ?token=… тоже принимаем.
+ * Строку читаем вручную, а не через URLSearchParams: тот превращает «+»
+ * в пробел и испортил бы токен в base64.
  */
 function readResetToken() {
-    const match = /[?&]token=([^&]*)/.exec(location.search);
+    const hash = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+    const sources = [location.search, hash];
 
-    if (!match) {
-        return '';
+    for (const source of sources) {
+        const match = /(?:^|[?&])token=([^&]*)/.exec(source);
+
+        if (!match) {
+            continue;
+        }
+
+        try {
+            return decodeURIComponent(match[1]).trim();
+        } catch {
+            // Битую percent-последовательность разбирать нечем: отдаём как есть,
+            // сервер сам ответит, что ссылка недействительна.
+            return match[1].trim();
+        }
     }
 
-    try {
-        return decodeURIComponent(match[1]).trim();
-    } catch {
-        // Битую percent-последовательность разбирать нечем: отдаём как есть,
-        // сервер сам ответит, что ссылка недействительна.
-        return match[1].trim();
-    }
+    return '';
 }
 
 async function saveNewPassword() {

@@ -61,21 +61,19 @@ jobs:
           cache: true
           cache-dependency-path: '**/*.csproj'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
       - name: Восстановление пакетов
         run: dotnet restore
 
       - name: Сборка
         run: dotnet build --no-restore --configuration Release
 
-      - name: Модульные тесты
+      - name: Все тесты решения
         run: >
-          dotnet test tests/EnglishTrainer.UnitTests
-          --no-build --configuration Release
-          --logger "console;verbosity=normal"
-
-      - name: Интеграционные тесты на живой базе
-        run: >
-          dotnet test tests/EnglishTrainer.IntegrationTests
+          dotnet test EnglishTrainer.sln
           --no-build --configuration Release
           --logger "console;verbosity=normal"
 
@@ -107,6 +105,52 @@ jobs:
       - name: Сквозная проверка API
         run: pwsh ./scripts/smoke-test.ps1
 
+      - name: Проверки безопасности API
+        run: node scripts/security-smoke.mjs --base-url http://localhost:5201 --api-log api.log
+
       - name: Журнал API при сбое
         if: failure()
         run: cat api.log
+
+  quickstart:
+    # Отдельно проверяем именно обещание README: чистый checkout, пример
+    # локальных настроек, docker compose и запуск API без дополнительных env.
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Запуск по README
+        run: |
+          set -euo pipefail
+          cp appsettings.Local.example.json appsettings.Local.json
+          docker compose up -d --wait
+
+          cleanup() {
+            kill "${api_pid:-}" 2>/dev/null || true
+            docker compose down -v >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          dotnet run --project EnglishTrainer.Api -- migrate
+          dotnet run --project EnglishTrainer.Api -- seed
+          dotnet run --project EnglishTrainer.Api > api-quickstart.log 2>&1 &
+          api_pid=$!
+
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:5201/health/db >/dev/null; then
+              echo "Запуск по README прошёл с попытки $attempt"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "API не поднялся за две минуты. Журнал:"
+          cat api-quickstart.log
+          exit 1

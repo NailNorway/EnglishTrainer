@@ -1,5 +1,6 @@
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Services;
+using EnglishTrainer.Api.RateLimiting;
 using EnglishTrainer.Infrastructure.Security;
 using Microsoft.Extensions.Options;
 
@@ -33,7 +34,8 @@ public static class AuthEndpoints
         .WithDescription(
             "Создаёт пользователя с настройками по умолчанию и сразу выдаёт токен доступа. " +
             "Ник можно задать явно; если он занят, регистрация отклоняется — подменять " +
-            "выбранный человеком ник «похожим» нельзя.");
+            "выбранный человеком ник «похожим» нельзя.")
+        .RequireRateLimiting(AuthRateLimits.Register);
 
         group.MapPost("/login", async (
             LoginRequestDto request,
@@ -46,7 +48,8 @@ public static class AuthEndpoints
         .WithSummary("Вход по email или нику")
         .WithDescription(
             "В одном поле принимается и email, и ник: человек помнит ник, который сам " +
-            "придумал, а email под рукой не всегда.");
+            "придумал, а email под рукой не всегда.")
+        .RequireRateLimiting(AuthRateLimits.Login);
 
         group.MapPost("/forgot-password", async (
             ForgotPasswordRequestDto request,
@@ -60,8 +63,9 @@ public static class AuthEndpoints
             // За обратным прокси адрес придётся задавать явно — внутренний
             // адрес контейнера человеку в письме бесполезен.
             //
-            // Путь обычный, без хеша: хеш до сервера не доходит, а письма
-            // со старой ссылкой продолжает принимать adoptLegacyHash в интерфейсе.
+            // Токен добавляет PasswordResetService во фрагменте #token=…:
+            // он не уходит на сервер и не попадает в журналы доступа. Старые
+            // ссылки с ?token=… и hash-роутингом поддерживает интерфейс.
             var resetLink = $"{PublicBaseUrl(context, email.Value)}/reset";
 
             await service.RequestAsync(request.Login, resetLink, ct);
@@ -73,7 +77,8 @@ public static class AuthEndpoints
         .WithSummary("Запросить ссылку для сброса пароля")
         .WithDescription(
             "Всегда отвечает 204. Если почта настроена (Email), письмо со ссылкой уходит " +
-            "на адрес пользователя; иначе оно выводится в журнал сервера.");
+            "на адрес пользователя; иначе оно выводится в журнал сервера.")
+        .RequireRateLimiting(AuthRateLimits.ForgotPassword);
 
         // Спрашивается отдельным запросом, а не полем в ответе на восстановление:
         // тот ответ одинаков для существующего и несуществующего адреса, и любое
@@ -84,7 +89,8 @@ public static class AuthEndpoints
         .WithDescription(
             "«email» — письмо отправляется почтой, «log» — выводится в журнал сервера, " +
             "потому что почтовый провайдер не настроен. Нужно форме «забыли пароль», " +
-            "чтобы она не отправляла человека проверять почту, которой он не получит.");
+            "чтобы она не отправляла человека проверять почту, которой он не получит.")
+        .RequireRateLimiting(AuthRateLimits.ResetMethod);
 
         group.MapPost("/reset-password", async (
             ResetPasswordRequestDto request,
@@ -95,7 +101,8 @@ public static class AuthEndpoints
             return Results.NoContent();
         })
         .WithSummary("Установить новый пароль по ссылке")
-        .WithDescription("Ссылка действует ограниченное время и срабатывает один раз.");
+        .WithDescription("Ссылка действует ограниченное время и срабатывает один раз.")
+        .RequireRateLimiting(AuthRateLimits.ResetPassword);
 
         group.MapPost("/telegram", async (
             TelegramSignInRequestDto request,
@@ -110,7 +117,8 @@ public static class AuthEndpoints
             "Принимает строку initData, подписанную Telegram, проверяет подпись токеном бота " +
             "и выдаёт обычный токен доступа. Пароль не участвует: подпись Telegram — " +
             "единственное доказательство, что запрос пришёл из его клиента. " +
-            "Telegram, не привязанный ни к одному аккаунту, получает 403 с инструкцией.");
+            "Telegram, не привязанный ни к одному аккаунту, получает 403 с инструкцией.")
+        .RequireRateLimiting(AuthRateLimits.TelegramSignIn);
 
         group.MapPost("/telegram/link", async (
             TelegramLinkFromMiniAppRequestDto request,
@@ -124,7 +132,8 @@ public static class AuthEndpoints
         .WithDescription(
             "То же, что команда /link у бота, но без бота: мини-апп уже знает свой аккаунт " +
             "Telegram, и человеку достаточно вставить код из профиля. Подпись initData " +
-            "проверяется так же строго — иначе обходной путь стал бы дырой.");
+            "проверяется так же строго — иначе обходной путь стал бы дырой.")
+        .RequireRateLimiting(AuthRateLimits.TelegramLink);
 
         return app;
     }

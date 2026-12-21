@@ -190,12 +190,18 @@ public sealed class JwtTokenValidator(IOptions<JwtOptions> options, IClock clock
         if (!int.TryParse(subject, NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId))
             return JwtValidationResult.Fail("В токене нет корректного идентификатора пользователя.");
 
+        if (!claims.TryGetProperty("ver", out var versionValue)
+            || !versionValue.TryGetInt32(out var tokenVersion)
+            || tokenVersion < 0)
+            return JwtValidationResult.Fail("В токене нет версии доступа.");
+
         var identity = new ClaimsIdentity(
             [
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString(CultureInfo.InvariantCulture)),
                 new Claim(ClaimTypes.Name, ReadString(claims, "email") ?? string.Empty),
                 new Claim("pid", ReadString(claims, "pid") ?? string.Empty),
-                new Claim("jti", ReadString(claims, "jti") ?? string.Empty)
+                new Claim("jti", ReadString(claims, "jti") ?? string.Empty),
+                new Claim("ver", tokenVersion.ToString(CultureInfo.InvariantCulture))
             ],
             authenticationType: TokenAuthenticationDefaults.Scheme);
 

@@ -300,7 +300,12 @@ public sealed class StudySessionConfiguration : IEntityTypeConfiguration<StudySe
         builder.ToTable("study_sessions");
         builder.HasKey(s => s.Id);
 
-        builder.Property(s => s.Status).HasConversion<int>();
+        // Эти поля входят в WHERE при каждом UPDATE и защищают счётчики сессии
+        // от двух одновременных ответов. Второй запрос получает конфликт и
+        // откатывает свои изменения целиком, а не затирает чужой результат.
+        builder.Property(s => s.Status).HasConversion<int>().IsConcurrencyToken();
+        builder.Property(s => s.AnsweredCount).IsConcurrencyToken();
+        builder.Property(s => s.CorrectCount).IsConcurrencyToken();
 
         // У пользователя может быть только одна активная сессия — гарантия на уровне БД.
         // Проверка в коде не спасёт от гонки двух одновременных запросов.
@@ -341,6 +346,9 @@ public sealed class StudySessionItemConfiguration : IEntityTypeConfiguration<Stu
         builder.Property(i => i.Kind).HasConversion<int>();
         builder.Property(i => i.Exercise).HasConversion<int>();
         builder.Property(i => i.Rating).HasConversion<int?>();
+        // Отметка «уже отвечена» — точка сериализации двух запросов на одну
+        // карточку. Без неё оба успевают записать ReviewLog и пересчитать SM-2.
+        builder.Property(i => i.IsAnswered).IsConcurrencyToken();
 
         builder.HasIndex(i => new { i.StudySessionId, i.Position });
 

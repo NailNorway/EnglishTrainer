@@ -20,6 +20,23 @@ if [ ! -f .env ]; then
     exit 1
 fi
 
+# Архив собирается на Windows, где Unix-права не хранятся: после распаковки
+# файлы получают 666, а каталоги 777. На сервере это означало бы, что любой
+# локальный пользователь может читать .env и переписывать код. Нормализуем
+# права ПОСЛЕ распаковки, но ДО сборки; каталог резервных копий не трогаем —
+# он должен оставаться закрытым (600/700).
+umask 027
+find "$APP_DIR" \
+    \( -path "$APP_DIR/backups" -o -path "$APP_DIR/.git" \) -prune -o \
+    -type d -exec chmod 755 {} +
+find "$APP_DIR" \
+    \( -path "$APP_DIR/backups" -o -path "$APP_DIR/.git" \) -prune -o \
+    -type f -exec chmod 644 {} +
+if [ -d "$APP_DIR/backups" ]; then
+    chmod 700 "$APP_DIR/backups"
+fi
+chmod 600 "$APP_DIR/.env"
+
 # shellcheck disable=SC1091
 set -a; . ./.env; set +a
 
@@ -150,4 +167,5 @@ echo "Полезное:"
 echo "  docker compose -f docker-compose.prod.yml logs -f api bot"
 echo "  docker compose -f docker-compose.prod.yml restart bot"
 echo "  docker compose -f docker-compose.prod.yml exec postgres \\"
-echo "      pg_dump -U \${POSTGRES_USER:-postgres} \${POSTGRES_DB:-english_trainer} | gzip > backup.sql.gz"
+echo "      pg_dump -U \${POSTGRES_USER:-postgres} \${POSTGRES_DB:-english_trainer} --format=custom > backup.dump"
+echo "  Аватары, restore и учебная проверка копий: docs/backup-restore.md"

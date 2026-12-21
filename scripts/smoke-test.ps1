@@ -309,6 +309,11 @@ $byNickname = Invoke-Api -Method POST -Path '/api/auth/login' -Anonymous -Body @
 }
 Assert-That ($byNickname.accessToken.Length -gt 20) "Вход по нику @$($registration.user.username) работает"
 
+# Некорректный query-параметр — ошибка клиента. До исправления ошибка привязки
+# int? deckId попадала в общий обработчик как необработанная и давала 500.
+$badDeckId = Get-StatusCode -Method GET -Path '/api/study/session?deckId=not-a-number'
+Assert-That ($badDeckId -eq 400) "Некорректный deckId отклонён как 400 (код $badDeckId)"
+
 # --- Восстановление пароля -------------------------------------------------
 Write-Step 'Восстановление пароля'
 
@@ -372,6 +377,12 @@ $newPasswordWorks = Invoke-Api -Method POST -Path '/api/auth/login' -Anonymous -
     password = 'New-Password-2026'
 }
 Assert-That ($newPasswordWorks.accessToken.Length -gt 20) 'Вход с новым паролем работает'
+
+# Смена пароля отзывает ранее выданный токен: иначе украденный сеанс
+# пережил бы восстановление доступа и мог бы действовать до недели.
+$oldTokenAfterPasswordChange = Get-StatusCode -Method GET -Path '/api/me'
+Assert-That ($oldTokenAfterPasswordChange -eq 401) "Старый токен отозван после смены пароля (код $oldTokenAfterPasswordChange)"
+$script:token = $newPasswordWorks.accessToken
 
 # --- Профиль и настройки ---------------------------------------------------
 Write-Step 'Профиль и настройки'
@@ -903,6 +914,15 @@ Assert-That ($foreignAdd -eq 404) "В чужую колоду слово не д
 
 $foreignDelete = Get-StatusCode -Method DELETE -Path "/api/decks/$($ownDeck.slug)"
 Assert-That ($foreignDelete -eq 404) "Чужую колоду не удалить (код $foreignDelete)"
+
+$foreignRead = Get-StatusCode -Method GET -Path "/api/decks/$($ownDeck.slug)"
+Assert-That ($foreignRead -eq 404) "Чужую колоду не прочитать (код $foreignRead)"
+
+$foreignWords = Get-StatusCode -Method GET -Path "/api/decks/$($ownDeck.slug)/words"
+Assert-That ($foreignWords -eq 404) "Чужие слова колоды не прочитать (код $foreignWords)"
+
+$foreignSession = Get-StatusCode -Method GET -Path "/api/study/session?deckId=$($ownDeck.id)"
+Assert-That ($foreignSession -eq 404) "Нельзя собрать тренировку по чужой колоде (код $foreignSession)"
 
 $script:token = $ownerToken
 

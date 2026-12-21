@@ -23,7 +23,7 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options, IClock clock) :
 {
     private readonly JwtOptions _options = options.Value;
 
-    public AccessToken Issue(int userId, Guid publicId, string email)
+    public AccessToken Issue(int userId, Guid publicId, string email, int tokenVersion)
     {
         var issuedAt = clock.UtcNow;
         var expiresAt = issuedAt.AddMinutes(_options.LifetimeMinutes);
@@ -46,6 +46,9 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options, IClock clock) :
             ["iat"] = JwtTokenFormat.ToUnixSeconds(issuedAt),
             ["nbf"] = JwtTokenFormat.ToUnixSeconds(issuedAt),
             ["exp"] = JwtTokenFormat.ToUnixSeconds(expiresAt),
+            // Версия сверяется с users.token_version при каждом запросе.
+            // Смена пароля увеличивает её — старые токены перестают действовать.
+            ["ver"] = tokenVersion,
             // Уникальный идентификатор токена: понадобится, когда появится отзыв
             // (выход из аккаунта, блокировка устройства) — отзывать нужно конкретный токен.
             ["jti"] = Guid.NewGuid().ToString("N")

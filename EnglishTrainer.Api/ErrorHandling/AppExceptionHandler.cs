@@ -32,6 +32,11 @@ public sealed class AppExceptionHandler(ILogger<AppExceptionHandler> logger) : I
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Требуется аутентификация"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Действие запрещено"),
 
+            // Ошибка разбора самого запроса (например, deckId=abc вместо числа):
+            // это ошибка клиента, а не сбой API. StatusCode сохраняет и 413/415,
+            // которые BadHttpRequestException умеет приносить вместе с 400.
+            BadHttpRequestException badRequest => (badRequest.StatusCode, "Некорректный запрос"),
+
             // 502, а не 500: сервер работает, отказал тот, к кому он обращался
             // (почтовый сервер, Telegram). Текст показывается человеку — иначе
             // он будет ждать письмо, которое не отправлено.

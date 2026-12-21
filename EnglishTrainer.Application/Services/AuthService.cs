@@ -94,6 +94,7 @@ public sealed class AuthService(
             throw new ValidationException("Новый пароль совпадает с текущим.");
 
         user.PasswordHash = passwordHasher.Hash(newPassword);
+        user.InvalidateAccessTokens();
 
         await unitOfWork.SaveChangesAsync(ct);
     }
@@ -231,7 +232,7 @@ public sealed class AuthService(
 
     private AuthResponseDto BuildAuthResponse(User user)
     {
-        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email);
+        var token = tokenIssuer.Issue(user.Id, user.PublicId, user.Email, user.TokenVersion);
         return new AuthResponseDto(token.Value, token.ExpiresAtUtc, user.ToDto());
     }
 

@@ -4,6 +4,7 @@ using EnglishTrainer.Api.Cli;
 using EnglishTrainer.Api.Endpoints;
 using EnglishTrainer.Api.ErrorHandling;
 using EnglishTrainer.Api.Legal;
+using EnglishTrainer.Api.RateLimiting;
 using EnglishTrainer.Api.Seo;
 using EnglishTrainer.Api.Startup;
 using EnglishTrainer.Application;
@@ -56,6 +57,7 @@ builder.Services
         _ => { });
 
 builder.Services.AddAuthorization();
+builder.Services.AddAuthRateLimits();
 
 // ── Ошибки ───────────────────────────────────────────────────────────────────
 builder.Services.AddProblemDetails();
@@ -159,6 +161,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseExceptionHandler();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

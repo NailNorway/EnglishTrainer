@@ -367,6 +367,18 @@ function Set-EnvValue([string] $text, [string] $name, [string] $value) {
     return $text.TrimEnd("`r", "`n") + "`n$line`n"
 }
 
+# Дополнительный сайт Caddy. По умолчанию — пустая заглушка: развёртывание
+# на sslip.io или другом домене не должно заставлять Caddy получать сертификат
+# для чужого www.englishtrainer.site. Для основного домена включаем редирект.
+$publicHost = ([Uri]$PublicUrl).Host.ToLowerInvariant()
+$caddySiteFile = if ($publicHost -eq 'englishtrainer.site') {
+    '/etc/caddy/sites/www-englishtrainer.caddy'
+}
+else {
+    '/etc/caddy/sites/no-www.caddy'
+}
+$envText = Set-EnvValue $envText 'CADDY_SITE_FILE' $caddySiteFile
+
 if ($emailSettings) {
     $envText = Set-EnvValue $envText 'EMAIL_PROVIDER' $emailSettings.Provider
     $envText = Set-EnvValue $envText 'EMAIL_TIMEOUT_SECONDS' $emailSettings.Timeout

@@ -15,6 +15,15 @@ public class User : Entity
     /// <summary>Хеш пароля (PBKDF2). Открытый пароль не хранится нигде.</summary>
     public string PasswordHash { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Версия выданных access-токенов. Входит в JWT и сверяется при каждом запросе:
+    /// смена пароля увеличивает версию и сразу отзывает все прежние токены.
+    /// </summary>
+    public int TokenVersion { get; set; }
+
+    /// <summary>Отзывает все ранее выданные access-токены пользователя.</summary>
+    public void InvalidateAccessTokens() => TokenVersion++;
+
     public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>

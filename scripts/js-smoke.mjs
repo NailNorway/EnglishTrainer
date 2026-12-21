@@ -305,6 +305,16 @@ if (!AUTHORIZED) {
         `hidden=${getElement('screen-forgot').hidden}`);
     check('главная при этом скрыта', getElement('screen-home').hidden === true);
 
+    await go('/reset#token=smoke-token');
+    check('ссылка /reset#token= открывает форму сброса',
+        getElement('screen-reset').hidden === false && getElement('reset-submit').disabled === false,
+        `screen=${getElement('screen-reset').hidden} submitDisabled=${getElement('reset-submit').disabled}`);
+
+    await go('/reset?token=smoke-token');
+    check('старая ссылка /reset?token= продолжает работать',
+        getElement('screen-reset').hidden === false && getElement('reset-submit').disabled === false,
+        `screen=${getElement('screen-reset').hidden} submitDisabled=${getElement('reset-submit').disabled}`);
+
     await go('/profile');
     check('переход на /profile без входа не падает', true);
 } else {

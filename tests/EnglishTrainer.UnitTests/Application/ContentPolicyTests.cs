@@ -195,4 +195,17 @@ public sealed class ContentPolicyTests
 
         Assert.False(deck.IsEditableBy(7));
     }
+
+    [Fact]
+    public void Deck_IsVisibleOnlyToOwnerOrEveryoneWhenSystem()
+    {
+        var system = new Deck { IsSystem = true };
+        var own = new Deck { IsSystem = false, OwnerId = 7 };
+        var orphan = new Deck { IsSystem = false, OwnerId = null };
+
+        Assert.True(system.IsVisibleTo(8));
+        Assert.True(own.IsVisibleTo(7));
+        Assert.False(own.IsVisibleTo(8));
+        Assert.False(orphan.IsVisibleTo(7));
+    }
 }

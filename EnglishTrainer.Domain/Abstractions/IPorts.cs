@@ -31,7 +31,7 @@ public interface IPasswordHasher
 /// <summary>Генератор токенов доступа (JWT или иная схема).</summary>
 public interface ITokenIssuer
 {
-    AccessToken Issue(int userId, Guid publicId, string email);
+    AccessToken Issue(int userId, Guid publicId, string email, int tokenVersion);
 }
 
 /// <param name="Value">Сам токен.</param>
@@ -120,5 +120,4 @@ public interface ITelegramInitDataValidator
     /// <returns><c>null</c>, если подпись неверна, данные испорчены или срок их жизни истёк.</returns>
     TelegramInitData? Validate(string? initData);
 }
-
 
