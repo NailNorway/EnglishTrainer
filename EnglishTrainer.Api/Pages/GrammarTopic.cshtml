@@ -1,0 +1,222 @@
+@page "/grammar/{slug}"
+@model EnglishTrainer.Api.Pages.GrammarTopicModel
+
+@{
+    var topic = Model.Article;
+    var sectionNumber = 1;
+}
+
+<nav class="crumbs" aria-label="Навигационная цепочка">
+    <a href="/">Главная</a>
+    <span aria-hidden="true">›</span>
+    <a href="/grammar">Грамматика</a>
+    <span aria-hidden="true">›</span>
+    <span>@topic.NavLabel</span>
+</nav>
+
+<article class="grammar-topic" data-grammar="@topic.Slug">
+    <header class="grammar-hero">
+        <p class="grammar-kicker">Урок @topic.Order.ToString("00") · @topic.Level · @topic.ReadingMinutes</p>
+        <h1>@topic.PageTitle</h1>
+        <p class="lead">@topic.Lead</p>
+        <div class="grammar-formula" aria-label="Формула">
+            <span>@topic.Formula</span>
+        </div>
+        <nav class="grammar-toc" aria-label="Разделы урока">
+            <a href="#mistakes">Частые ошибки</a>
+            <a href="#practice">Упражнение</a>
+            <a href="#related">Связанные темы</a>
+        </nav>
+    </header>
+
+    <partial name="_EditorialMeta" />
+
+    @foreach (var lessonSection in topic.Sections)
+    {
+        <section class="grammar-section" id="rule-@sectionNumber">
+            <div class="grammar-heading">
+                <span class="grammar-number">@sectionNumber.ToString("00")</span>
+                <div>
+                    <h2>@lessonSection.Heading</h2>
+                    <p>@lessonSection.Lead</p>
+                </div>
+            </div>
+
+            @foreach (var block in lessonSection.Blocks)
+            {
+                if (block is GrammarParagraph paragraph)
+                {
+                    <p class="grammar-rule-lead">@paragraph.Text</p>
+                }
+                else if (block is GrammarFormula formula)
+                {
+                    <div class="grammar-formula"><span>@formula.Text</span></div>
+                }
+                else if (block is GrammarList list)
+                {
+                    <div class="grammar-panel grammar-panel--wide">
+                        <h3>@list.Heading</h3>
+                        <ul class="grammar-list">
+                            @foreach (var item in list.Items)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                else if (block is GrammarTableBlock table)
+                {
+                    <div class="grammar-panel grammar-panel--wide">
+                        <h3>@table.Heading</h3>
+                        <div class="table-scroll">
+                            <table class="grammar-table">
+                                <thead>
+                                    <tr>
+                                        @foreach (var column in table.Columns)
+                                        {
+                                            <th>@column</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in table.Rows)
+                                    {
+                                        <tr>
+                                            @foreach (var cell in row)
+                                            {
+                                                <td>@cell</td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (!string.IsNullOrEmpty(table.Note))
+                        {
+                            <p class="grammar-small">@table.Note</p>
+                        }
+                    </div>
+                }
+                else if (block is GrammarExamples examples)
+                {
+                    <div class="grammar-panel grammar-panel--wide">
+                        <h3>@examples.Heading</h3>
+                        <div class="grammar-examples">
+                            @foreach (var example in examples.Items)
+                            {
+                                <div class="grammar-example">
+                                    <div>
+                                        <span class="grammar-en">@example.English</span>
+                                        <span class="grammar-ru">@example.Russian</span>
+                                    </div>
+                                    <button type="button" class="grammar-say" data-say="@example.English" hidden>Прослушать</button>
+                                </div>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(examples.Note))
+                        {
+                            <p class="grammar-small">@examples.Note</p>
+                        }
+                    </div>
+                }
+                else if (block is GrammarNote note)
+                {
+                    <div class="grammar-note">@note.Text</div>
+                }
+            }
+        </section>
+
+        sectionNumber++;
+    }
+
+    <section class="grammar-section" id="mistakes">
+        <div class="grammar-heading">
+            <span class="grammar-number">@sectionNumber.ToString("00")</span>
+            <div>
+                <h2>Частые ошибки</h2>
+                <p>Слева — как часто говорят по аналогии с русским, справа — правильная английская фраза и объяснение.</p>
+            </div>
+        </div>
+        <div class="editorial-mistakes">
+            @foreach (var mistake in topic.Mistakes)
+            {
+                <article class="editorial-mistake">
+                    <p class="editorial-mistake__lines">
+                        <span class="grammar-wrong">@mistake.Wrong</span>
+                        <span aria-hidden="true">→</span>
+                        <span class="grammar-right">@mistake.Right</span>
+                    </p>
+                    <p>@mistake.Explanation</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    @{ sectionNumber++; }
+    <section class="grammar-section" id="practice">
+        <div class="grammar-heading">
+            <span class="grammar-number">@sectionNumber.ToString("00")</span>
+            <div>
+                <h2>Проверьте себя</h2>
+                <p>Сначала ответьте самостоятельно, затем откройте подсказку. Ошибка — повод вернуться к правилу, а не повод бросать.</p>
+            </div>
+        </div>
+        <div class="grammar-check-list">
+            @foreach (var task in topic.Practice)
+            {
+                <details class="grammar-check">
+                    <summary>@task.Prompt <span>Показать ответ и объяснение</span></summary>
+                    <p><b>@task.Answer</b> — @task.Explanation</p>
+                </details>
+            }
+        </div>
+    </section>
+
+    <section class="grammar-section" id="related">
+        <div class="grammar-heading">
+            <span class="grammar-number">→</span>
+            <div>
+                <h2>Связанные темы</h2>
+                <p>Потренируйте слова из подходящих ситуаций и перейдите к соседнему правилу, если оно встретилось в примерах.</p>
+            </div>
+        </div>
+        <div class="grammar-two-col">
+            <div class="grammar-panel">
+                <h3>Колоды слов</h3>
+                <ul class="grammar-link-list">
+                    @foreach (var slug in topic.RelatedDecks)
+                    {
+                        <li><a href="/decks/@slug">@DeckEditorialCatalog.Title(slug)</a></li>
+                    }
+                </ul>
+                <p><a href="/decks">Все темы словаря →</a></p>
+            </div>
+            <div class="grammar-panel">
+                <h3>Другие уроки грамматики</h3>
+                <ul class="grammar-link-list">
+                    @foreach (var related in Model.RelatedTopics)
+                    {
+                        <li><a href="@GrammarCatalog.Path(related)">@related.NavLabel</a></li>
+                    }
+                </ul>
+                <p><a href="/grammar">Все пять уроков →</a></p>
+            </div>
+        </div>
+    </section>
+
+    <partial name="_ShareLinks" />
+
+    <section class="cta grammar-cta">
+        <h2>Теперь — к практике</h2>
+        <p>
+            Грамматическое правило легче закрепляется, когда нужные слова вспоминаются
+            без подсказки. Откройте тренажёр или выберите тему в каталоге.
+        </p>
+        <p class="grammar-cta__actions">
+            <a class="button" href="/">Открыть тренажёр</a>
+            <a class="button button--ghost" href="/decks">Слова по темам</a>
+        </p>
+    </section>
+</article>
+
+<script type="module" src="/js/grammar-page.js"></script>

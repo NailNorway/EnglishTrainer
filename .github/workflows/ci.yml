@@ -105,6 +105,9 @@ jobs:
       - name: Сквозная проверка API
         run: pwsh ./scripts/smoke-test.ps1
 
+      - name: Публичные SEO-страницы и перелинковка
+        run: node scripts/seo-smoke.mjs --base-url http://localhost:5201
+
       - name: Проверки безопасности API
         run: node scripts/security-smoke.mjs --base-url http://localhost:5201 --api-log api.log
 

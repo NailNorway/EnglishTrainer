@@ -1,6 +1,8 @@
+using EnglishTrainer.Api.Content;
 using EnglishTrainer.Api.Seo;
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Services;
+using EnglishTrainer.Application.Telegram;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
@@ -8,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace EnglishTrainer.Api.Pages;
 
 /// <summary>
-/// Страница одной колоды: заголовок темы и весь список слов.
+/// Страница одной колоды: список слов и уникальный редакционный материал темы.
 /// </summary>
 /// <remarks>
 /// Ради этой страницы человек и приходит из поиска: он набрал «английские слова
@@ -24,6 +26,12 @@ public sealed class DeckModel(PublicCatalogService catalog, IOptions<SeoOptions>
     /// <summary>Остальные темы — внутренние ссылки, по которым робот обходит каталог.</summary>
     public IReadOnlyList<PublicDeckSummaryDto> OtherDecks { get; private set; } = [];
 
+    public DeckEditorial? Editorial { get; private set; }
+
+    public IReadOnlyList<PublicDeckSummaryDto> RelatedDecks { get; private set; } = [];
+
+    public IReadOnlyList<GrammarTopic> RelatedGrammar { get; private set; } = [];
+
     public async Task<IActionResult> OnGetAsync(string slug, CancellationToken ct)
     {
         var deck = await catalog.GetDeckAsync(slug, ct);
@@ -37,6 +45,18 @@ public sealed class DeckModel(PublicCatalogService catalog, IOptions<SeoOptions>
 
         var all = await catalog.GetDecksAsync(ct);
         OtherDecks = all.Where(other => other.Slug != deck.Slug).ToList();
+        Editorial = DeckEditorialCatalog.Get(deck.Slug);
+
+        if (Editorial is not null)
+        {
+            RelatedDecks = all
+                .Where(other => Editorial.RelatedDecks.Contains(other.Slug))
+                .ToList();
+            RelatedGrammar = Editorial.RelatedGrammar
+                .Select(GrammarCatalog.Get)
+                .OfType<GrammarTopic>()
+                .ToList();
+        }
 
         var baseUrl = options.Value.BaseUrl;
         var url = $"{baseUrl}/decks/{deck.Slug}";
@@ -53,6 +73,10 @@ public sealed class DeckModel(PublicCatalogService catalog, IOptions<SeoOptions>
         ViewData["Title"] = title;
         ViewData["Description"] = description;
         ViewData["Canonical"] = url;
+        ViewData["OgType"] = "article";
+        ViewData["ShareUrl"] = CampaignLinks.TryWithUtm(
+            url, "telegram", "share", $"deck_{deck.Slug}");
+        ViewData["ShareText"] = $"{deck.Title}: {wordCount} английских слов с переводом — EnglishTrainer";
 
         // См. комментарий в DecksModel: это разрешение на блок, а не сам блок.
         ViewData["AdSlot"] = true;
@@ -79,6 +103,9 @@ public sealed class DeckModel(PublicCatalogService catalog, IOptions<SeoOptions>
                 ("description", description),
                 ("url", url),
                 ("inLanguage", "ru"),
+                ("dateModified", EditorialInfo.UpdatedOn),
+                ("author", StructuredData.Organization(baseUrl)),
+                ("publisher", StructuredData.Organization(baseUrl)),
                 ("isPartOf", StructuredData.WebSite(baseUrl))),
             StructuredData.Node(
                 ("@type", "ItemList"),

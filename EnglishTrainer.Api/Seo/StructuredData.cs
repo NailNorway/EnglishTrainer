@@ -68,5 +68,12 @@ internal static class StructuredData
         ("name", "EnglishTrainer"),
         ("url", $"{baseUrl}/"));
 
+    /// <summary>Редакция как автор и владелец учебных материалов.</summary>
+    public static object Organization(string baseUrl) => Node(
+        ("@type", "Organization"),
+        ("@id", $"{baseUrl}/#organization"),
+        ("name", "Редакция EnglishTrainer"),
+        ("url", $"{baseUrl}/methodology"));
+
     public static string Serialize(object value) => JsonSerializer.Serialize(value, Options);
 }

@@ -122,7 +122,8 @@ internal sealed class TelegramReminderWorker(
     /// </summary>
     private TelegramInlineButton? BuildButton()
     {
-        var url = options.Value.SecureWebAppUrl;
+        var url = CampaignLinks.TryWithUtm(
+            options.Value.SecureWebAppUrl, "telegram", "miniapp", "reminder");
 
         return url is null ? null : new TelegramInlineButton("Открыть тренажёр", WebApp: new TelegramWebAppInfo(url));
     }

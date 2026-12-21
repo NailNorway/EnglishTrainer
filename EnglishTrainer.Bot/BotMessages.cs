@@ -22,7 +22,7 @@ namespace EnglishTrainer.Bot;
 /// </remarks>
 internal static class BotMessages
 {
-    public static string Welcome(string? firstName, bool linked)
+    public static string Welcome(string? firstName, bool linked, string? siteUrl = null)
     {
         var greeting = string.IsNullOrWhiteSpace(firstName) ? "Привет!" : $"Привет, {firstName}!";
 
@@ -50,26 +50,64 @@ internal static class BotMessages
             text.AppendLine("Если аккаунта ещё нет, там же можно зарегистрироваться.");
         }
 
+        if (!string.IsNullOrWhiteSpace(siteUrl))
+        {
+            text.AppendLine();
+            text.AppendLine("Слова по темам и грамматика на сайте:");
+            text.AppendLine(siteUrl);
+        }
+
         text.AppendLine();
         text.Append("Список команд — /help");
 
         return text.ToString();
     }
 
-    public static string Help() =>
-        """
-        Что я умею:
+    public static string Help(string? siteUrl = null)
+    {
+        var text = new StringBuilder(
+            """
+            Что я умею:
 
-        /word — слово дня
-        /today — сколько повторений ждёт и как идёт серия
-        /stop — выключить напоминания
-        /on — включить напоминания
-        /help — этот список
+            /word — слово дня
+            /today — сколько повторений ждёт и как идёт серия
+            /stop — выключить напоминания
+            /on — включить напоминания
+            /help — этот список
 
-        Привязка аккаунта: код из профиля на сайте отправьте как
-        /link ВАШ_КОД
+            Привязка аккаунта: код из профиля на сайте отправьте как
+            /link ВАШ_КОД
 
-        Отвязать Telegram можно в профиле на сайте.
+            Отвязать Telegram можно в профиле на сайте.
+            """);
+
+        if (!string.IsNullOrWhiteSpace(siteUrl))
+        {
+            text.AppendLine();
+            text.AppendLine();
+            text.AppendLine("Слова по темам, грамматика и бесплатный каталог:");
+            text.Append(siteUrl);
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>Короткое описание в профиле бота — до 120 символов по правилам Bot API.</summary>
+    public static string ProfileShortDescription(string siteUrl) =>
+        $"Английские слова по темам, грамматика и тренажёр. Бесплатные списки с переводом: {siteUrl}";
+
+    /// <summary>Описание в пустом чате с ботом — до 512 символов по правилам Bot API.</summary>
+    public static string ProfileDescription(string siteUrl) =>
+        $"""
+        EnglishTrainer помогает учить английские слова по темам и разбираться
+        в грамматике без лишней теории. Здесь я присылаю слово дня и напоминаю
+        о повторениях.
+
+        На сайте — бесплатные списки слов с переводом, транскрипцией и примерами,
+        отдельные уроки грамматики с упражнениями и тренажёр с интервальным
+        повторением. Аккаунт можно привязать к Telegram и заниматься в мини-аппе.
+
+        Сайт: {siteUrl}
         """;
 
     public static string Linked(string displayName, string username) =>

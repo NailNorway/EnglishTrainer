@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using EnglishTrainer.Api.Content;
 using EnglishTrainer.Api.Seo;
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Services;
@@ -151,7 +152,7 @@ public static class SeoEndpoints
     }
 
     /// <summary>
-    /// Карта сайта: главная, список тем и страница каждой колоды.
+    /// Карта сайта: публичные хабы, отдельные уроки грамматики, методика и каждая колода.
     /// </summary>
     /// <remarks>
     /// Разделы приложения в карту не входят намеренно: они закрыты входом,
@@ -163,19 +164,39 @@ public static class SeoEndpoints
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
         var baseUrl = seo.BaseUrl;
 
-        static XElement Url(XNamespace ns, string loc, string changefreq, string priority) =>
-            new(ns + "url",
+        static XElement Url(
+            XNamespace ns,
+            string loc,
+            string changefreq,
+            string priority,
+            string? lastmod = null)
+        {
+            var element = new XElement(ns + "url",
                 new XElement(ns + "loc", loc),
                 new XElement(ns + "changefreq", changefreq),
                 new XElement(ns + "priority", priority));
+
+            if (lastmod is not null)
+            {
+                element.Add(new XElement(ns + "lastmod", lastmod));
+            }
+
+            return element;
+        }
+
+        var updated = EditorialInfo.UpdatedOn;
 
         var document = new XDocument(
             new XDeclaration("1.0", "utf-8", null),
             new XElement(ns + "urlset",
                 Url(ns, $"{baseUrl}/", "weekly", "1.0"),
-                Url(ns, $"{baseUrl}/decks", "weekly", "0.9"),
-                Url(ns, $"{baseUrl}/grammar", "monthly", "0.8"),
-                decks.Select(deck => Url(ns, $"{baseUrl}/decks/{deck.Slug}", "monthly", "0.8"))));
+                Url(ns, $"{baseUrl}/decks", "weekly", "0.9", updated),
+                Url(ns, $"{baseUrl}/grammar", "monthly", "0.9", updated),
+                GrammarCatalog.Topics.Select(topic =>
+                    Url(ns, $"{baseUrl}{GrammarCatalog.Path(topic)}", "monthly", "0.8", updated)),
+                Url(ns, $"{baseUrl}/methodology", "yearly", "0.5", updated),
+                decks.Select(deck =>
+                    Url(ns, $"{baseUrl}/decks/{deck.Slug}", "monthly", "0.8", updated))));
 
         return document.Declaration + Environment.NewLine + document.ToString();
     }

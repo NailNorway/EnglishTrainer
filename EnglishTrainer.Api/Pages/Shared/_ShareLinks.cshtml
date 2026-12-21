@@ -1,0 +1,19 @@
+@{
+    var shareUrl = ViewData["ShareUrl"] as string;
+    var shareText = ViewData["ShareText"] as string
+        ?? ViewData["Title"] as string
+        ?? "EnglishTrainer — английские слова и грамматика";
+}
+
+@if (!string.IsNullOrEmpty(shareUrl))
+{
+    var telegramShare = "https://t.me/share/url?url=" + Uri.EscapeDataString(shareUrl)
+        + "&text=" + Uri.EscapeDataString(shareText);
+
+    <aside class="share-links" aria-label="Поделиться материалом">
+        <span>Материал полезен знакомому?</span>
+        <a class="share-links__telegram" href="@telegramShare" target="_blank" rel="noopener noreferrer">
+            Поделиться ссылкой в Telegram
+        </a>
+    </aside>
+}

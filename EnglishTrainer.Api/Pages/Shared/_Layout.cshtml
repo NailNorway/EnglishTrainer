@@ -6,6 +6,7 @@
     var description = ViewData["Description"] as string
         ?? "Тематические колоды английских слов с переводом, транскрипцией и примерами. Повторение с интервалами и короткие ежедневные сессии.";
     var canonical = ViewData["Canonical"] as string;
+    var ogType = ViewData["OgType"] as string ?? "website";
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -26,7 +27,7 @@
         <meta property="og:url" content="@canonical" />
     }
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="@ogType" />
     <meta property="og:site_name" content="EnglishTrainer" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:title" content="@title" />
@@ -68,6 +69,8 @@
             <a href="/grammar">Грамматика английского</a>
             <span aria-hidden="true">·</span>
             <a href="/">Тренажёр слов</a>
+            <span aria-hidden="true">·</span>
+            <a href="/methodology">Методика и редакция</a>
             <span aria-hidden="true">·</span>
             <a href="/contacts">Контакты</a>
             <span aria-hidden="true">·</span>

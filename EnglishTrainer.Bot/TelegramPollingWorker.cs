@@ -221,9 +221,11 @@ internal sealed class TelegramPollingWorker(
                 new TelegramBotCommand("help", "Список команд")
             ], ct);
 
-            var url = options.Value.SecureWebAppUrl;
+            var url = CampaignLinks.TryWithUtm(
+                options.Value.SecureWebAppUrl, "telegram", "miniapp", "menu");
+            var siteUrl = CampaignLinks.SiteRoot(options.Value.SecureWebAppUrl);
 
-            if (url is null)
+            if (url is null || siteUrl is null)
             {
                 logger.LogWarning(
                     "Адрес мини-аппа не задан или задан без HTTPS (Telegram:WebAppUrl) — " +
@@ -234,6 +236,20 @@ internal sealed class TelegramPollingWorker(
             await api.SetMenuButtonAsync("Тренажёр", url, ct);
 
             logger.LogInformation("Кнопка меню ведёт на {Url}.", url);
+
+            // Описание профиля тоже ведёт на сайт, но это обычная ссылка без
+            // WebApp-кнопки. Сбой обновления описания не должен отменять уже
+            // установленные команды и кнопку меню.
+            try
+            {
+                await api.SetMyDescriptionAsync(BotMessages.ProfileDescription(siteUrl), ct);
+                await api.SetMyShortDescriptionAsync(BotMessages.ProfileShortDescription(siteUrl), ct);
+                logger.LogInformation("Описание профиля бота обновлено и содержит адрес сайта.");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Не удалось обновить описание профиля бота.");
+            }
         }
         catch (Exception ex)
         {

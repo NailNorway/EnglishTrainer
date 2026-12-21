@@ -28,6 +28,12 @@ internal interface ITelegramApi
     /// <summary>Публикует список команд в меню бота.</summary>
     Task SetMyCommandsAsync(IReadOnlyList<TelegramBotCommand> commands, CancellationToken ct);
 
+    /// <summary>Обновляет короткое описание в профиле бота (до 120 символов).</summary>
+    Task SetMyShortDescriptionAsync(string shortDescription, CancellationToken ct);
+
+    /// <summary>Обновляет описание в пустом чате с ботом (до 512 символов).</summary>
+    Task SetMyDescriptionAsync(string description, CancellationToken ct);
+
     /// <summary>Ставит кнопку меню, открывающую мини-апп.</summary>
     Task SetMenuButtonAsync(string text, string webAppUrl, CancellationToken ct);
 }
@@ -95,6 +101,12 @@ internal sealed class TelegramApiClient(HttpClient http, ILogger<TelegramApiClie
 
     public async Task SetMyCommandsAsync(IReadOnlyList<TelegramBotCommand> commands, CancellationToken ct) =>
         await CallAsync<bool>("setMyCommands", new { commands }, ct);
+
+    public async Task SetMyShortDescriptionAsync(string shortDescription, CancellationToken ct) =>
+        await CallAsync<bool>("setMyShortDescription", new { short_description = shortDescription }, ct);
+
+    public async Task SetMyDescriptionAsync(string description, CancellationToken ct) =>
+        await CallAsync<bool>("setMyDescription", new { description }, ct);
 
     public async Task SetMenuButtonAsync(string text, string webAppUrl, CancellationToken ct) =>
         await CallAsync<bool>("setChatMenuButton", new

@@ -74,7 +74,12 @@ internal sealed class TelegramBotService(
                     break;
 
                 case "/help":
-                    await SendAsync(chatId.Value, BotMessages.Help(), withButton: true, ct);
+                    await SendAsync(
+                        chatId.Value,
+                        BotMessages.Help(SiteLink("help")),
+                        withButton: true,
+                        ct: ct,
+                        campaign: "help");
                     break;
 
                 default:
@@ -115,11 +120,13 @@ internal sealed class TelegramBotService(
 
         await SendAsync(
             chatId,
-            BotMessages.Welcome(firstName, linked),
+            BotMessages.Welcome(firstName, linked, SiteLink("welcome")),
             // Кнопка мини-аппа показывается только привязанному: иначе приложение
-            // откроется и не поймёт, чей прогресс показывать.
+            // откроется и не поймёт, чей прогресс показывать. Незарегистрированным
+            // остаётся обычная ссылка на сайт — её заход тоже размечен UTM.
             withButton: linked,
-            ct);
+            ct: ct,
+            campaign: "welcome");
     }
 
     private async Task LinkAsync(long chatId, string? code, CancellationToken ct)
@@ -136,7 +143,12 @@ internal sealed class TelegramBotService(
 
         var result = await telegram.LinkAsync(code, chatId, ct);
 
-        await SendAsync(chatId, BotMessages.Linked(result.DisplayName, result.Username), withButton: true, ct);
+        await SendAsync(
+            chatId,
+            BotMessages.Linked(result.DisplayName, result.Username),
+            withButton: true,
+            ct: ct,
+            campaign: "link");
     }
 
     private async Task WordAsync(long chatId, CancellationToken ct)
@@ -147,14 +159,20 @@ internal sealed class TelegramBotService(
             chatId,
             word is null ? "Словарь пока пуст — загляните позже." : BotMessages.WordOfTheDay(word),
             withButton: true,
-            ct);
+            ct: ct,
+            campaign: "word");
     }
 
     private async Task TodayAsync(long chatId, CancellationToken ct)
     {
         var digest = await reminders.GetDigestForTelegramAsync(chatId, ct);
 
-        await SendAsync(chatId, BotMessages.Digest(digest), withButton: true, ct);
+        await SendAsync(
+            chatId,
+            BotMessages.Digest(digest),
+            withButton: true,
+            ct: ct,
+            campaign: "today");
     }
 
     private async Task ToggleRemindersAsync(long chatId, bool enabled, CancellationToken ct)
@@ -167,7 +185,8 @@ internal sealed class TelegramBotService(
             chatId,
             enabled ? BotMessages.RemindersOn(time) : BotMessages.RemindersOff(),
             withButton: true,
-            ct);
+            ct: ct,
+            campaign: "settings");
     }
 
     /// <summary>
@@ -178,19 +197,32 @@ internal sealed class TelegramBotService(
     /// При запуске без туннеля сообщение уходит без кнопки — текст остаётся
     /// полезным, а не превращается в ошибку отправки.
     /// </remarks>
-    private Task SendAsync(long chatId, string text, bool withButton, CancellationToken ct)
+    private Task SendAsync(
+        long chatId,
+        string text,
+        bool withButton,
+        CancellationToken ct,
+        string campaign = "bot")
     {
-        var button = withButton ? BuildButton() : null;
+        var button = withButton ? BuildButton(campaign) : null;
 
         return api.SendMessageAsync(chatId, text, button, ct);
     }
 
-    private TelegramInlineButton? BuildButton()
+    private TelegramInlineButton? BuildButton(string campaign)
     {
-        var url = options.Value.SecureWebAppUrl;
+        // Кнопка мини-аппа тоже открывает сайт и учитывается Метрикой. Метка
+        // отличает её от обычных ссылок в тексте и от переходов из шаринга.
+        var url = CampaignLinks.TryWithUtm(
+            options.Value.SecureWebAppUrl, "telegram", "miniapp", campaign);
 
         return url is null ? null : new TelegramInlineButton("Открыть тренажёр", WebApp: new TelegramWebAppInfo(url));
     }
+
+    /// <summary>Обычная ссылка на сайт из текста сообщения, с метками источника.</summary>
+    private string? SiteLink(string campaign) =>
+        CampaignLinks.TryWithUtm(
+            options.Value.SecureWebAppUrl, "telegram", "bot", campaign);
 
     /// <summary>
     /// Разбирает текст команды на имя и аргумент.

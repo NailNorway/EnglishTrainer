@@ -874,3 +874,272 @@ a:hover {
         align-items: flex-start;
     }
 }
+
+/* ── Учебные статьи и редакционные блоки ──────────────────────────────── */
+
+/*
+ * Публичные материалы читает человек из поиска, поэтому у страницы должен
+ * быть один ясный заголовок, видимые дата/редактор и ссылки на смежные темы.
+ * Карточки хаба и блоки упражнений продолжают палитру и типографику
+ * грамматики, но не превращают статью в лендинг.
+ */
+
+.grammar-topic .grammar-section {
+    scroll-margin-top: 20px;
+}
+
+.grammar-hub {
+    margin: 30px 0 8px;
+}
+
+.grammar-hub > h2 {
+    margin-top: 0;
+}
+
+.grammar-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.grammar-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.grammar-card__meta {
+    margin: 0 0 7px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+}
+
+.grammar-card h3 {
+    margin: 0 0 7px;
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.grammar-card h3 a {
+    color: var(--text);
+}
+
+.grammar-card h3 a:hover {
+    color: var(--brand);
+}
+
+.grammar-card p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 14.5px;
+}
+
+.grammar-card__link {
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.grammar-rule-lead {
+    max-width: 76ch;
+    margin: 0 0 14px;
+    font-size: 15.5px;
+}
+
+.grammar-panel--wide {
+    margin-bottom: 14px;
+}
+
+.grammar-topic .grammar-note {
+    margin-bottom: 14px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.grammar-link-list {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 12px;
+    padding-left: 20px;
+    font-size: 14.5px;
+}
+
+.editorial-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: baseline;
+    margin: 16px 0 24px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.editorial-meta a {
+    font-weight: 600;
+}
+
+.deck-editorial {
+    margin: 28px 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.deck-guide {
+    margin-top: 0;
+}
+
+.deck-editorial h2 {
+    margin: 0 0 8px;
+    font-size: clamp(21px, 3vw, 26px);
+}
+
+.deck-editorial h3 {
+    margin: 16px 0 6px;
+    font-size: 16px;
+}
+
+.deck-editorial > p,
+.editorial-heading p {
+    max-width: 76ch;
+}
+
+.editorial-heading {
+    margin-bottom: 14px;
+}
+
+.editorial-heading .grammar-kicker {
+    margin-bottom: 7px;
+}
+
+.editorial-heading p:last-child {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+}
+
+.editorial-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 14.5px;
+}
+
+.editorial-list li + li {
+    margin-top: 5px;
+}
+
+.editorial-mistakes {
+    display: grid;
+    gap: 9px;
+}
+
+.editorial-mistake {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg);
+}
+
+.editorial-mistake p {
+    margin: 0;
+    font-size: 14.5px;
+}
+
+.editorial-mistake p + p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.editorial-mistake__lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    align-items: baseline;
+    line-height: 1.55;
+}
+
+.editorial-mistake__lines > span[aria-hidden] {
+    color: var(--muted);
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.share-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    margin: 22px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.share-links__telegram {
+    display: inline-block;
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    font-size: 13.5px;
+    font-weight: 650;
+}
+
+.share-links__telegram:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    text-decoration: none;
+}
+
+.section-heading {
+    margin-top: 28px;
+    font-size: clamp(22px, 3vw, 27px);
+}
+
+.methodology-section {
+    max-width: 78ch;
+    margin: 26px 0;
+}
+
+.methodology-section h2 {
+    margin-top: 0;
+}
+
+.methodology-section p,
+.methodology-section li {
+    font-size: 15.5px;
+}
+
+@media (max-width: 760px) {
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .deck-editorial {
+        padding: 15px;
+    }
+
+    .editorial-mistake {
+        padding: 11px 12px;
+    }
+}

@@ -1,6 +1,10 @@
 @page "/decks/{slug}"
 @model EnglishTrainer.Api.Pages.DeckModel
 
+@{
+    var editorial = Model.Editorial;
+}
+
 <nav class="crumbs" aria-label="Навигационная цепочка">
     <a href="/">Главная</a>
     <span aria-hidden="true">›</span>
@@ -23,9 +27,32 @@
 
     <p class="deck-head__actions">
         <a class="button" href="/">Тренировать эти слова</a>
-        <span class="muted">Регистрация не нужна, чтобы прочитать список.</span>
+        <a class="button button--ghost" href="#words">К списку слов</a>
+        @if (editorial is not null)
+        {
+            <a class="button button--ghost" href="#practice">Упражнение</a>
+        }
+        <span class="muted">Регистрация не нужна, чтобы читать материал.</span>
     </p>
 </header>
+
+@if (editorial is not null)
+{
+    <section class="deck-editorial deck-guide" id="about" aria-labelledby="about-title">
+        <h2 id="about-title">Кому и зачем нужна колода «@Model.Deck.Title»</h2>
+        <p>@editorial.Overview</p>
+
+        <h3>Где пригодятся эти слова</h3>
+        <ul class="editorial-list">
+            @foreach (var situation in editorial.Situations)
+            {
+                <li>@situation</li>
+            }
+        </ul>
+    </section>
+}
+
+<h2 class="section-heading" id="words">Слова колоды «@Model.Deck.Title»</h2>
 
 <ol class="word-list">
     @foreach (var word in Model.Deck.Words)
@@ -62,6 +89,84 @@
 
 @* Реклама — только на публичных страницах каталога, не в приложении. *@
 <partial name="_AdSlot" />
+
+@if (editorial is not null)
+{
+    <section class="deck-editorial" id="mistakes" aria-labelledby="mistakes-title">
+        <div class="editorial-heading">
+            <p class="grammar-kicker">Разбор ошибок</p>
+            <h2 id="mistakes-title">Что часто говорят неправильно</h2>
+            <p>Слева — частая ошибка, справа — естественный английский вариант. Обратите внимание не только на форму, но и на предлог или артикль.</p>
+        </div>
+        <div class="editorial-mistakes">
+            @foreach (var mistake in editorial.Mistakes)
+            {
+                <article class="editorial-mistake">
+                    <p class="editorial-mistake__lines">
+                        <span class="grammar-wrong">@mistake.Wrong</span>
+                        <span aria-hidden="true">→</span>
+                        <span class="grammar-right">@mistake.Right</span>
+                    </p>
+                    <p>@mistake.Explanation</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="deck-editorial deck-practice" id="practice" aria-labelledby="practice-title">
+        <div class="editorial-heading">
+            <p class="grammar-kicker">Мини-упражнение</p>
+            <h2 id="practice-title">Проверьте тему на трёх фразах</h2>
+            <p>@editorial.Exercise.Task</p>
+        </div>
+        <div class="grammar-check-list">
+            @foreach (var item in editorial.Exercise.Items)
+            {
+                <details class="grammar-check">
+                    <summary>@item.Prompt <span>Показать ответ и объяснение</span></summary>
+                    <p><b>@item.Answer</b> — @item.Explanation</p>
+                </details>
+            }
+        </div>
+        <p class="grammar-small">Хотите больше практики? Та же лексика встретится в тренировочных сессиях с интервальным повторением.</p>
+    </section>
+
+    <section class="deck-editorial" id="related" aria-labelledby="related-title">
+        <div class="editorial-heading">
+            <p class="grammar-kicker">Куда двигаться дальше</p>
+            <h2 id="related-title">Связанные темы</h2>
+        </div>
+        <div class="related-grid">
+            <div class="grammar-panel">
+                <h3>Колоды по смежным ситуациям</h3>
+                <ul class="grammar-link-list">
+                    @foreach (var related in Model.RelatedDecks)
+                    {
+                        <li>
+                            <a href="/decks/@related.Slug">@related.Title</a>
+                            <span class="muted"> · @RussianPlural.Words(related.WordCount)</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="grammar-panel">
+                <h3>Грамматика для этой лексики</h3>
+                <ul class="grammar-link-list">
+                    @foreach (var related in Model.RelatedGrammar)
+                    {
+                        <li>
+                            <a href="@GrammarCatalog.Path(related)">@related.PageTitle</a>
+                        </li>
+                    }
+                </ul>
+                <p><a href="/grammar">Все уроки грамматики →</a></p>
+            </div>
+        </div>
+    </section>
+}
+
+<partial name="_ShareLinks" />
+<partial name="_EditorialMeta" />
 
 <section class="cta">
     <h2>Эти слова можно выучить</h2>

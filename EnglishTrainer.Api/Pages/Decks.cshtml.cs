@@ -1,6 +1,7 @@
 using EnglishTrainer.Api.Seo;
 using EnglishTrainer.Application.Dtos;
 using EnglishTrainer.Application.Services;
+using EnglishTrainer.Application.Telegram;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 
@@ -33,6 +34,9 @@ public sealed class DecksModel(PublicCatalogService catalog, IOptions<SeoOptions
         ViewData["Title"] = title;
         ViewData["Description"] = description;
         ViewData["Canonical"] = url;
+        ViewData["ShareUrl"] = CampaignLinks.TryWithUtm(
+            url, "telegram", "share", "decks_hub");
+        ViewData["ShareText"] = "Английские слова по темам: списки с переводом, транскрипцией и примерами";
 
         // Разрешение на рекламный блок: сам блок выводит партиал и только если
         // реклама включена в настройках. Здесь лишь сообщаем макету, что на этой
