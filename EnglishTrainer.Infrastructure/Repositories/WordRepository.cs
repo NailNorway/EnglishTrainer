@@ -1,4 +1,5 @@
 using EnglishTrainer.Domain.Entities;
+using EnglishTrainer.Domain.Enums;
 using EnglishTrainer.Domain.Repositories;
 using EnglishTrainer.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -147,6 +148,49 @@ public sealed class WordRepository(AppDbContext context) : IWordRepository
         return await query
             .OrderBy(w => w.FrequencyRank == null)
             .ThenBy(w => w.FrequencyRank)
+            .Take(limit)
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Word>> GetContextDistractorsAsync(
+        int excludeWordId, int limit, CancellationToken ct = default)
+    {
+        if (limit <= 0)
+            return [];
+
+        var reference = await context.Words
+            .Where(w => w.Id == excludeWordId)
+            .Select(w => new { w.FrequencyRank, w.PartOfSpeech, w.Level })
+            .FirstOrDefaultAsync(ct);
+        var siblingDecks = context.DeckWords
+            .Where(link => link.WordId == excludeWordId)
+            .Select(link => link.DeckId);
+        var query = context.Words
+            .Include(w => w.Translations)
+            .Where(w => w.Id != excludeWordId
+                && !context.DeckWords.Any(link => link.WordId == w.Id
+                    && siblingDecks.Contains(link.DeckId)));
+
+        if (reference?.PartOfSpeech is { Length: > 0 } partOfSpeech)
+            query = query.Where(w => w.PartOfSpeech == partOfSpeech);
+
+        if (reference?.Level is { } level && level != CefrLevel.Unknown)
+            query = query.Where(w => w.Level == level);
+
+        if (reference?.FrequencyRank is { } rank)
+        {
+            var from = rank - 1800;
+            var to = rank + 1800;
+            query = query.Where(w => w.FrequencyRank != null
+                && w.FrequencyRank >= from
+                && w.FrequencyRank <= to);
+        }
+
+        return await query
+            .OrderBy(w => w.FrequencyRank == null)
+            .ThenBy(w => w.FrequencyRank)
+            .ThenBy(w => w.Id)
             .Take(limit)
             .AsNoTracking()
             .ToListAsync(ct);

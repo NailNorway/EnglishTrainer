@@ -760,24 +760,33 @@ public sealed class StudySessionService(
     private async Task<IReadOnlyList<string>> BuildContextOptionsAsync(
         Word word, int wordId, int userId, CancellationToken ct)
     {
-        var siblings = await words.GetDistractorsAsync(wordId, ChoiceOptionCount + 2, ct);
-        var distractors = siblings
-            .Select(sibling => sibling.Lemma)
-            .Where(lemma => !string.IsNullOrWhiteSpace(lemma)
-                && !string.Equals(lemma, word.Lemma, StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(ChoiceOptionCount - 1)
+        // Берём широкий пул, а не первые шесть слов: иначе редкие пользовательские
+        // существительные всегда получают одни и те же три варианта.
+        var siblings = await words.GetContextDistractorsAsync(wordId, 80, ct);
+
+        if (siblings.Count < ChoiceOptionCount - 1)
+            siblings = await words.GetDistractorsAsync(wordId, 80, ct);
+        var meanings = WordTranslations.All(word).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var suitable = siblings
+            .Where(sibling => !sibling.Translations.Any(
+                translation => meanings.Contains(translation.Text)))
             .ToList();
+        var sameLevel = suitable.Where(sibling => sibling.Level == word.Level).ToList();
+
+        if (sameLevel.Count >= ChoiceOptionCount - 1)
+            suitable = sameLevel;
+
+        var distractors = ContextDistractorPolicy.Pick(
+            word.Lemma,
+            userId,
+            wordId,
+            suitable.Select(sibling => sibling.Lemma),
+            ChoiceOptionCount - 1);
 
         if (distractors.Count < 2)
             return [];
 
-        var options = new List<string> { word.Lemma };
-        options.AddRange(distractors);
-
-        return options
-            .OrderBy(option => unchecked(option.GetHashCode() * 31 ^ userId ^ wordId))
-            .ToList();
+        return ContextDistractorPolicy.Shuffle(word.Lemma, distractors, userId, wordId);
     }
 
     /// <summary>
@@ -808,9 +817,7 @@ public sealed class StudySessionService(
 
         // Перемешивание детерминировано парой (пользователь, слово): порядок
         // стабилен между запросами, но не совпадает у разных пользователей.
-        return options
-            .OrderBy(o => unchecked(o.GetHashCode() * 31 ^ userId ^ wordId))
-            .ToList();
+        return ContextDistractorPolicy.Shuffle(correct, distractors, userId, wordId);
     }
 
     private async Task UpdateDailyAdHocAsync(

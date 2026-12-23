@@ -40,6 +40,14 @@ public interface IWordRepository
     /// </summary>
     Task<IReadOnlyList<Word>> GetDistractorsAsync(int excludeWordId, int limit, CancellationToken ct = default);
 
+    /// <summary>
+    /// Дистракторы для контекста: та же часть речи и близкая частотность, но
+    /// по возможности из других тем. Слова из той же колоды часто взаимозаменяемы
+    /// в предложении («account» и «profile»), поэтому их лучше не подмешивать.
+    /// </summary>
+    Task<IReadOnlyList<Word>> GetContextDistractorsAsync(
+        int excludeWordId, int limit, CancellationToken ct = default);
+
     /// <summary>Сколько слов в колоде — для расчёта прогресса.</summary>
     Task<int> CountInDeckAsync(int deckId, CancellationToken ct = default);
 

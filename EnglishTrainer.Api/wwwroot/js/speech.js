@@ -19,8 +19,26 @@ const synth = window.speechSynthesis ?? null;
 
 const LISTENING_MODE_KEY = 'englishtrainer.listeningMode';
 const VOICE_KEY = 'englishtrainer.speech.voice';
+const ONLINE_PREFIX = 'online:';
+const ONLINE_CHUNK_LENGTH = 180;
+
+/**
+ * Онлайн-голоса — запасной путь для WebView, где системный синтез отсутствует
+ * или отдаёт только старый голос без возможности выбора. Используется тот же
+ * публичный голосовой поток, с разными английскими акцентами.
+ */
+const ONLINE_VOICES = [
+    { code: 'en-US', name: 'Американский' },
+    { code: 'en-GB', name: 'Британский' },
+    { code: 'en-AU', name: 'Австралийский' },
+    { code: 'en-IN', name: 'Индийский' },
+    { code: 'en-CA', name: 'Канадский' },
+    { code: 'en-NZ', name: 'Новозеландский' }
+];
 
 let initialized = false;
+let activeAudio = null;
+let speechRun = 0;
 
 /**
  * Есть ли в браузере синтез речи.
@@ -29,7 +47,11 @@ let initialized = false;
  * вопрос на слух превращается в написание по переводу.
  */
 export function canSpeak() {
-    return Boolean(synth);
+    return Boolean(synth) || onlineAvailable();
+}
+
+function onlineAvailable() {
+    return typeof window !== 'undefined' && typeof window.Audio === 'function';
 }
 
 /**
@@ -87,13 +109,50 @@ export function getEnglishVoices() {
 }
 
 /**
+ * Все варианты для списка озвучки: системные голоса браузера и онлайн-акценты.
+ * Онлайн-варианты доступны и тогда, когда WebView вообще не отдал голоса.
+ */
+export function getSpeechOptions() {
+    const native = getEnglishVoices().map((voice, index) => ({
+        id: voice.voiceURI,
+        kind: 'native',
+        name: voice.name,
+        lang: voice.lang,
+        label: `${voice.name} — ${voiceLanguageName(voice.lang)}`,
+        recommended: index === 0 && qualityScore(voice) >= 45,
+        voice
+    }));
+
+    if (!onlineAvailable()) {
+        return native;
+    }
+
+    const bestNative = native.find((voice) => voice.recommended);
+    const online = ONLINE_VOICES.map((voice) => ({
+        id: `${ONLINE_PREFIX}${voice.code}`,
+        kind: 'online',
+        name: `Онлайн · ${voice.name}`,
+        lang: voice.code,
+        label: `Онлайн · ${voice.name}`,
+        recommended: !bestNative && voice.code === 'en-US'
+    }));
+
+    return [...native, ...online];
+}
+
+/** Есть ли системные английские голоса в этом окне. Нужно для подсказки в настройках. */
+export function hasNativeEnglishVoices() {
+    return getEnglishVoices().length > 0;
+}
+
+/**
  * Идентификатор текущего голоса: выбранный человеком или лучший по качеству.
  *
  * Если сохранённого голоса больше нет в браузере (сменили устройство или
  * браузер убрал голос), возвращается лучший доступный, а не пустой выбор.
  */
 export function getSelectedVoiceURI() {
-    return chosenVoice()?.voiceURI ?? '';
+    return chosenSpeechOption()?.id ?? '';
 }
 
 /** Выбирает голос по voiceURI. Пустая строка возвращает автоматический выбор. */
@@ -113,16 +172,30 @@ export function setSelectedVoice(voiceURI) {
  * @returns {boolean} удалось ли запустить произношение
  */
 export function speak(text, rate = 0.9) {
-    if (!synth || !text) {
+    if (!text) {
         return false;
     }
 
+    const option = chosenSpeechOption();
+
+    if (option?.kind === 'online') {
+        return speakOnline(text, rate, option);
+    }
+
+    return speakNative(text, rate, option?.voice ?? null);
+}
+
+function speakNative(text, rate, voice) {
+    if (!synth) {
+        return false;
+    }
+
+    stopAudio();
     // Предыдущее произношение отменяется: при быстром переходе между карточками
     // два голоса накладываются друг на друга, и разобрать слова невозможно.
     synth.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    const voice = chosenVoice();
 
     utterance.lang = voice?.lang?.replace('_', '-') ?? 'en-US';
     utterance.rate = rate;
@@ -136,21 +209,135 @@ export function speak(text, rate = 0.9) {
     return true;
 }
 
+/**
+ * Произносит выбранным онлайн-голосом. Длинный пример режется на фразы до
+ * 180 символов: так ссылка остаётся короткой и не упирается в лимит сервиса.
+ * Если сеть или автозапуск не сработали, возвращаемся к системному голосу.
+ */
+function speakOnline(text, rate, option) {
+    if (!onlineAvailable()) {
+        return speakNative(text, rate, null);
+    }
+
+    const chunks = splitForSpeech(text);
+
+    if (chunks.length === 0) {
+        return false;
+    }
+
+    stopAudio();
+    synth?.cancel();
+    const run = speechRun;
+    let index = 0;
+
+    const playNext = () => {
+        if (run !== speechRun) return;
+
+        const audio = new window.Audio(onlineSpeechUrl(chunks[index], option.lang));
+        const currentIndex = index++;
+        activeAudio = audio;
+
+        audio.addEventListener('ended', () => {
+            if (run !== speechRun) return;
+            if (index < chunks.length) {
+                playNext();
+            } else {
+                activeAudio = null;
+            }
+        }, { once: true });
+
+        audio.addEventListener('error', () => {
+            if (run === speechRun && activeAudio === audio) {
+                activeAudio = null;
+                speakNative(text, rate, null);
+            }
+        }, { once: true });
+
+        audio.playbackRate = Math.min(1.2, Math.max(0.5, rate));
+        const playback = audio.play?.();
+
+        if (playback?.catch) {
+            playback.catch(() => {
+                // Autoplay-политика или сеть: не оставляем человека без звука.
+                if (run === speechRun && activeAudio === audio && currentIndex === 0) {
+                    activeAudio = null;
+                    speakNative(text, rate, null);
+                }
+            });
+        }
+    };
+
+    playNext();
+    return true;
+}
+
+/** Разбивает текст по границам слов; пустые хвосты не отправляет. */
+export function splitForSpeech(text, limit = ONLINE_CHUNK_LENGTH) {
+    const normalized = String(text ?? '').replace(/\s+/g, ' ').trim();
+
+    if (!normalized) return [];
+    if (normalized.length <= limit) return [normalized];
+
+    const chunks = [];
+    let rest = normalized;
+
+    while (rest.length > limit) {
+        let cut = rest.lastIndexOf(' ', limit);
+        if (cut < Math.floor(limit / 2)) cut = limit;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+    }
+
+    if (rest) chunks.push(rest);
+    return chunks.filter(Boolean);
+}
+
+function onlineSpeechUrl(text, lang) {
+    const query = new URLSearchParams({
+        ie: 'UTF-8',
+        client: 'tw-ob',
+        q: text,
+        tl: lang,
+        total: '1',
+        idx: '0',
+        textlen: String(text.length)
+    });
+
+    return `https://translate.google.com/translate_tts?${query}`;
+}
+
 /** Прерывает произношение. Вызывается при уходе с карточки. */
 export function stopSpeaking() {
+    speechRun++;
+    stopAudio();
     synth?.cancel();
 }
 
-function chosenVoice() {
-    const voices = getEnglishVoices();
+function stopAudio() {
+    if (activeAudio) {
+        activeAudio.pause?.();
+        activeAudio = null;
+    }
+}
 
-    if (voices.length === 0) {
-        return null;
+function chosenSpeechOption() {
+    const saved = readPreference(VOICE_KEY);
+    const options = getSpeechOptions();
+
+    if (saved) {
+        const remembered = options.find((option) => option.id === saved);
+        if (remembered) return remembered;
     }
 
-    const saved = readPreference(VOICE_KEY);
+    const bestNative = options.find((option) => option.kind === 'native' && option.recommended);
+    if (bestNative) return bestNative;
 
-    return voices.find((voice) => voice.voiceURI === saved) ?? voices[0];
+    // В Telegram WebView системный список часто пуст или содержит один старый
+    // голос. Тогда по умолчанию выбираем онлайн-акцент, а не плохой звук.
+    return options.find((option) => option.kind === 'online' && option.lang === 'en-US')
+        ?? options.find((option) => option.kind === 'native')
+        ?? options[0]
+        ?? null;
 }
 
 /**
@@ -205,6 +392,20 @@ function qualityScore(voice) {
 
 function isEnglish(voice) {
     return /^en([-_]|$)/i.test(voice.lang ?? '');
+}
+
+function voiceLanguageName(lang) {
+    const normalized = String(lang ?? '').replace('_', '-').toLowerCase();
+
+    if (normalized === 'en-us') return 'американский';
+    if (normalized === 'en-gb') return 'британский';
+    if (normalized === 'en-au') return 'австралийский';
+    if (normalized === 'en-ca') return 'канадский';
+    if (normalized === 'en-ie') return 'ирландский';
+    if (normalized === 'en-in') return 'индийский';
+    if (normalized === 'en-nz') return 'новозеландский';
+
+    return normalized || 'английский';
 }
 
 function readPreference(key) {

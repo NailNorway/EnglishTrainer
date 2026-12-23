@@ -25,6 +25,11 @@ const EXERCISE_LABELS = {
     5: 'Аудирование предложения'
 };
 
+const ACTIVITY_DAYS = 365;
+const activityDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric', month: 'long', year: 'numeric'
+});
+
 export async function render(container, context) {
     await load(container, context, 90);
 }
@@ -33,7 +38,12 @@ async function load(container, context, days) {
     container.innerHTML = '<p class="hint">Загрузка…</p>';
 
     try {
-        const data = await api(`/api/stats/retention?days=${days}`);
+        const today = new Date();
+        const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (ACTIVITY_DAYS - 1));
+        const [data, activity] = await Promise.all([
+            api(`/api/stats/retention?days=${days}`),
+            api(`/api/stats/activity?from=${localDateKey(first)}&to=${localDateKey(today)}`)
+        ]);
         const percent = Math.round(data.accuracy * 100);
         const empty = data.reviewed === 0;
 
@@ -57,6 +67,8 @@ async function load(container, context, days) {
                 число подсказывает, какие интервалы и упражнения стоит потренировать.
                 Используется журнал SM-2, FSRS не внедряется.
             </p>
+
+            ${activityPanel(activity)}
 
             ${empty
                 ? emptyState({
@@ -114,6 +126,8 @@ async function load(container, context, days) {
         container.querySelector('#retention-days').addEventListener('change', (event) => {
             void load(container, context, Number(event.target.value));
         });
+        const activityScroll = container.querySelector('#activity-scroll');
+        if (activityScroll) activityScroll.scrollLeft = activityScroll.scrollWidth;
     } catch (error) {
         container.innerHTML = emptyState({
             iconName: 'chart',
@@ -124,6 +138,71 @@ async function load(container, context, days) {
         container.querySelector('#progress-retry')
             .addEventListener('click', () => void load(container, context, days));
     }
+}
+
+function localDateKey(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Календарь как в GitHub: 365 дней, столбец — неделя, строка — день недели.
+ * Для простоты и честности бинарная шкала: серый — ответов не было, зелёный —
+ * был хотя бы один. Пропуски не выдумываются: пустые клетки до понедельника
+ * нужны только для ровной сетки.
+ */
+function activityPanel(activity) {
+    const days = Array.isArray(activity?.days) ? activity.days : [];
+    const activeDays = days.filter((day) => Number(day.reviewedCount) > 0).length;
+    const totalAnswers = days.reduce((sum, day) => sum + Number(day.reviewedCount || 0), 0);
+    const firstWeekday = days.length
+        ? (new Date(`${days[0].date}T00:00:00`).getDay() + 6) % 7
+        : 0;
+    const leading = Array.from({ length: firstWeekday }, () =>
+        '<span class="activity-cell activity-cell--empty" aria-hidden="true"></span>').join('');
+    const cells = days.map((day) => {
+        const count = Number(day.reviewedCount || 0);
+        const date = new Date(`${day.date}T00:00:00`);
+        const label = `${activityDateFormatter.format(date)}: ${count > 0
+            ? `${count} ${count === 1 ? 'ответ' : 'ответов'}`
+            : 'ответов не было'}`;
+
+        return `<span class="activity-cell ${count > 0 ? 'is-active' : ''}"
+                      role="listitem" aria-label="${esc(label)}" title="${esc(label)}"></span>`;
+    }).join('');
+
+    return `
+        <section class="activity-panel" aria-labelledby="activity-title">
+            <div class="activity-panel__head">
+                <div>
+                    <p class="eyebrow">Ритм занятий</p>
+                    <h2 id="activity-title">Календарь активности</h2>
+                </div>
+                <div class="activity-panel__stat">
+                    <b>${activeDays}</b>
+                    <span>${activeDays === 1 ? 'день с ответами' : 'дней с ответами'} за год</span>
+                </div>
+            </div>
+            <p class="hint activity-panel__lead">
+                ${totalAnswers > 0
+                    ? `За последние 12 месяцев — ${totalAnswers} ${totalAnswers === 1 ? 'ответ' : 'ответов'}. Зелёная клетка означает, что в этот день вы ответили хотя бы на одну карточку.`
+                    : 'Пока календарь пустой. Ответьте на одну карточку — сегодняшняя клетка станет зелёной.'}
+            </p>
+            <div class="activity-scroll" id="activity-scroll" tabindex="0"
+                 aria-label="Календарь ответов за последние 12 месяцев">
+                <div class="activity-grid" role="list"
+                     aria-label="Дни с занятиями. ${activeDays} из ${days.length} дней с ответами.">
+                    ${leading}${cells}
+                </div>
+            </div>
+            <div class="activity-legend" aria-hidden="true">
+                <span>Нет ответов</span>
+                <i class="activity-cell"></i>
+                <i class="activity-cell is-active"></i>
+                <span>Был ответ</span>
+            </div>
+        </section>`;
 }
 
 function breakdown(rows, ariaLabel) {

@@ -9,33 +9,33 @@
  */
 
 :root {
-    --bg: #f5f6fb;
-    --surface: #ffffff;
-    --text: #1b2233;
-    --muted: #6b7a90;
-    --border: #e2e6f0;
-    --brand: #4f46e5;
-    --brand-dark: #4038c9;
-    --brand-soft: #eef0ff;
-    --success: #157a55;
-    --danger: #b72f4a;
+    --bg: #f5f2ea;
+    --surface: #fffdf8;
+    --text: #19271f;
+    --muted: #6f7c73;
+    --border: #ded9cc;
+    --brand: #146a56;
+    --brand-dark: #0c5141;
+    --brand-soft: #e1f0e9;
+    --success: #177a57;
+    --danger: #b84d4b;
     --radius: 14px;
-    --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 6%);
+    --shadow: 0 1px 0 rgb(19 37 30 / 4%), 0 16px 38px rgb(19 37 30 / 8%);
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0f1420;
-        --surface: #171d2c;
-        --text: #e8ecf6;
-        --muted: #8b98b0;
-        --border: #262f45;
-        --brand: #7c74f0;
-        --brand-dark: #6a61e8;
-        --brand-soft: #232a44;
-        --success: #6fd4a4;
-        --danger: #ff8da0;
-        --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 24%);
+        --bg: #111815;
+        --surface: #18231e;
+        --text: #eff5f0;
+        --muted: #92a59a;
+        --border: #2b3d33;
+        --brand: #72d2ae;
+        --brand-dark: #8be0c1;
+        --brand-soft: #173b2f;
+        --success: #54d39e;
+        --danger: #f48782;
+        --shadow: 0 1px 0 rgb(0 0 0 / 22%), 0 18px 42px rgb(0 0 0 / 28%);
     }
 }
 
@@ -84,14 +84,47 @@ a:hover {
 }
 
 .site-header__brand {
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 19px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.04em;
     color: var(--text);
 }
 
 .site-header__brand span {
     color: var(--brand);
+}
+
+/* Публичные материалы наследуют тёплую «редакционную» палитру приложения. */
+.site-header {
+    max-width: 1020px;
+    padding: 22px 24px 18px;
+}
+
+.site-header__nav a {
+    color: var(--text);
+    font-weight: 550;
+}
+
+.site-header__nav a:hover { color: var(--brand); }
+
+.site-footer {
+    max-width: 1020px;
+    padding: 26px 24px 36px;
+    border-top-color: var(--border);
+}
+
+.page > h1,
+.deck-hero h1,
+.grammar-hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    letter-spacing: -.04em;
+}
+
+@media (max-width: 640px) {
+    .site-header { padding: 17px 18px 14px; }
+    .site-footer { padding: 22px 18px 30px; }
 }
 
 .site-header__brand:hover {

@@ -147,6 +147,15 @@ const responses = {
         byExercise: [{ exercise: 4, reviewed: 25, kept: 21, accuracy: 0.84 }],
         daily: [{ date: '2026-12-20', reviewed: 10, correct: 8, accuracy: 0.8 }]
     },
+    '/api/stats/activity': {
+        from: '2025-12-26', to: '2026-12-21',
+        days: [
+            { date: '2026-12-19', reviewedCount: 0, correctCount: 0, newWordsStarted: 0, accuracy: 0 },
+            { date: '2026-12-20', reviewedCount: 10, correctCount: 8, newWordsStarted: 2, accuracy: 0.8 },
+            { date: '2026-12-21', reviewedCount: 1, correctCount: 1, newWordsStarted: 0, accuracy: 1 }
+        ],
+        retention: []
+    },
     '/api/version': { version: '1.4.0' }
 };
 
@@ -190,6 +199,22 @@ globalThis.SpeechSynthesisUtterance = class {
     }
 };
 
+const playedAudio = [];
+class AudioStub {
+    constructor(src) {
+        this.src = src;
+        this.playbackRate = 1;
+        this.paused = true;
+        this.audioListeners = new Map();
+        playedAudio.push(this);
+    }
+    addEventListener(type, handler) {
+        this.audioListeners.set(type, handler);
+    }
+    pause() { this.paused = true; }
+    play() { this.paused = false; return Promise.resolve(); }
+}
+
 const windowStub = {
     addEventListener(type, handler) {
         if (!listeners.has(type)) listeners.set(type, []);
@@ -207,6 +232,7 @@ const windowStub = {
     scrollTo() {},
     Telegram: undefined,
     speechSynthesis: speechSynthesisStub,
+    Audio: AudioStub,
     ym: undefined
 };
 
@@ -289,6 +315,31 @@ speech.speak('Hello!', 0.8);
 const utterance = spoken.at(-1);
 check('озвучка использует выбранный голос, язык и скорость',
     utterance?.voice?.voiceURI === 'google' && utterance.lang === 'en-US' && utterance.rate === 0.8);
+check('в настройках доступны онлайн-голоса с разными английскими акцентами',
+    speech.getSpeechOptions().filter((option) => option.kind === 'online').length === 6
+    && speech.getSpeechOptions().some((option) => option.id === 'online:en-GB'));
+speech.setSelectedVoice('online:en-GB');
+speech.speak('Hello from the online voice!', 0.9);
+const onlineAudio = playedAudio.at(-1);
+const onlineUrl = new URL(onlineAudio?.src ?? 'https://invalid');
+check('онлайн-озвучка выбирает британский голос и передаёт текст',
+    speech.getSelectedVoiceURI() === 'online:en-GB'
+    && onlineUrl.hostname === 'translate.google.com'
+    && onlineUrl.searchParams.get('tl') === 'en-GB'
+    && onlineUrl.searchParams.get('q') === 'Hello from the online voice!'
+    && onlineAudio.playbackRate === 0.9);
+check('длинный пример для онлайн-озвучки делится на короткие фрагменты',
+    speech.splitForSpeech('one two three '.repeat(30), 80).every((chunk) => chunk.length <= 80)
+    && speech.splitForSpeech('one two three '.repeat(30), 80).length > 1);
+const nativeVoiceBackup = [...fakeVoices];
+fakeVoices.length = 0;
+speech.setSelectedVoice('');
+check('без системных голосов Telegram получает онлайн-озвучку по умолчанию',
+    speech.canSpeak()
+    && speech.getSelectedVoiceURI() === 'online:en-US'
+    && speech.getSpeechOptions().every((option) => option.kind === 'online'));
+fakeVoices.push(...nativeVoiceBackup);
+speech.setSelectedVoice('');
 
 speech.setListeningMode('translation');
 check('режим обычного перевода сохраняется', speech.getListeningMode() === 'translation');
@@ -448,6 +499,11 @@ if (!AUTHORIZED) {
           && progressHtml.includes('После какого интервала вспомнили')
           && progressHtml.includes('Слово в контексте')
           && progressHtml.includes('82%'));
+      check('/progress показывает календарь активности с зелёными и серыми клетками',
+          progressHtml.includes('Календарь активности')
+          && progressHtml.includes('2</b>')
+          && progressHtml.includes('activity-cell is-active')
+          && progressHtml.includes('11'));
 
       await go('/');
     check('корень возвращает на главную', getElement('screen-home').hidden === false,

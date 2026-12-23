@@ -6,7 +6,7 @@ import { api } from '../api.js';
 import { state } from '../state.js';
 import { esc, icon, toast, setLoading } from '../ui.js';
 import {
-    canSpeak, getEnglishVoices, getListeningMode, getSelectedVoiceURI,
+    canSpeak, getSpeechOptions, getListeningMode, getSelectedVoiceURI,
     setListeningMode, setSelectedVoice, speak
 } from '../speech.js';
 
@@ -110,8 +110,8 @@ export async function render(container, context) {
 
                     ${speechAvailable ? `
                         <label class="field">
-                            <span>Голос браузера</span>
-                            <select id="speech-voice" ${getEnglishVoices().length === 0 ? 'disabled' : ''}>
+                            <span>Голос озвучки</span>
+                            <select id="speech-voice" ${getSpeechOptions().length === 0 ? 'disabled' : ''}>
                                 ${voiceOptionsMarkup()}
                             </select>
                         </label>` : ''}
@@ -134,8 +134,11 @@ export async function render(container, context) {
 
                 ${speechAvailable
                     ? `<p class="hint">
-                           Голоса предоставляет браузер. Сначала предлагаются нейросетевые
-                           и онлайн-голоса (Natural, Neural, Google), затем остальные английские.
+                           Системные голоса предоставляет браузер; сначала предлагаются
+                           Natural/Neural и Google. Если внутри Telegram системных голосов нет
+                           или остался только старый, выберите «Онлайн · …»: американский,
+                           британский или другой английский акцент. Для онлайн-голоса нужен
+                           интернет, а текст озвучки передаётся сервису Google Translate.
                            Кнопка «Проверить голос» произнесёт пример выбранным голосом.
                        </p>`
                     : ''}
@@ -192,13 +195,13 @@ function bindSpeechSettings(container) {
     }
 
     const refreshVoices = () => {
-        const voices = getEnglishVoices();
+        const options = getSpeechOptions();
 
-        voiceSelect.disabled = voices.length === 0;
+        voiceSelect.disabled = options.length === 0;
         voiceSelect.innerHTML = voiceOptionsMarkup();
 
         if (testButton) {
-            testButton.disabled = voices.length === 0;
+            testButton.disabled = options.length === 0;
         }
     };
 
@@ -206,9 +209,7 @@ function bindSpeechSettings(container) {
 
     // Список голосов приходит асинхронно. Если к моменту открытия настроек
     // браузер его ещё не отдал, дождёмся события и заполним список.
-    if (getEnglishVoices().length === 0) {
-        window.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices, { once: true });
-    }
+    window.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices, { once: true });
 
     voiceSelect.addEventListener('change', () => {
         setSelectedVoice(voiceSelect.value);
@@ -221,31 +222,24 @@ function bindSpeechSettings(container) {
 }
 
 function voiceOptionsMarkup() {
-    const voices = getEnglishVoices();
+    const options = getSpeechOptions();
 
-    if (voices.length === 0) {
-        return '<option value="">Голос ещё не загрузился</option>';
+    if (options.length === 0) {
+        return '<option value="">Озвучка недоступна</option>';
     }
 
     const selected = getSelectedVoiceURI();
+    const native = options.filter((voice) => voice.kind === 'native');
+    const online = options.filter((voice) => voice.kind === 'online');
+    const markup = (voice) => `
+        <option value="${esc(voice.id)}" ${voice.id === selected ? 'selected' : ''}>
+            ${esc(voice.label)}${voice.recommended ? ' · советуем' : ''}
+        </option>`;
 
-    return voices.map((voice, index) => `
-        <option value="${esc(voice.voiceURI)}" ${voice.voiceURI === selected ? 'selected' : ''}>
-            ${esc(voice.name)} — ${esc(voiceLanguageName(voice.lang))}${index === 0 ? ' · рекомендуется' : ''}
-        </option>`).join('');
-}
-
-function voiceLanguageName(lang) {
-    const normalized = String(lang ?? '').replace('_', '-').toLowerCase();
-
-    if (normalized === 'en-us') return 'американский';
-    if (normalized === 'en-gb') return 'британский';
-    if (normalized === 'en-au') return 'австралийский';
-    if (normalized === 'en-ca') return 'канадский';
-    if (normalized === 'en-ie') return 'ирландский';
-    if (normalized === 'en-in') return 'индийский';
-
-    return normalized || 'английский';
+    return [
+        native.length ? `<optgroup label="Голоса браузера">${native.map(markup).join('')}</optgroup>` : '',
+        online.length ? `<optgroup label="Онлайн-голоса · нужен интернет">${online.map(markup).join('')}</optgroup>` : ''
+    ].join('');
 }
 
 function fillTimeZones(select, current) {

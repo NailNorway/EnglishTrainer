@@ -183,6 +183,8 @@ public sealed class LearningStageTests
         Assert.Contains(contextWord.Lemma, first.Options);
         Assert.DoesNotContain(contextWord.Lemma, first.Prompt);
         Assert.Equal(4, first.Options.Count);
+        Assert.Equal(4, first.Options.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.DoesNotContain(listeningWord.Lemma, first.Options);
 
         var answered = await service.SubmitAnswerAsync(
             user.Id, new SubmitAnswerRequestDto(first.ItemId, contextWord.Lemma, null, 1500));

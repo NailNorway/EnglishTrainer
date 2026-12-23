@@ -123,18 +123,40 @@
 <div class="auth-screen home-screen" id="screen-home" hidden>
     <main class="home">
         <section class="home__hero">
-            <img class="home__logo" src="/favicon.svg" alt="" width="76" height="76">
-            <div class="brand brand--lg">English<span>Trainer</span></div>
-            <h1>Английские слова, которые остаются в памяти</h1>
-            <p class="lead">
-                Короткие ежедневные сессии: сначала повторение того, что пора вспомнить,
-                потом новые слова. Ответ проверяет сервер, а интервалы пересчитывает
-                алгоритм — поэтому слова не просто пролистываются, а запоминаются.
-            </p>
-            <div class="home__actions">
-                <button type="button" class="btn btn--primary" id="home-register">Зарегистрироваться</button>
-                <button type="button" class="btn btn--ghost" id="home-login">Войти</button>
+            <div class="home__intro">
+                <div class="home__brandline">
+                    <img class="home__logo" src="/favicon.svg" alt="" width="76" height="76">
+                    <div class="brand brand--lg">English<span>Trainer</span></div>
+                </div>
+                <p class="home__eyebrow">Английский · спокойно и каждый день</p>
+                <h1>Английские слова, которые остаются в памяти</h1>
+                <p class="lead">
+                    Короткие ежедневные сессии: сначала повторение того, что пора вспомнить,
+                    потом новые слова. Ответ проверяет сервер, а интервалы пересчитывает
+                    алгоритм — поэтому слова не просто пролистываются, а запоминаются.
+                </p>
+                <div class="home__actions">
+                    <button type="button" class="btn btn--primary" id="home-register">Зарегистрироваться</button>
+                    <button type="button" class="btn btn--ghost" id="home-login">Войти</button>
+                </div>
             </div>
+
+            <aside class="home__preview" aria-hidden="true">
+                <div class="home-preview__card">
+                    <span class="home-preview__eyebrow">Английский в контексте</span>
+                    <p class="home-preview__sentence">We need to <mark>_____</mark> a decision before Friday.</p>
+                    <span class="home-preview__translation">Нам нужно принять решение до пятницы.</span>
+                    <div class="home-preview__options">
+                        <span>take</span><span class="is-right">make</span><span>do</span><span>keep</span>
+                    </div>
+                    <div class="home-preview__foot"><i></i> Разбор сразу после ответа</div>
+                </div>
+                <div class="home-preview__note">
+                    <b>make a decision</b>
+                    <span>принимать решение</span>
+                </div>
+                <div class="home-preview__stamp">SM-2<small>интервалы</small></div>
+            </aside>
         </section>
 
         <section class="home__features" aria-label="Что умеет приложение">
