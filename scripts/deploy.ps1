@@ -453,6 +453,7 @@ $tarball = Join-Path $env:TEMP 'english-trainer-deploy.tar.gz'
 $excludeArgs = @(
     '--exclude=bin', '--exclude=obj', '--exclude=*/bin/*', '--exclude=*/obj/*',
     '--exclude=.git', '--exclude=.vs', '--exclude=.pgdata', '--exclude=.dotnet-home',
+    '--exclude=.tools',
     '--exclude=tests', '--exclude=uploads',
     '--exclude=appsettings.Local.json', '--exclude=EnglishTrainer.Api/wwwroot/avatars',
     '--exclude=deploy/Caddyfile', '--exclude=docker-compose.prod.yml'

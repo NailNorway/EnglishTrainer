@@ -141,7 +141,7 @@
 в [docs/audits/stage-4-ux-report.md](docs/audits/stage-4-ux-report.md).
 Результаты этапа 3, разбор источников и ограничения качества —
 в [docs/audits/stage-3-learning-report.md](docs/audits/stage-3-learning-report.md).
-Что вошло в последний выпуск, — в [docs/audits/release-1.6.0.md](docs/audits/release-1.6.0.md).
+Что вошло в последний выпуск, — в [docs/audits/release-1.6.1.md](docs/audits/release-1.6.1.md).
 
 ---
 

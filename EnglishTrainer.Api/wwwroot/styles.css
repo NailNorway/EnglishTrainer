@@ -1217,32 +1217,16 @@ code {
 /* ── Telegram Mini App ──────────────────────────────────────────────────── */
 
 /*
- * Палитра внутри Telegram берётся у клиента.
+ * Внутри Telegram палитра остаётся палитрой сайта: те же бумажные и лесные
+ * цвета, что и в браузере. Раньше цвета брались из --tg-theme-* клиента,
+ * и в стандартной синей теме Telegram фон мини-аппа становился синим.
  *
- * Переменные --tg-theme-* выставляет сам скрипт Telegram и обновляет их
- * при смене оформления, поэтому мини-апп совпадает с мессенджером, а не
- * спорит с ним: человек переключил тему в Telegram — приложение потемнело.
- *
- * Запасные значения — светлая палитра, и это осознанное ограничение:
- * сослаться здесь на собственные --bg и --surface нельзя, получилась бы
- * циклическая ссылка, и оба значения стали бы недействительными. На практике
- * запасной вариант не нужен: Telegram передаёт эти цвета начиная с Bot API 6.1,
- * а в тёмной теме цвет фона приходит тёмным.
+ * От Telegram берём только светлую или тёмную схему (её выставляет theme.js
+ * по colorScheme клиента) и размеры безопасных зон. Светлая и тёмная темы
+ * сайта уже описаны в :root и :root[data-theme="dark"], поэтому переопределять
+ * здесь цвета не нужно.
  */
 body.is-telegram {
-    --bg: var(--tg-theme-secondary-bg-color, #f4f6fb);
-    --surface: var(--tg-theme-bg-color, #ffffff);
-    --surface-2: var(--tg-theme-secondary-bg-color, #eef1f8);
-    --surface-3: var(--tg-theme-section-separator-color, #e3e8f3);
-    --ink: var(--tg-theme-text-color, #0f172a);
-    --ink-2: var(--tg-theme-text-color, #334155);
-    --muted: var(--tg-theme-hint-color, #6b7a90);
-    --line: var(--tg-theme-section-separator-color, #e2e8f2);
-    --brand: var(--tg-theme-button-color, #4f46e5);
-    --brand-dark: var(--tg-theme-button-color, #4038c9);
-    --brand-soft: var(--tg-theme-secondary-bg-color, #eef0ff);
-    --topbar: var(--tg-theme-header-bg-color, #f4f6fb);
-
     /* Внутри Telegram страница живёт в окне клиента, а не во вкладке браузера:
        высота приходит из viewportStableHeight, а системные панели перекрывают
        края. Без этих отступов нижний ряд кнопок недоступен. */
@@ -1274,7 +1258,7 @@ body.is-telegram .sidebar {
     flex-direction: row;
     align-items: stretch;
     padding: 4px 6px calc(4px + var(--inset-bottom));
-    background: var(--tg-theme-bottom-bar-bg-color, var(--surface));
+    background: var(--surface);
     border-top: 1px solid var(--line);
     color: var(--muted);
     z-index: 20;
@@ -1608,7 +1592,9 @@ body.is-telegram .topbar__theme { display: none; }
 }
 
 .words-start {
-    margin-bottom: 16px;
+    /* Кнопка идёт сразу после списка слов, у которого нет нижнего отступа:
+       без верхнего поля она прилипала к последней карточке. */
+    margin: 16px 0;
 }
 
 .word-row--clickable {
