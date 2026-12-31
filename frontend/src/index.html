@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>EnglishTrainer — тренажёр словарного запаса</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Короткие сессии английских слов, повторение с интервалами, колоды, серия дней и Telegram-мини-апп.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+  <!-- Тема выставляется до первой отрисовки, чтобы страница не мигнула светлым. -->
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('englishtrainer.theme') || 'auto';
+        var dark = mode === 'dark'
+          || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeMode = mode;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
+  <!-- Скрипт Telegram: подключается до модулей приложения (defer сохраняет порядок). -->
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <app-root></app-root>
+  <noscript>
+    <div style="max-width: 640px; margin: 48px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
+      <h1 style="font-size: 24px; line-height: 1.25">EnglishTrainer — тренажёр английских слов</h1>
+      <p>Короткие ежедневные сессии, повторение с интервалами и тематические колоды.</p>
+      <p><a href="/decks">Английские слова по темам</a> — списки открыты без регистрации.</p>
+    </div>
+  </noscript>
+</body>
+</html>

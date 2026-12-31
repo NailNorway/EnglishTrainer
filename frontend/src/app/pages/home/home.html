@@ -1,0 +1,76 @@
+<div class="auth-screen home-screen">
+  <main class="home">
+    <section class="home__hero">
+      <div class="home__intro">
+        <div class="home__brandline">
+          <img class="home__logo" src="/favicon.svg" alt="" width="76" height="76">
+          <div class="brand brand--lg">English<span>Trainer</span></div>
+        </div>
+        <p class="home__eyebrow">Английский · спокойно и каждый день</p>
+        <h1>Английские слова, которые остаются в памяти</h1>
+        <p class="lead">
+          Короткие ежедневные сессии: сначала повторение того, что пора вспомнить,
+          потом новые слова. Ответ проверяет сервер, а интервалы пересчитывает
+          алгоритм — поэтому слова не просто пролистываются, а запоминаются.
+        </p>
+        <div class="home__actions">
+          <a class="btn btn--primary" routerLink="/login" [queryParams]="{ mode: 'register' }">Зарегистрироваться</a>
+          <a class="btn btn--ghost" routerLink="/login">Войти</a>
+        </div>
+      </div>
+
+      <aside class="home__preview" aria-hidden="true">
+        <div class="home-preview__card">
+          <span class="home-preview__eyebrow">Английский в контексте</span>
+          <p class="home-preview__sentence">We need to <mark>_____</mark> a decision before Friday.</p>
+          <span class="home-preview__translation">Нам нужно принять решение до пятницы.</span>
+          <div class="home-preview__options">
+            <span>take</span><span class="is-right">make</span><span>do</span><span>keep</span>
+          </div>
+          <div class="home-preview__foot"><i></i> Разбор сразу после ответа</div>
+        </div>
+        <div class="home-preview__note">
+          <b>make a decision</b>
+          <span>принимать решение</span>
+        </div>
+        <div class="home-preview__stamp">SM-2<small>интервалы</small></div>
+      </aside>
+    </section>
+
+    <section class="home__features" aria-label="Что умеет приложение">
+      <article class="home__feature">
+        <span class="home__feature-icon"><app-icon name="book" /></span>
+        <div>
+          <b>Колоды и словарь</b>
+          <span>21 тематическая колода и свои собственные: слова, первые фразы и простые предложения. Перевод и примеры есть у каждой карточки, транскрипция — у слов.</span>
+        </div>
+      </article>
+      <article class="home__feature">
+        <span class="home__feature-icon"><app-icon name="refresh" /></span>
+        <div>
+          <b>Повторение с интервалами</b>
+          <span>Слова возвращаются тогда, когда начинают забываться, а не по случайному расписанию.</span>
+        </div>
+      </article>
+      <article class="home__feature">
+        <span class="home__feature-icon"><app-icon name="flame" /></span>
+        <div>
+          <b>Серия и дневная цель</b>
+          <span>Цель на день, серия, достижения и недельный рейтинг среди друзей.</span>
+        </div>
+      </article>
+      <article class="home__feature">
+        <span class="home__feature-icon"><app-icon name="send" /></span>
+        <div>
+          <b>Telegram рядом</b>
+          <span>Мини-апп внутри Telegram, напоминания в боте и слово дня.</span>
+        </div>
+      </article>
+    </section>
+
+    <div class="home__resources">
+      <a class="home__catalog" href="/decks">Английские слова по темам — 21 колода</a>
+      <a class="home__catalog" href="/grammar">Грамматика: to be, времена, вопросы</a>
+    </div>
+  </main>
+</div>

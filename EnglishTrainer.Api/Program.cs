@@ -197,6 +197,7 @@ app.MapSeoEndpoints(builder.Configuration);
 // теперь это обычные пути, и открыть /study напрямую (или обновить страницу)
 // можно только если сервер отдаёт по ним оболочку.
 app.MapSpaEndpoints();
+app.MapAngularApp();
 
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", DateTime.UtcNow)))
     .WithTags("Служебное")

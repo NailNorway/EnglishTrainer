@@ -1,0 +1,153 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить колоды</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else {
+  @if (active(); as a) {
+    @if (a.currentCard) {
+      <div class="card" style="margin-bottom: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+        <div style="flex: 1; min-width: 200px">
+          <b>Незавершённая сессия</b>
+          <p class="hint" style="margin-top: 4px">
+            {{ plural(a.totalItems, ['карточка', 'карточки', 'карточек']) }} в очереди · начата {{ a.localDate }}
+          </p>
+        </div>
+        <button type="button" class="btn btn--primary" (click)="resume()">
+          <app-icon name="play" [small]="true" /> Продолжить
+        </button>
+      </div>
+    }
+  }
+
+  @if (isFirstRun() && firstDeck(); as deck) {
+    <section class="first-run" aria-labelledby="first-run-title">
+      <p class="eyebrow">Первый вход</p>
+      <h2 id="first-run-title">Начните с одной короткой тренировки</h2>
+      <p class="first-run__lead">
+        Настраивать ничего не нужно. Мы уже подобрали тему
+        «{{ deck.title }}» — это короткий способ попробовать тренажёр.
+      </p>
+      <ol class="first-run__steps">
+        <li><b>Нажмите «Начать первые слова».</b><span>Появится карточка с заданием.</span></li>
+        <li><b>Ответьте, как получается.</b><span>Ошибки не наказываются: слово вернётся в этой или следующих тренировках.</span></li>
+        <li><b>Посмотрите итог.</b><span>В конце увидите, сколько ответов было и что ждёт вас дальше.</span></li>
+      </ol>
+      <div class="first-run__actions">
+        <button type="button" class="btn btn--primary" (click)="startSession(deck.id)">
+          <app-icon name="play" [small]="true" /> Начать первые слова
+        </button>
+        <button type="button" class="btn btn--ghost" (click)="scrollToDecks()">Выбрать другую колоду</button>
+      </div>
+      <p class="hint">Это займёт около двух минут. Прервать можно в любой момент — прогресс уже сделанных ответов сохранится.</p>
+    </section>
+  } @else {
+    <a class="grammar-cta" id="grammar-link" href="/grammar" (click)="openGrammar($event)">
+      <span class="grammar-cta__icon"><app-icon name="bulb" /></span>
+      <span class="grammar-cta__body">
+        <b>Грамматика без лишней теории</b>
+        <span>To be, Present Simple, Past Simple, отрицания и вопросы — коротко и с примерами.</span>
+      </span>
+      <span class="grammar-cta__arrow">Открыть →</span>
+    </a>
+
+    @if (summary(); as s) {
+      <div class="stat-grid">
+        <a class="stat stat--accent stat--link" routerLink="/words/learned"><b>{{ s.learnedCards }}</b><span>выучено</span></a>
+        <a class="stat stat--link" routerLink="/words/in-progress"><b>{{ s.cardsInProgress }}</b><span>в работе</span></a>
+        <a class="stat stat--link" routerLink="/words/due"><b>{{ s.dueNow }}</b><span>пора повторить</span></a>
+        <div class="stat"><b>{{ reviewedTodayLabel(s) }}</b><span>ответов сегодня</span></div>
+        <a class="stat stat--link" routerLink="/progress"><b>{{ s.accuracyLast30Days }}%</b><span>удержание</span></a>
+        <div class="stat stat--flame"><b>🔥 {{ s.currentStreak }}</b><span>серия дней</span></div>
+      </div>
+    }
+  }
+
+  <div class="section-title" id="decks-title">
+    <app-icon name="book" [small]="true" /> Колоды
+    <span class="badge">{{ decks().length }}</span>
+  </div>
+
+  <div class="deck-grid">
+    @for (deck of decks(); track deck.id) {
+      <article class="deck">
+        <div class="deck__head">
+          <div class="deck__title">{{ deck.title }}</div>
+          @if (deck.isOwned) {
+            <span class="badge badge--brand">своя</span>
+          }
+        </div>
+        <p class="deck__desc">{{ deck.description ?? '' }}</p>
+        <div class="progress" [class.progress--ok]="percent(deck) === 100">
+          <span [style.width.%]="percent(deck)"></span>
+        </div>
+        <div class="deck__meta">
+          <span>начато {{ deck.startedWords }} из {{ deck.totalWords }}</span>
+          <span>выучено {{ deck.learnedWords }}</span>
+        </div>
+        <div class="deck__foot">
+          <button type="button" class="btn btn--primary btn--sm" (click)="startSession(deck.id)">
+            <app-icon name="play" [small]="true" /> Тренироваться
+          </button>
+          @if (deck.isOwned) {
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              (click)="deleteDeck(deck)"
+              title="Удалить колоду"
+              [attr.aria-label]="'Удалить личную колоду «' + deck.title + '»'"
+            >
+              <app-icon name="close" [small]="true" />
+            </button>
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  <details class="card new-deck">
+    <summary><app-icon name="plus" [small]="true" /> Создать свою колоду</summary>
+
+    <form class="stack" (ngSubmit)="createDeck()" novalidate style="margin-top: 14px">
+      <div class="form-alert" role="alert" [hidden]="!createError()">{{ createError() }}</div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Название</span>
+          <input
+            type="text"
+            name="deckTitle"
+            [(ngModel)]="newDeckTitle"
+            maxlength="128"
+            placeholder="например, слова с работы"
+          >
+        </label>
+
+        <label class="field">
+          <span>Описание <em class="muted">— необязательно</em></span>
+          <input
+            type="text"
+            name="deckDescription"
+            [(ngModel)]="newDeckDescription"
+            maxlength="512"
+          >
+        </label>
+      </div>
+
+      <p class="hint">
+        Своя колода тренируется так же, как системная: по ней собирается сессия,
+        ведётся расписание и считается статистика.
+      </p>
+
+      <div class="row">
+        <button type="submit" class="btn btn--primary" [disabled]="creating()">
+          {{ creating() ? 'Создаём…' : 'Создать' }}
+        </button>
+      </div>
+    </form>
+  </details>
+}

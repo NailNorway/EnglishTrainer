@@ -1,0 +1,202 @@
+@if (finished()) {
+  <section class="session-finish" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="check" /></div>
+    <h2 id="finish-title" tabindex="-1">Тренировка завершена</h2>
+    <p class="hint session-finish__lead">
+      Вы прошли все карточки очереди. Ответы уже сохранили следующий срок повторения.
+    </p>
+
+    <div class="stat-grid session-finish__stats">
+      <div class="stat"><b>{{ stats().answered }}</b><span>ответов</span></div>
+      <div class="stat"><b>{{ stats().correct }}</b><span>верно</span></div>
+      <div class="stat"><b>{{ accuracy() }}%</b><span>точность</span></div>
+      <div class="stat"><b>{{ durationText() }}</b><span>время</span></div>
+    </div>
+
+    <p class="session-finish__feedback">{{ feedback() }}</p>
+    @if (stats().requeued > 0) {
+      <p class="hint">
+        {{ stats().requeued }} из этих карточек вернулись на повтор в этой же тренировке —
+        так слова закрепляются лучше.
+      </p>
+    }
+
+    <button type="button" class="btn btn--primary" (click)="goToStudy()">К тренировке</button>
+  </section>
+} @else if (emptyState()) {
+  <div class="card" style="text-align: center; padding: 32px">
+    <div class="empty__icon" style="margin-bottom: 16px"><app-icon name="check" /></div>
+    <h2>На сегодня всё</h2>
+    <p class="hint" style="margin-bottom: 22px">
+      @if (nextDueText()) {
+        Повторять пока нечего: следующее повторение — {{ nextDueText() }}.
+      } @else {
+        В изучении ещё нет ни одного слова.
+      }
+    </p>
+    <div class="row" style="justify-content: center">
+      <button type="button" class="btn btn--primary" (click)="startCram()">
+        <app-icon name="play" [small]="true" /> Учить вне расписания
+      </button>
+      <a class="btn btn--ghost" routerLink="/study">К колодам</a>
+    </div>
+    <p class="hint" style="margin-top: 16px">
+      Интервалы расставлены так, чтобы повторения не скапливались в один день.
+      Тренировка вне расписания берёт слова с самым близким сроком; ответы
+      учитываются в прогрессе как обычные.
+    </p>
+  </div>
+} @else if (card(); as c) {
+  <div class="session-bar">
+    <span class="pill">
+      <app-icon name="book" [small]="true" />карточка {{ c.position }} из {{ totalItems() }}
+    </span>
+    @if (c.kind === 1) {
+      <span class="pill pill--new">NEW · {{ kindLabel(c.kind) }}</span>
+    } @else {
+      <span class="pill">{{ kindLabel(c.kind) }}</span>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="btn btn--ghost btn--sm" (click)="exit()">
+      <app-icon name="close" [small]="true" /> Прервать
+    </button>
+  </div>
+
+  <div class="card-view">
+    <div class="session-card__head">
+      <p class="prompt-label">{{ questionLabel() }}</p>
+      <div class="session-card__tools">
+        @if (canSwitchPrompt()) {
+          <button type="button" class="prompt-switch" (click)="switchPromptMode()">
+            <app-icon [name]="audioPrompt() ? 'book' : 'volume'" [small]="true" />
+            {{ audioPrompt() ? 'Перевод текстом' : 'Включить озвучку' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="star"
+          [class.is-on]="isFavorite(c.wordId)"
+          (click)="toggleFavorite(c.wordId)"
+          [title]="isFavorite(c.wordId) ? 'Убрать из избранного' : 'В избранное'"
+          [attr.aria-pressed]="isFavorite(c.wordId)"
+        >
+          <app-icon name="star" />
+        </button>
+      </div>
+    </div>
+
+    @if (audioPrompt()) {
+      @if (c.audioUrl) {
+        <audio controls autoplay [src]="c.audioUrl"></audio>
+      } @else {
+        <div class="row">
+          <button type="button" class="btn btn--primary" (click)="speakQuestion(0.9)">
+            <app-icon name="play" [small]="true" /> Прослушать
+          </button>
+          <button type="button" class="btn btn--ghost" (click)="speakQuestion(0.55)">Медленнее</button>
+        </div>
+      }
+      <p class="hint">
+        {{ c.exercise === 5
+          ? 'Прослушайте предложение и впишите пропущенное слово.'
+          : 'Напишите то, что услышали.' }}
+      </p>
+      @if (c.exercise === 5 && c.prompt) {
+        <p class="prompt prompt--context">{{ c.prompt }}</p>
+      }
+    } @else {
+      <p class="prompt" [class.prompt--context]="c.exercise === 4">{{ c.prompt }}</p>
+    }
+
+    @if (!audioPrompt() && c.promptLanguage === 'en' && transcription() && c.exercise !== 4 && c.exercise !== 5) {
+      <p class="ipa">{{ transcription() }}</p>
+    }
+
+    @if (!result()) {
+      @if (c.options && c.options.length > 0) {
+        <div class="choices">
+          @for (option of c.options; track option; let i = $index) {
+            <button type="button" class="choice" [disabled]="busy()" (click)="answer(option)">
+              <span class="num">{{ i + 1 }}</span>{{ option }}
+            </button>
+          }
+        </div>
+      } @else {
+        <form class="answer-row" (ngSubmit)="answerText()">
+          <input
+            #answerInput
+            name="answer"
+            [(ngModel)]="answerValue"
+            placeholder="Ваш ответ"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            [disabled]="busy()"
+          >
+          <button type="submit" class="btn btn--primary" [disabled]="busy()">Проверить</button>
+        </form>
+        @if (c.answerLength) {
+          <p class="hint">Подсказка: в ответе {{ c.answerLength }} символов.</p>
+        }
+      }
+
+      <div class="form-alert form-alert--error session-alert" role="alert" [hidden]="!alert()">
+        {{ alert() }}
+      </div>
+
+      <div class="row session-actions">
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy()" (click)="dontKnow()">
+          <app-icon name="bulb" [small]="true" /> Не знаю — показать ответ
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (result(); as r) {
+    <div class="card-view" style="margin-top: 16px">
+      <p class="verdict" [class.verdict--ok]="r.isCorrect" [class.verdict--no]="!r.isCorrect">
+        <app-icon [name]="r.isCorrect ? 'check' : 'close'" />
+        {{ r.isCorrect ? 'Верно' : 'Пока нет' }}
+      </p>
+
+      <p class="answer-line">
+        {{ r.correctAnswer }}
+        @if (resultTranscription()) {
+          <span class="ipa">{{ resultTranscription() }}</span>
+        }
+        <button type="button" class="btn btn--ghost btn--icon" title="Прослушать" aria-label="Прослушать" (click)="speakResult()">
+          <app-icon name="play" [small]="true" />
+        </button>
+      </p>
+
+      @if (r.isCorrect && r.matchedWithTypo) {
+        <p class="hint">Ответ зачтён с опечаткой — сверьтесь с написанием выше.</p>
+      }
+
+      @if (r.examples && r.examples.length > 0) {
+        <ul class="examples">
+          @for (example of r.examples; track $index) {
+            <li>
+              <span class="en">{{ example.textEn }}</span>
+              @if (example.textRu) {
+                <span class="ru">{{ example.textRu }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <p class="schedule">
+        Следующее повторение {{ humanInterval(r.scheduledDays) }}{{ r.requeued
+          ? ', и ещё раз в этой же сессии'
+          : '' }}.
+      </p>
+
+      <button #nextButton type="button" class="btn btn--primary" (click)="proceed()">
+        <app-icon [name]="r.nextCard ? 'play' : 'check'" [small]="true" />
+        {{ r.nextCard ? 'Дальше' : 'Завершить и посмотреть итоги' }}
+      </button>
+    </div>
+  }
+}

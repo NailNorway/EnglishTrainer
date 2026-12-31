@@ -19,7 +19,17 @@ appsettings.Production.json
 !.env.example
 .pgdata/
 .dotnet-home/
+.tools/
 uploads/
+
+# Angular-фронтенд (frontend/): зависимости и артефакты сборки в образе не нужны.
+# Сам исходник попадает в контекст сборки, но Dockerfile его пока не использует.
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+# Локальная копия собранного Angular: в образ она попадает из стадии frontend-build,
+# а не из рабочей копии (иначе в контекст попали бы чужие артефакты).
+EnglishTrainer.Api/wwwroot/app/
 
 # Результаты сборки: в образе они собираются заново, а копирование чужих
 # bin и obj из рабочей копии ломает инкрементальную сборку внутри контейнера.

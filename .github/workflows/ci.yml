@@ -71,6 +71,13 @@ jobs:
       - name: Сборка
         run: dotnet build --no-restore --configuration Release
 
+      - name: Angular: сборка и тесты
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm test -- --watch=false
+
       - name: Словарь и интерфейс без браузера
         run: |
           node scripts/dictionary-quality.mjs

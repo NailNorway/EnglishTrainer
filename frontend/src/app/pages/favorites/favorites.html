@@ -1,0 +1,72 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить избранное</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else if (words().length === 0) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="star" /></div>
+    <div class="empty__title">В избранном пока пусто</div>
+    <p class="empty__text">
+      Отмечайте слова звёздочкой в словаре колоды или прямо во время тренировки.
+      Избранные слова идут первыми в очереди повторений, и для них есть отдельная тренировка.
+    </p>
+    <a class="btn btn--primary" routerLink="/study">Перейти к колодам</a>
+  </div>
+} @else {
+  <div class="card" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+    <div style="flex: 1; min-width: 220px">
+      <b>{{ plural(words().length, ['слово', 'слова', 'слов']) }} в избранном</b>
+      <p class="hint" style="margin-top: 4px">
+        выучено {{ learnedCount() }} · пора повторить {{ dueCount() }}
+      </p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="train()">
+      <app-icon name="play" [small]="true" /> Тренировать избранное
+    </button>
+  </div>
+
+  <p class="hint" style="margin: 14px 0 6px">
+    Тренировка по избранному не ждёт назначенного срока. Текущая незавершённая
+    сессия при этом закрывается — две очереди одновременно держать нельзя.
+  </p>
+
+  <div class="section-title"><app-icon name="star" [small]="true" /> Слова</div>
+
+  <div class="word-list">
+    @for (word of words(); track word.wordId) {
+      <div class="word-row">
+        <div class="word-row__main">
+          <div>
+            <span class="word-row__lemma">{{ word.lemma }}</span>
+            @if (word.ipaUk) {
+              <span class="word-row__ipa">{{ word.ipaUk }}</span>
+            }
+          </div>
+          <div class="word-row__translation">{{ word.primaryTranslation }}</div>
+        </div>
+        <div class="word-row__side">
+          <span [class]="'badge ' + phaseBadge(word.phase, word.isLearned).cls">
+            {{ phaseBadge(word.phase, word.isLearned).label }}
+          </span>
+          @if (isDue(word)) {
+            <span class="badge badge--brand">пора</span>
+          }
+          <button
+            type="button"
+            class="star is-on"
+            (click)="remove(word)"
+            title="Убрать из избранного"
+            aria-pressed="true"
+          >
+            <app-icon name="star" />
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

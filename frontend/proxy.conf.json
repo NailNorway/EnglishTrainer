@@ -1,0 +1,68 @@
+{
+  "/api": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/health": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/decks": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/grammar": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/methodology": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/privacy": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/contacts": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/robots.txt": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/sitemap.xml": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/seo.js": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  },
+  "/public.css": {
+    "target": "http://localhost:5201",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "warn"
+  }
+}

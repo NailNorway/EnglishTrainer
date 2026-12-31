@@ -34,12 +34,35 @@ RUN dotnet publish EnglishTrainer.Api/EnglishTrainer.Api.csproj \
     && dotnet publish EnglishTrainer.Bot/EnglishTrainer.Bot.csproj \
         --configuration Release --no-restore --output /out/bot
 
+# ── Angular-фронтенд (бета, раздаётся по /app/) ──────────────────────────────
+#
+# Стадия отдельная и необязательная для Bot: собирается только при сборке
+# образа api/migrate. Зависимости ставятся по package-lock.json (npm ci),
+# поэтому сборка воспроизводима и не зависит от локального node_modules.
+FROM node:24-alpine AS frontend-build
+
+WORKDIR /frontend
+
+# Ограничение памяти: на сервере меньше гигабайта ОЗУ, а Angular-сборке нужно
+# заметно меньше этого предела. Без явного лимита Node может занять больше.
+ENV NODE_OPTIONS=--max-old-space-size=512
+
+COPY frontend/package.json frontend/package-lock.json ./
+
+RUN npm ci --no-audit --no-fund
+
+COPY frontend/ ./
+
+# --base-href /app/ — приложение живёт под префиксом /app в том же домене.
+RUN npm run build -- --base-href /app/
+
 # ── API: сайт и мини-апп ─────────────────────────────────────────────────────
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
 
 WORKDIR /app
 
 COPY --from=build /out/api ./
+COPY --from=frontend-build /frontend/dist/frontend/browser ./wwwroot/app
 
 # Порт внутри контейнера. Наружу его публикует только обратный прокси:
 # если открыть его напрямую, клиент сможет подделать заголовки X-Forwarded-*.

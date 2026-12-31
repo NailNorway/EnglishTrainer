@@ -454,6 +454,8 @@ $excludeArgs = @(
     '--exclude=bin', '--exclude=obj', '--exclude=*/bin/*', '--exclude=*/obj/*',
     '--exclude=.git', '--exclude=.vs', '--exclude=.pgdata', '--exclude=.dotnet-home',
     '--exclude=.tools',
+    '--exclude=frontend/node_modules', '--exclude=frontend/dist', '--exclude=frontend/.angular',
+    '--exclude=EnglishTrainer.Api/wwwroot/app',
     '--exclude=tests', '--exclude=uploads',
     '--exclude=appsettings.Local.json', '--exclude=EnglishTrainer.Api/wwwroot/avatars',
     '--exclude=deploy/Caddyfile', '--exclude=docker-compose.prod.yml'

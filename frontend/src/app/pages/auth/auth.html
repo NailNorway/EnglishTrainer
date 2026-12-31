@@ -1,0 +1,107 @@
+<div class="auth-screen">
+  <div class="auth-card">
+    <div class="brand brand--lg">English<span>Trainer</span></div>
+    <h1>{{ isRegister() ? 'Создайте аккаунт за минуту' : 'Войти в EnglishTrainer' }}</h1>
+    <p class="lead">
+      {{ isRegister()
+        ? 'Понадобятся только email и пароль. Ник понадобится для друзей и его можно придумать сразу или позже.'
+        : 'Введите email или ник и пароль — мы откроем ваши колоды и текущую тренировку.' }}
+    </p>
+
+    <form class="stack" (ngSubmit)="submit()" novalidate>
+      <div class="form-alert" role="alert" [hidden]="!error()">{{ error() }}</div>
+
+      <label class="field">
+        <span>{{ isRegister() ? 'Email' : 'Email или ник' }}</span>
+        <input
+          type="text"
+          name="email"
+          [(ngModel)]="email"
+          required
+          [autocomplete]="isRegister() ? 'email' : 'username'"
+          [placeholder]="isRegister() ? 'you@example.com' : 'you@example.com или ваш ник'"
+        >
+      </label>
+      @if (!isRegister()) {
+        <p class="hint field-hint">Можно ввести email или ник из профиля — например, @ivan</p>
+      }
+
+      <label class="field field--password">
+        <span>Пароль</span>
+        <input
+          [type]="showPassword() ? 'text' : 'password'"
+          name="password"
+          [(ngModel)]="password"
+          required
+          minlength="8"
+          [autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+          placeholder="не короче 8 символов"
+        >
+        <button
+          type="button"
+          class="field__eye"
+          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="showPassword() ? 'Скрыть пароль' : 'Показать пароль'"
+          [attr.aria-pressed]="showPassword()"
+          [title]="showPassword() ? 'Скрыть пароль' : 'Показать пароль'"
+        >
+          <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
+        </button>
+      </label>
+
+      @if (isRegister()) {
+        <label class="field field--password">
+          <span>Повторите пароль</span>
+          <input
+            [type]="showPassword2() ? 'text' : 'password'"
+            name="password2"
+            [(ngModel)]="password2"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="ещё раз — чтобы не опечататься"
+          >
+          <button
+            type="button"
+            class="field__eye"
+            (click)="showPassword2.set(!showPassword2())"
+            [attr.aria-label]="showPassword2() ? 'Скрыть пароль' : 'Показать пароль'"
+            [attr.aria-pressed]="showPassword2()"
+          >
+            <app-icon [name]="showPassword2() ? 'eye-off' : 'eye'" />
+          </button>
+        </label>
+
+        <label class="field">
+          <span>Ник <em class="muted">— по нему вас найдут друзья</em></span>
+          <input
+            type="text"
+            name="username"
+            [(ngModel)]="username"
+            minlength="3"
+            maxlength="32"
+            placeholder="латиница, цифры, дефис"
+            autocomplete="off"
+          >
+        </label>
+      }
+
+      <div class="row">
+        <button type="submit" class="btn btn--primary btn--wide" [disabled]="busy()">
+          {{ busy() ? '…' : (isRegister() ? 'Зарегистрироваться' : 'Войти') }}
+        </button>
+        <button type="button" class="btn btn--ghost btn--wide" (click)="toggleMode()">
+          {{ isRegister() ? 'У меня уже есть аккаунт' : 'Регистрация' }}
+        </button>
+      </div>
+
+      @if (!isRegister()) {
+        <p class="hint"><a routerLink="/forgot">Забыли пароль?</a></p>
+      }
+
+      <p class="hint">Часовой пояс определится автоматически по браузеру.</p>
+      <p class="hint">Продолжая, вы принимаете <a href="/privacy">политику обработки персональных данных</a>.</p>
+    </form>
+
+    <p class="hint home-back"><a routerLink="/">← На главную</a></p>
+  </div>
+</div>

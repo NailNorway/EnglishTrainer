@@ -1,0 +1,76 @@
+<a class="skip-link" href="#content">Перейти к содержимому</a>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/study" title="EnglishTrainer — на главную" aria-label="EnglishTrainer — на главную">
+      English<span>Trainer</span>
+    </a>
+    <nav class="nav" aria-label="Разделы приложения">
+      @for (item of navItems; track item.path) {
+        <a
+          class="nav-item"
+          [routerLink]="item.path"
+          [class.is-active]="activeSection() === item.path.slice(1)"
+          [attr.aria-current]="activeSection() === item.path.slice(1) ? 'page' : null"
+        >
+          <app-icon [name]="item.icon" />
+          <span>{{ item.title }}</span>
+          @if (item.badge === 'favorites' && favoritesCount() > 0) {
+            <span class="badge badge--brand">{{ favoritesCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+    <div class="sidebar-foot">
+      @if (user(); as u) {
+        <div class="user-chip">
+          <div class="avatar avatar--sm">
+            @if (u.avatarUrl) {
+              <img [src]="u.avatarUrl" alt="" loading="lazy">
+            } @else {
+              {{ avatarInitials() }}
+            }
+          </div>
+          <div class="user-chip__name">
+            <b>{{ u.displayName }}</b>
+            <span>@{{ u.username }}</span>
+          </div>
+          <button type="button" class="star" (click)="logout()" title="Выйти" aria-label="Выйти из аккаунта">
+            <app-icon name="logout" />
+          </button>
+        </div>
+
+        <a class="foot-link" routerLink="/updates">
+          <app-icon name="refresh" [small]="true" /> <span>Что нового</span>
+          <span class="foot-link__version">{{ version() }}</span>
+        </a>
+      }
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 tabindex="-1">{{ pageTitle() }}</h1>
+      <div class="topbar-actions"></div>
+
+      <a class="topbar__updates" routerLink="/updates" title="Что нового">
+        <span class="topbar__updates-text">Что нового</span>
+        <span class="topbar__updates-version">{{ version() }}</span>
+      </a>
+
+      <button
+        type="button"
+        class="btn btn--ghost btn--icon topbar__theme"
+        (click)="toggleTheme()"
+        [attr.aria-label]="themeLabel()"
+        [title]="themeLabel()"
+      >
+        <app-icon [name]="themeIcon()" />
+      </button>
+    </header>
+
+    <main class="content" id="content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

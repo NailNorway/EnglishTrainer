@@ -1,0 +1,209 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить слова</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else {
+  <div class="row" style="margin-bottom: 18px">
+    <a class="btn btn--ghost btn--sm" routerLink="/study">
+      <app-icon name="close" [small]="true" /> К тренировке
+    </a>
+  </div>
+
+  <div class="section-title">
+    <app-icon [name]="scope() === 'learned' ? 'check' : 'book'" [small]="true" />
+    {{ meta().title }}
+    <span class="badge">{{ items().length }}</span>
+  </div>
+
+  <p class="hint words-lead">{{ meta().description }}</p>
+
+  @if (items().length) {
+    <div class="card words-filters">
+      <label class="field words-filters__search">
+        <span>Поиск по словам и переводам</span>
+        <input
+          type="search"
+          name="query"
+          placeholder="например, travel или путешествие"
+          autocomplete="off"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+        >
+      </label>
+      <label class="field">
+        <span>Часть речи</span>
+        <select name="pos" [ngModel]="pos()" (ngModelChange)="pos.set($event)">
+          <option value="">Любая</option>
+          <option value="noun">Существительное</option>
+          <option value="verb">Глагол</option>
+          <option value="adjective">Прилагательное</option>
+          <option value="adverb">Наречие</option>
+          <option value="phrase">Фраза</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Уровень</span>
+        <select name="level" [ngModel]="level()" (ngModelChange)="level.set($event)">
+          <option value="">Любой</option>
+          <option value="1">A1</option>
+          <option value="2">A2</option>
+          <option value="3">B1</option>
+          <option value="4">B2</option>
+          <option value="5">C1</option>
+          <option value="6">C2</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Сортировка</span>
+        <select name="sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <option value="due">Скоро повторять</option>
+          <option value="alpha">По алфавиту</option>
+          <option value="progress">Самый большой интервал</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="hint words-count" aria-live="polite">{{ countLabel() }}</p>
+
+    @if (visible().length) {
+      <div class="word-list word-list--progress">
+        @for (item of visible(); track item.word.id) {
+          <article
+            class="word-row word-row--clickable"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="'Открыть примеры слова ' + item.word.lemma"
+            (click)="openWord(item)"
+            (keydown)="onRowKeydown($event, item)"
+          >
+            <div class="word-row__main">
+              <div class="word-row__lemma-line">
+                <span class="word-row__lemma">{{ item.word.lemma }}</span>
+              </div>
+              <div class="word-row__translation">{{ translationOf(item) }}</div>
+            </div>
+            <div class="word-row__side">
+              @if (item.phase === 0) {
+                <span class="badge badge--new">новое</span>
+              }
+              @if (levelName(item.word.level)) {
+                <span class="badge">{{ levelName(item.word.level) }}</span>
+              }
+              @if (canSpeak) {
+                <button
+                  type="button"
+                  class="word-row__speak"
+                  title="Прослушать"
+                  [attr.aria-label]="'Прослушать ' + item.word.lemma"
+                  (click)="onSpeak($event, item.word.lemma)"
+                >
+                  <app-icon name="volume" [small]="true" />
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="card words-no-match" role="status">
+        <p class="hint" style="margin-top: 0">
+          Среди ваших слов нет подходящих. Попробуйте изменить запрос или сбросить фильтры.
+        </p>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="resetFilters()">Сбросить фильтры</button>
+      </div>
+    }
+
+    @if (meta().start) {
+      <div class="row words-start">
+        <button type="button" class="btn btn--primary" (click)="startDue()">
+          <app-icon name="play" [small]="true" /> Начать повторение
+        </button>
+      </div>
+    }
+  } @else {
+    <div class="empty" role="status" aria-live="polite">
+      <div class="empty__icon"><app-icon [name]="emptyInfo().iconName" /></div>
+      <div class="empty__title">{{ emptyInfo().title }}</div>
+      <p class="empty__text">{{ emptyInfo().text }}</p>
+      <button type="button" class="btn btn--primary" (click)="goStudy()">
+        <app-icon name="play" [small]="true" /> {{ emptyInfo().actionText }}
+      </button>
+    </div>
+  }
+}
+
+<dialog #wordDialog class="word-dialog" aria-label="Слово и примеры употребления" (click)="onDialogBackdrop($event)">
+  <div class="word-dialog__card">
+    <button type="button" class="word-dialog__close" (click)="closeDialog()" aria-label="Закрыть" title="Закрыть">
+      <app-icon name="close" />
+    </button>
+
+    @if (dialogLoading()) {
+      <p class="hint" style="margin: 0">Загрузка…</p>
+    } @else if (dialogError()) {
+      <p class="hint" style="margin: 0">{{ dialogError() }}</p>
+    } @else if (selectedWord(); as word) {
+      <div class="word-dialog__head">
+        <div>
+          <h2>{{ word.lemma }}</h2>
+          @if (transcription(word)) {
+            <p class="word-dialog__ipa">{{ transcription(word) }}</p>
+          }
+        </div>
+        @if (canSpeak) {
+          <button type="button" class="word-row__speak" title="Прослушать" (click)="speak(word.lemma)">
+            <app-icon name="volume" [small]="true" />
+          </button>
+        }
+      </div>
+
+      <div class="word-dialog__meta">
+        @if (dialogPhase() === 0) {
+          <span class="badge badge--new">новое</span>
+        }
+        @if (levelName(word.level)) {
+          <span class="badge">{{ levelName(word.level) }}</span>
+        }
+        @if (dialogDueLabel()) {
+          <span class="badge">{{ dialogDueLabel() }}</span>
+        }
+      </div>
+
+      <div class="word-dialog__translations">
+        @for (translation of word.translations; track $index) {
+          <span class="badge" [class.badge--brand]="translation.isPrimary">
+            {{ translation.text }}{{ translation.sense ? ' · ' + translation.sense : '' }}
+          </span>
+        }
+      </div>
+
+      <div class="section-title">Примеры</div>
+
+      @if (word.examples.length) {
+        <div class="word-examples">
+          @for (example of word.examples; track $index) {
+            <div class="word-example">
+              <p class="word-example__en">{{ example.textEn }}</p>
+              @if (example.textRu) {
+                <p class="word-example__ru">{{ example.textRu }}</p>
+              }
+              @if (example.audioUrl) {
+                <audio controls preload="none" [src]="example.audioUrl"></audio>
+              }
+              @if (example.attribution) {
+                <p class="hint word-example__source">{{ example.attribution }}</p>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="hint">Примеров пока нет.</p>
+      }
+    }
+  </div>
+</dialog>
