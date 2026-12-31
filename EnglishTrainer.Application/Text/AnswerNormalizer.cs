@@ -61,9 +61,14 @@ public static class AnswerNormalizer
     /// <remarks>
     /// В колодах есть готовые фразы и предложения, поэтому человек пишет не только
     /// отдельные слова. Без этого «I did not» и «I didn't» считались бы разными
-    /// ответами, хотя оба верны. Варианты без апострофа добавлены для отрицаний:
-    /// «dont» — типичная опечатка, а не другое слово. Сокращения с «'d» не
-    /// раскрываются намеренно: они могут означать и «would», и «had».
+    /// ответами, хотя оба верны. Варианты без апострофа добавлены для отрицаний
+    /// и однозначных форм («dont», «im», «ive», «youre»): это типичная запись
+    /// без апострофа, а не другое слово. Неоднозначные написания, совпадающие
+    /// с обычными словами («were», «well», «ill», «lets»), сюда не входят:
+    /// пропуск апострофа для них прощается только в ответе на сокращение
+    /// (см. <see cref="Compare"/>), чтобы «I will» не засчиталось вместо «ill».
+    /// Сокращения с «'d» не раскрываются намеренно: они могут означать и
+    /// «would», и «had».
     /// </remarks>
     private static readonly IReadOnlyDictionary<string, string> Contractions =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -87,7 +92,13 @@ public static class AnswerNormalizer
             ["werent"] = "were not", ["cant"] = "can not", ["couldnt"] = "could not",
             ["shouldnt"] = "should not", ["wouldnt"] = "would not",
             ["wont"] = "will not", ["mustnt"] = "must not",
-            ["havent"] = "have not", ["hasnt"] = "has not", ["hadnt"] = "had not"
+            ["havent"] = "have not", ["hasnt"] = "has not", ["hadnt"] = "had not",
+            ["im"] = "i am", ["ive"] = "i have",
+            ["youre"] = "you are", ["youve"] = "you have", ["youll"] = "you will",
+            ["weve"] = "we have", ["theyre"] = "they are", ["theyve"] = "they have",
+            ["theyll"] = "they will", ["hes"] = "he is", ["shes"] = "she is",
+            ["thats"] = "that is", ["theres"] = "there is", ["whats"] = "what is",
+            ["whos"] = "who is", ["wheres"] = "where is", ["hows"] = "how is"
         };
 
     private static readonly Regex ContractionPattern = new(
@@ -168,7 +179,17 @@ public static class AnswerNormalizer
 
             // Точное совпадение проверяется первым: оно самое частое, и платить
             // за него расстоянием Левенштейна незачем.
-            if (reference == answer || reference.Replace(" ", string.Empty) == squashedAnswer)
+            if (ComparableEquals(reference, answer, squashedAnswer))
+                return AnswerMatch.Exact;
+
+            // Пропущенный апостроф в сокращении: «im lost» вместо «i'm lost».
+            // Сравниваем с исходной записью варианта до раскрытия сокращения,
+            // иначе от «i'm» осталось бы только «i am» и написание без
+            // апострофа не совпало бы. Правило асимметрично: обычное слово
+            // «ill» не начинает означать «i will», если эталоном служит слово
+            // «ill», — сравнение с сокращением идёт только со стороны эталона.
+            if (TryGetApostrophelessReference(option, out var withoutApostrophe)
+                && ComparableEquals(withoutApostrophe, answer, squashedAnswer))
                 return AnswerMatch.Exact;
 
             if (IsTypo(squashedAnswer, reference.Replace(" ", string.Empty)))
@@ -176,6 +197,44 @@ public static class AnswerNormalizer
         }
 
         return approximate ? new AnswerMatch(true, true) : AnswerMatch.No;
+    }
+
+    private static bool ComparableEquals(string reference, string answer, string squashedAnswer) =>
+        reference == answer || reference.Replace(" ", string.Empty) == squashedAnswer;
+
+    /// <summary>
+    /// Форма эталона, в которой апостроф просто убран, но сокращение ещё не
+    /// раскрыто: «i'm lost» → «im lost».
+    /// </summary>
+    /// <remarks>
+    /// Нужна только для сравнения с ответом пользователя, а не для изменения
+    /// самого эталона: так «ill send the link» принимается вместо «i'll send the
+    /// link», но эталон-слово «ill» не начинает совпадать с «i will».
+    /// «it's» сознательно исключено: без апострофа это притяжательное «its» —
+    /// другое слово, и прощать здесь пропуск нельзя.
+    /// </remarks>
+    private static bool TryGetApostrophelessReference(string? option, out string reference)
+    {
+        reference = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(option))
+            return false;
+
+        var text = option
+            .Replace('\u2019', '\'')
+            .Replace('\u2018', '\'')
+            .Replace('\u02BC', '\'');
+
+        if (!text.Contains('\''))
+            return false;
+
+        if (ContractionPattern.Matches(text)
+            .Any(match => match.Value.Equals("it's", StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        reference = Normalize(text);
+
+        return reference.Length > 0;
     }
 
     /// <summary>

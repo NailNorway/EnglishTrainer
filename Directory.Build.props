@@ -37,7 +37,7 @@
       Список правок живёт рядом, в frontend/src/app/pages/updates/releases.ts,
       и его последняя запись должна называться так же.
     -->
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
   </PropertyGroup>
 
 </Project>

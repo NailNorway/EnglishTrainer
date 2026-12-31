@@ -13,6 +13,24 @@ export interface Release {
 // Хронология правок — перенос из старого wwwroot/js/pages/updates.js.
 export const releases: Release[] = [
     {
+        version: '2.0.1',
+        date: '2026-12-31',
+        title: 'Сокращения без апострофа засчитываются',
+        groups: [
+            {
+                title: 'Исправления',
+                items: [
+                    "Ответ без апострофа в сокращении теперь засчитывается: im lost = i'm lost, "
+                        + "ive lost my luggage = i've lost my luggage, dont = don't, youll = you'll, "
+                        + 'thats = that\'s и другие распространённые сокращения.',
+                    "Полная форма по-прежнему принимается: I am lost = I'm lost, I have = I've.",
+                    "Обычные слова не превращаются в сокращения: were ≠ we're, well ≠ we'll, "
+                        + "ill ≠ I'll, lets ≠ let's. Притяжательное its по-прежнему отличается от it's.",
+                ],
+            },
+        ],
+    },
+    {
         version: '2.0.0',
         date: '2026-12-31',
         title: 'Переезд на Angular и единый адрес сайта',
