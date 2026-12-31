@@ -3,7 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { plural, reviewedTodayLabel } from '../../core/format';
-import type { Deck, StatsSummary, StudySession } from '../../core/models';
+import type {
+  Achievements,
+  Deck,
+  DeckBackup,
+  DeckImportResult,
+  StatsSummary,
+  StudySession,
+} from '../../core/models';
 import { TelegramService } from '../../core/telegram.service';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../ui/icon';
@@ -25,8 +32,11 @@ export class StudyPage implements OnInit {
   protected readonly decks = signal<Deck[]>([]);
   protected readonly summary = signal<StatsSummary | null>(null);
   protected readonly active = signal<StudySession | null>(null);
+  protected readonly achievements = signal<Achievements | null>(null);
   protected readonly creating = signal(false);
   protected readonly createError = signal('');
+  protected readonly backupBusy = signal(false);
+  protected readonly backupImporting = signal(false);
 
   protected newDeckTitle = '';
   protected newDeckDescription = '';
@@ -39,6 +49,10 @@ export class StudyPage implements OnInit {
       this.decks().find((deck) => deck.slug === 'starter-words') ??
       this.decks().find((deck) => !deck.isOwned) ??
       null,
+  );
+
+  protected readonly ownedCount = computed(
+    () => this.decks().filter((deck) => deck.isOwned).length,
   );
 
   protected readonly isFirstRun = computed(() => {
@@ -66,17 +80,20 @@ export class StudyPage implements OnInit {
     this.error.set('');
 
     try {
-      const [decks, summary, active] = await Promise.all([
+      const [decks, summary, active, achievements] = await Promise.all([
         this.api.get<Deck[]>('/api/decks'),
         this.api.get<StatsSummary>('/api/stats/summary'),
         // Активная сессия — отдельным эндпоинтом: обычный GET создал бы новую
         // и израсходовал дневной лимит новых слов, даже если человек не начал.
         this.api.get<StudySession | null>('/api/study/session/active'),
+        // Чтение достижений проверяет пороги и выдаёт заработанное.
+        this.api.get<Achievements>('/api/achievements'),
       ]);
 
       this.decks.set(decks ?? []);
       this.summary.set(summary);
       this.active.set(active ?? null);
+      this.achievements.set(achievements);
     } catch (error) {
       this.error.set(
         error instanceof Error ? error.message : 'Не удалось загрузить колоды',
@@ -117,6 +134,122 @@ export class StudyPage implements OnInit {
 
   protected percent(deck: Deck): number {
     return deck.totalWords ? Math.round((deck.startedWords * 100) / deck.totalWords) : 0;
+  }
+
+  protected progressPercent(goal: { progress: number; target: number }): number {
+    return goal.target > 0 ? Math.min(100, Math.round((goal.progress / goal.target) * 100)) : 100;
+  }
+
+  /** Скачивает резервную копию только личных колод. */
+  protected async exportDecks(): Promise<void> {
+    if (this.backupBusy()) {
+      return;
+    }
+
+    this.backupBusy.set(true);
+
+    try {
+      const backup = await this.api.get<DeckBackup>('/api/decks/export');
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const date = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = `englishtrainer-decks-${date}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      this.toast.show('Файл с личными колодами скачан', 'ok');
+    } catch (error) {
+      this.toast.show(
+        error instanceof Error ? error.message : 'Не удалось скачать копию',
+        'error',
+      );
+    } finally {
+      this.backupBusy.set(false);
+    }
+  }
+
+  /** Восстановление личных колод из скачанного JSON. */
+  protected async onBackupFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      this.toast.show(
+        'Файл больше 20 МБ. Выберите резервную копию колод EnglishTrainer.',
+        'error',
+      );
+      return;
+    }
+
+    let backup: DeckBackup;
+
+    try {
+      backup = JSON.parse(await file.text()) as DeckBackup;
+    } catch {
+      this.toast.show(
+        'Не удалось прочитать JSON. Выберите файл, скачанный кнопкой «Скачать копию».',
+        'error',
+      );
+      return;
+    }
+
+    if (
+      !backup ||
+      backup.formatVersion !== 1 ||
+      !Array.isArray(backup.decks) ||
+      backup.decks.length === 0
+    ) {
+      this.toast.show('Это не файл резервной копии EnglishTrainer или он повреждён.', 'error');
+      return;
+    }
+
+    if (
+      backup.decks.length > 200 ||
+      backup.decks.some((deck) => !deck || !Array.isArray(deck.words))
+    ) {
+      this.toast.show('Файл резервной копии повреждён: проверьте список колод и слов.', 'error');
+      return;
+    }
+
+    const wordCount = backup.decks.reduce((sum, deck) => sum + deck.words.length, 0);
+    const confirmed = window.confirm(
+      `Восстановить ${plural(backup.decks.length, ['колоду', 'колоды', 'колод'])} ` +
+        `(${plural(wordCount, ['слово', 'слова', 'слов'])})? ` +
+        'Будут созданы новые колоды, существующие останутся без изменений.',
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.backupImporting.set(true);
+
+    try {
+      const result = await this.api.post<DeckImportResult>('/api/decks/import', backup);
+      this.toast.show(
+        `Восстановлено колод: ${result.decksImported}, слов: ${result.wordsImported}. ` +
+          'Существующие колоды не изменены.',
+        'ok',
+      );
+      await this.load();
+    } catch (error) {
+      this.toast.show(
+        error instanceof Error ? error.message : 'Не удалось восстановить колоды',
+        'error',
+      );
+    } finally {
+      this.backupImporting.set(false);
+    }
   }
 
   protected async createDeck(): Promise<void> {

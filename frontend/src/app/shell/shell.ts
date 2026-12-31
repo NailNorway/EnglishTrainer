@@ -5,23 +5,24 @@ import { filter, map } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { FavoritesService } from '../core/favorites.service';
-import { initials } from '../core/format';
+import { FriendsService } from '../core/friends.service';
 import type { VersionInfo } from '../core/models';
 import { TelegramService } from '../core/telegram.service';
 import { ThemeService } from '../core/theme.service';
+import { AvatarComponent } from '../ui/avatar';
 import { IconComponent } from '../ui/icon';
 
 interface NavItem {
   path: string;
   title: string;
   icon: string;
-  badge?: 'favorites';
+  badge?: 'favorites' | 'friends';
 }
 
 /** Оболочка приложения: боковое меню, шапка и контейнер страницы. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, AvatarComponent],
   templateUrl: './shell.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,18 +31,20 @@ export class Shell implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly favorites = inject(FavoritesService);
+  private readonly friendsService = inject(FriendsService);
 
   protected readonly theme = inject(ThemeService);
   protected readonly telegram = inject(TelegramService);
 
   protected readonly user = this.auth.user;
   protected readonly favoritesCount = this.favorites.count;
+  protected readonly friendsCount = this.friendsService.incomingCount;
   protected readonly version = signal('');
 
   protected readonly navItems: readonly NavItem[] = [
     { path: '/study', title: 'Тренировка', icon: 'book' },
     { path: '/favorites', title: 'Избранное', icon: 'star', badge: 'favorites' },
-    { path: '/friends', title: 'Друзья', icon: 'users' },
+    { path: '/friends', title: 'Друзья', icon: 'users', badge: 'friends' },
     { path: '/settings', title: 'Настройки', icon: 'settings' },
     { path: '/profile', title: 'Профиль', icon: 'user' },
   ];
@@ -90,8 +93,6 @@ export class Shell implements OnInit {
   protected readonly themeLabel = computed(() =>
     this.theme.resolved() === 'dark' ? 'Светлая тема' : 'Тёмная тема',
   );
-  protected readonly avatarInitials = computed(() => initials(this.user()));
-
   ngOnInit(): void {
     if (!this.auth.user()) {
       void this.auth.loadUser().catch(() => {
@@ -100,6 +101,7 @@ export class Shell implements OnInit {
     }
 
     void this.favorites.refresh();
+    void this.friendsService.refresh();
     void this.loadVersion();
   }
 

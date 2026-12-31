@@ -30,6 +30,17 @@ export const routes: Routes = [
     title: 'Новый пароль — EnglishTrainer',
   },
   {
+    path: 'updates',
+    loadComponent: () => import('./pages/updates/updates').then((m) => m.UpdatesPage),
+    title: 'Что нового — EnglishTrainer',
+  },
+  {
+    path: 'telegram',
+    loadComponent: () =>
+      import('./pages/telegram-link/telegram-link').then((m) => m.TelegramLinkPage),
+    title: 'Привязка Telegram — EnglishTrainer',
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./shell/shell').then((m) => m.Shell),
@@ -38,6 +49,12 @@ export const routes: Routes = [
         path: 'study/session',
         loadComponent: () => import('./pages/session/session').then((m) => m.SessionPage),
         title: 'Тренировка — EnglishTrainer',
+      },
+      {
+        path: 'study/deck/:slug',
+        loadComponent: () =>
+          import('./pages/deck-words/deck-words').then((m) => m.DeckWordsPage),
+        title: 'Слова колоды — EnglishTrainer',
       },
       {
         path: 'study',
@@ -61,45 +78,28 @@ export const routes: Routes = [
       },
       {
         path: 'friends',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
+        loadComponent: () => import('./pages/friends/friends').then((m) => m.FriendsPage),
         title: 'Друзья — EnglishTrainer',
-        data: { heading: 'Друзья', icon: 'users' },
       },
       {
         path: 'settings',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
+        loadComponent: () => import('./pages/settings/settings').then((m) => m.SettingsPage),
         title: 'Настройки — EnglishTrainer',
-        data: { heading: 'Настройки', icon: 'settings' },
       },
       {
         path: 'profile',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
+        loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage),
         title: 'Профиль — EnglishTrainer',
-        data: { heading: 'Профиль', icon: 'user' },
       },
       {
         path: 'progress',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
+        loadComponent: () => import('./pages/progress/progress').then((m) => m.ProgressPage),
         title: 'Удержание — EnglishTrainer',
-        data: { heading: 'Удержание', icon: 'chart' },
-      },
-      {
-        path: 'updates',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
-        title: 'Что нового — EnglishTrainer',
-        data: { heading: 'Что нового', icon: 'refresh' },
       },
       {
         path: 'user/:username',
-        loadComponent: () =>
-          import('./pages/placeholder/placeholder').then((m) => m.PlaceholderPage),
+        loadComponent: () => import('./pages/user/user').then((m) => m.UserPage),
         title: 'Профиль игрока — EnglishTrainer',
-        data: { heading: 'Профиль игрока', icon: 'user' },
       },
       { path: '', pathMatch: 'full', redirectTo: 'study' },
     ],

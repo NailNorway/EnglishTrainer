@@ -1,0 +1,221 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить настройки</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else if (profile(); as profile) {
+  <form (ngSubmit)="save()" novalidate>
+    <div class="card">
+      <div class="section-title" style="margin: 0 0 16px">
+        <app-icon name="settings" [small]="true" /> Обучение
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Новых слов в день</span>
+          <input
+            type="number"
+            name="newWordsPerDay"
+            min="0"
+            max="100"
+            [ngModel]="newWordsPerDay()"
+            (ngModelChange)="setNumber('newWords', $event)"
+          >
+        </label>
+
+        <label class="field">
+          <span>Карточек за сессию</span>
+          <input
+            type="number"
+            name="maxCardsPerSession"
+            min="5"
+            max="500"
+            [ngModel]="maxCardsPerSession()"
+            (ngModelChange)="setNumber('maxCards', $event)"
+          >
+        </label>
+
+        <label class="field">
+          <span>Дневная цель, ответов</span>
+          <input
+            type="number"
+            name="dailyGoal"
+            min="1"
+            max="1000"
+            [ngModel]="dailyGoal()"
+            (ngModelChange)="setNumber('dailyGoal', $event)"
+          >
+        </label>
+
+        <label class="field">
+          <span>Время напоминания</span>
+          <input
+            type="time"
+            name="reminderTime"
+            [ngModel]="reminderTime()"
+            (ngModelChange)="reminderTime.set($event)"
+          >
+        </label>
+      </div>
+
+      <p class="hint" style="margin-top: 12px">
+        День идёт в серию, когда ответов набралось не меньше дневной цели.
+        Цель можно менять когда угодно: сегодняшний день считается по новой,
+        прошлые — по той, что действовала тогда.
+      </p>
+
+      <div class="stack" style="margin-top: 18px">
+        <label class="toggle">
+          <input
+            type="checkbox"
+            name="dailyReminderEnabled"
+            [ngModel]="reminderEnabled()"
+            (ngModelChange)="reminderEnabled.set($event)"
+          >
+          <span>Напоминать о занятиях</span>
+        </label>
+
+        <label class="toggle">
+          <input
+            type="checkbox"
+            name="showTranscriptionUpfront"
+            [ngModel]="transcriptionUpfront()"
+            (ngModelChange)="transcriptionUpfront.set($event)"
+          >
+          <span>Показывать транскрипцию сразу</span>
+        </label>
+      </div>
+
+      <p class="hint">
+        Лимит новых слов — защита от выгорания, а не ограничение: при 50 новых словах
+        в день через неделю накопится несколько сотен карточек к повторению.
+      </p>
+
+      <p class="hint">
+        @if (profile.user.telegramLinked) {
+          Напоминание приходит в Telegram в выбранное время по вашему часовому поясу.
+        } @else {
+          Напоминания отправляются в Telegram, а браузерные не работают при закрытой вкладке.
+          Привяжите Telegram в профиле — без него напоминать некуда.
+        }
+      </p>
+
+      <div class="row" style="margin-top: 18px">
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? '…' : 'Сохранить' }}
+        </button>
+        <button type="button" class="btn btn--ghost" (click)="reset()">Вернуть значения</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card speech-settings">
+    <div class="section-title" style="margin: 0 0 16px">
+      <app-icon name="volume" [small]="true" /> Озвучка и вопросы
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Вопросы «на слух»</span>
+        <select
+          name="listeningMode"
+          [ngModel]="speech.listeningMode()"
+          (ngModelChange)="setListeningMode($event)"
+        >
+          <option value="audio">Озвучивать слово или фразу</option>
+          <option value="translation">Показывать перевод текстом</option>
+        </select>
+      </label>
+
+      @if (speech.canSpeak) {
+        <label class="field">
+          <span>Голос озвучки</span>
+          <select
+            name="speechVoice"
+            [ngModel]="speech.selectedVoiceId()"
+            (ngModelChange)="setVoice($event)"
+            [disabled]="speech.options().length === 0"
+          >
+            @if (speech.options().length === 0) {
+              <option value="">Озвучка недоступна</option>
+            }
+            @if (speechGroups().native.length) {
+              <optgroup label="Голоса браузера">
+                @for (voice of speechGroups().native; track voice.id) {
+                  <option [value]="voice.id">{{ voice.label }}{{ voice.recommended ? ' · советуем' : '' }}</option>
+                }
+              </optgroup>
+            }
+            @if (speechGroups().online.length) {
+              <optgroup label="Онлайн-голоса · нужен интернет">
+                @for (voice of speechGroups().online; track voice.id) {
+                  <option [value]="voice.id">{{ voice.label }}{{ voice.recommended ? ' · советуем' : '' }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    @if (speech.canSpeak) {
+      <div class="row speech-settings__actions">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [disabled]="speech.options().length === 0"
+          (click)="testVoice()"
+        >
+          <app-icon name="play" [small]="true" /> Проверить голос
+        </button>
+      </div>
+      <p class="hint">
+        Если голос читает неразборчиво, выберите «Показывать перевод текстом»:
+        задание и проверка ответа останутся прежними. Переключить способ можно
+        и прямо в карточке. Выбор запоминается в этом браузере.
+      </p>
+      <p class="hint">
+        Системные голоса предоставляет браузер; сначала предлагаются Natural/Neural и Google.
+        Если внутри Telegram системных голосов нет или остался только старый, выберите
+        «Онлайн · …»: американский, британский или другой английский акцент. Для онлайн-голоса
+        нужен интернет, а текст озвучки передаётся сервису Google Translate.
+      </p>
+    } @else {
+      <p class="hint">
+        Браузер не умеет синтезировать речь, поэтому вопросы на слух показываются переводом текстом.
+      </p>
+    }
+  </div>
+
+  <div class="card">
+    <div class="section-title" style="margin: 0 0 16px">
+      <app-icon name="refresh" [small]="true" /> Часовой пояс
+    </div>
+
+    <p class="hint" style="margin-bottom: 14px">
+      От пояса зависят дневная статистика, серия дней и время напоминания.
+      Сейчас на сервере: <b>{{ profile.user.timeZoneId }}</b>.
+    </p>
+
+    <div class="row">
+      <select
+        name="timezone"
+        style="flex: 1; min-width: 220px"
+        [ngModel]="timeZone()"
+        (ngModelChange)="timeZone.set($event)"
+      >
+        @for (zone of timeZones(); track zone) {
+          <option [value]="zone">{{ zone }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn--primary" [disabled]="savingTimeZone()" (click)="saveTimeZone()">
+        Сменить пояс
+      </button>
+      <button type="button" class="btn btn--ghost" (click)="detectTimeZone()">Определить по браузеру</button>
+    </div>
+  </div>
+}

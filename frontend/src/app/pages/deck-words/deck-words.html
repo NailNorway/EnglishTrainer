@@ -1,0 +1,262 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить слова</div>
+    <p class="empty__text">{{ error() }}</p>
+    <a class="btn btn--primary" routerLink="/study">К колодам</a>
+  </div>
+} @else if (deck(); as deck) {
+  <div class="row" style="margin-bottom: 18px">
+    <a class="btn btn--ghost btn--sm" routerLink="/study">
+      <app-icon name="close" [small]="true" /> К колодам
+    </a>
+  </div>
+
+  <div class="section-title">
+    <app-icon name="book" [small]="true" /> {{ deck.title }}
+    <span class="badge">{{ words().length }}</span>
+    @if (deck.isOwned) {
+      <span class="badge badge--brand">своя</span>
+    }
+  </div>
+
+  <p class="hint" style="margin-bottom: 16px">
+    @if (deck.isOwned) {
+      Слова в свою колоду добавляются здесь же. Звёздочка отправляет слово в избранное,
+      а кнопка с динамиком произносит его вслух.
+    } @else {
+      Звёздочка добавляет слово в избранное: такие слова идут первыми в очереди
+      повторений и доступны отдельной тренировкой. Кнопка с динамиком произносит слово.
+    }
+  </p>
+
+  @if (deck.isOwned) {
+    @if (importResult(); as notice) {
+      <div
+        class="form-alert import-result"
+        [class.form-alert--ok]="notice.result.added > 0"
+        [class.form-alert--error]="notice.result.added === 0"
+        role="status"
+        tabindex="-1"
+      >
+        <b>
+          @if (notice.result.added > 0) {
+            Добавлено слов: {{ notice.result.added }}. Новых: {{ notice.result.newWordsCreated }},
+            уже были в словаре: {{ notice.result.existingWordsReused }}.
+          } @else {
+            Ни одно слово не добавлено.
+          }
+        </b>
+        @if (skippedIssues(notice).length) {
+          <p style="margin: 8px 0 4px">Пропущено строк: {{ skippedIssues(notice).length }}.</p>
+          <ul class="import-issues">
+            @for (issue of skippedIssues(notice).slice(0, 20); track $index) {
+              <li>{{ issue.line ? 'Строка ' + issue.line + ': ' : '' }}{{ issue.message }}</li>
+            }
+          </ul>
+          @if (skippedIssues(notice).length > 20) {
+            <p class="hint">Показаны первые 20 из {{ skippedIssues(notice).length }}.</p>
+          }
+        } @else {
+          <p style="margin: 8px 0 0">Все строки прошли проверку.</p>
+        }
+      </div>
+    }
+
+    <details class="card add-word">
+      <summary><app-icon name="plus" [small]="true" /> Добавить слово</summary>
+
+      <form class="stack" (ngSubmit)="addWord()" novalidate style="margin-top: 14px">
+        <div class="form-alert" role="alert" [hidden]="!addError()">{{ addError() }}</div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Слово по-английски</span>
+            <input
+              type="text"
+              name="lemma"
+              maxlength="64"
+              placeholder="landscape"
+              [ngModel]="lemma()"
+              (ngModelChange)="lemma.set($event)"
+            >
+          </label>
+
+          <label class="field">
+            <span>Перевод</span>
+            <input
+              type="text"
+              name="translation"
+              maxlength="128"
+              placeholder="пейзаж"
+              [ngModel]="translation()"
+              (ngModelChange)="translation.set($event)"
+            >
+          </label>
+
+          <label class="field">
+            <span>Часть речи</span>
+            <select name="partOfSpeech" [ngModel]="partOfSpeech()" (ngModelChange)="partOfSpeech.set($event)">
+              @for (part of parts; track part.value) {
+                <option [value]="part.value">{{ part.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <button type="submit" class="btn btn--primary" [disabled]="adding()">
+            {{ adding() ? 'Добавляем…' : 'Добавить' }}
+          </button>
+        </div>
+
+        <p class="hint">
+          Словарь общий: если такое слово уже есть, оно будет использовано повторно,
+          а не заведено второй раз — иначе одно слово училось бы дважды.
+        </p>
+      </form>
+
+      <form class="search-box" (ngSubmit)="searchWords()" style="margin-top: 16px">
+        <input
+          name="wordQuery"
+          placeholder="найти слово, которое уже есть в словаре"
+          autocomplete="off"
+          [ngModel]="wordQuery()"
+          (ngModelChange)="wordQuery.set($event)"
+        >
+        <button type="submit" class="btn btn--ghost">
+          <app-icon name="search" [small]="true" /> Найти
+        </button>
+      </form>
+
+      <div style="margin-top: 12px">
+        @if (searching()) {
+          <p class="hint">Ищем…</p>
+        } @else if (searchMessage()) {
+          <p class="hint">{{ searchMessage() }}</p>
+        } @else if (searchResults().length) {
+          <div class="word-list">
+            @for (word of searchResults(); track word.id) {
+              <div class="word-row">
+                <div class="word-row__main">
+                  <span class="word-row__lemma">{{ word.lemma }}</span>
+                  <div class="word-row__translation">{{ word.primaryTranslation }}</div>
+                </div>
+                <div class="word-row__side">
+                  <span class="badge">{{ word.partOfSpeech }}</span>
+                  @if (speech.canSpeak) {
+                    <button type="button" class="word-row__speak" title="Прослушать" (click)="speak(word.lemma)">
+                      <app-icon name="volume" [small]="true" />
+                    </button>
+                  }
+                  <button type="button" class="btn btn--ghost btn--sm" (click)="addExisting(word.id)">
+                    <app-icon name="plus" [small]="true" /> Добавить
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </details>
+
+    <details class="card import-words">
+      <summary><app-icon name="download" [small]="true" /> Импорт списка слов</summary>
+      <div class="import-words__body">
+        <p>
+          Вставьте список или выберите CSV/TSV-файл. Одна строка — одно слово.
+          Разделитель <code>;</code> или табуляция (Excel). Порядок столбцов:
+          слово; перевод; часть речи; английский пример; русский пример.
+        </p>
+        <pre class="import-words__sample">hello; привет; phrase
+borrow; брать на время; verb; Can I borrow your pen?; Можно взять твою ручку?</pre>
+        <p class="hint">
+          Часть речи: noun, verb, adjective, adverb, phrase (или по-русски).
+          Если не указать — будет noun. За один раз до 1000 строк. Строки с ошибками
+          и уже существующие в колоде пропускаются, остальные добавляются.
+        </p>
+        <label class="field">
+          <span>Слова для добавления</span>
+          <textarea
+            name="importText"
+            rows="7"
+            spellcheck="false"
+            placeholder="borrow; брать на время; verb"
+            [ngModel]="importText()"
+            (ngModelChange)="importText.set($event); updateImportPreview()"
+          ></textarea>
+        </label>
+        <div class="row import-words__actions">
+          <button type="button" class="btn btn--primary" [disabled]="importing()" (click)="submitImport()">
+            <app-icon name="plus" [small]="true" />
+            {{ importing() ? 'Добавляем…' : 'Добавить из строк' }}
+          </button>
+          <label class="btn btn--ghost import-words__file">
+            <app-icon name="download" [small]="true" /> Выбрать файл
+            <input
+              type="file"
+              accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+              hidden
+              (change)="onImportFile($event)"
+            >
+          </label>
+        </div>
+        <p class="hint" aria-live="polite">{{ importPreview() }}</p>
+        <div class="form-alert" role="alert" [hidden]="!importAlert()">{{ importAlert() }}</div>
+      </div>
+    </details>
+  }
+
+  @if (words().length) {
+    <div class="word-list">
+      @for (word of words(); track word.id) {
+        <div class="word-row">
+          <div class="word-row__main">
+            <div>
+              <span class="word-row__lemma">{{ word.lemma }}</span>
+              @if (word.ipaUk) {
+                <span class="word-row__ipa">{{ word.ipaUk }}</span>
+              }
+            </div>
+            <div class="word-row__translation">{{ translationOf(word) }}</div>
+          </div>
+          <div class="word-row__side">
+            @if (levelName(word.level)) {
+              <span class="badge">{{ levelName(word.level) }}</span>
+            }
+            @if (speech.canSpeak) {
+              <button
+                type="button"
+                class="word-row__speak"
+                title="Прослушать"
+                [attr.aria-label]="'Прослушать ' + word.lemma"
+                (click)="speak(word.lemma)"
+              >
+                <app-icon name="volume" [small]="true" />
+              </button>
+            }
+            <button
+              type="button"
+              class="star"
+              [class.is-on]="favorites.isFavorite(word.id)"
+              [attr.aria-pressed]="favorites.isFavorite(word.id)"
+              [title]="favorites.isFavorite(word.id) ? 'Убрать из избранного' : 'В избранное'"
+              (click)="toggleFavorite(word.id)"
+            >
+              <app-icon name="star" />
+            </button>
+            @if (deck.isOwned) {
+              <button type="button" class="star" title="Убрать из колоды" (click)="removeWord(word.id)">
+                <app-icon name="close" />
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="card"><p class="hint" style="margin: 0">В колоде пока нет слов — добавьте первое выше.</p></div>
+  }
+}

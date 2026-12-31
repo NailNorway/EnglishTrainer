@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { ApiService } from './core/api.service';
+import { ApiError, ApiService } from './core/api.service';
 import { AuthService } from './core/auth.service';
 import { LoaderService } from './core/loader.service';
 import { TelegramService } from './core/telegram.service';
@@ -29,9 +29,17 @@ export class App {
       void this.auth
         .signInWithTelegram()
         .then(() => this.router.navigateByUrl('/study'))
-        .catch(() => {
-          // 403 — Telegram ещё не привязан к аккаунту. Экран привязки перенесём
-          // следующим шагом; пока человек просто остаётся на главной.
+        .catch((error: unknown) => {
+          // 403 — Telegram ещё не привязан к аккаунту: показываем экран привязки.
+          if (error instanceof ApiError && error.status === 403) {
+            void this.router.navigate(['/telegram']);
+            return;
+          }
+
+          this.toast.show(
+            error instanceof Error ? error.message : 'Не удалось войти через Telegram',
+            'error',
+          );
         });
     }
   }

@@ -147,3 +147,215 @@ export interface FavoriteWord {
   isLearned: boolean;
   addedAt: string;
 }
+
+export interface UserSettings {
+  newWordsPerDay: number;
+  maxCardsPerSession: number;
+  dailyGoal: number;
+  dailyReminderEnabled: boolean;
+  reminderTime: string;
+  showTranscriptionUpfront: boolean;
+}
+
+export interface Profile {
+  user: User;
+  settings: UserSettings;
+  learnedCards: number;
+  totalCards: number;
+  cardsInProgress: number;
+  currentStreak: number;
+  longestStreak: number;
+  favoriteCount: number;
+  friendCount: number;
+  reviewedTotal: number;
+}
+
+export interface Friend {
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  learnedCards: number;
+  currentStreak: number;
+  reviewedToday: number;
+  friendsSince: string;
+}
+
+export interface FriendRequest {
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  requestedAt: string;
+}
+
+export interface FriendsOverview {
+  friends: Friend[];
+  incoming: FriendRequest[];
+  outgoing: FriendRequest[];
+}
+
+export interface UserSearchResult {
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  relation: number;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isMe: boolean;
+  weeklyWords: number;
+  weeklyReviews: number;
+  currentStreak: number;
+}
+
+export interface Leaderboard {
+  from: string;
+  to: string;
+  friendCount: number;
+  entries: LeaderboardEntry[];
+}
+
+export interface PublicProfile {
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  memberSince: string;
+  learnedCards: number;
+  cardsInProgress: number;
+  currentStreak: number;
+  longestStreak: number;
+  reviewedToday: number;
+  weeklyWords: number;
+  weeklyReviews: number;
+  reviewedTotal: number;
+  friendCount: number;
+  friendsSince: string | null;
+}
+
+export interface Achievement {
+  code: string;
+  title: string;
+  description: string;
+  icon: string;
+  target: number;
+  progress: number;
+  unlocked: boolean;
+  unlockedAt: string | null;
+}
+
+export interface Achievements {
+  items: Achievement[];
+  unlockedCount: number;
+  total: number;
+  nextGoal: Achievement | null;
+}
+
+export interface DailyStat {
+  date: string;
+  reviewedCount: number;
+  newWordsStarted: number;
+  correctCount: number;
+  accuracy: number | null;
+}
+
+export interface RetentionPoint {
+  date: string;
+  reviewed: number;
+  correct: number;
+  accuracy: number;
+}
+
+export interface RetentionBucket {
+  key: string;
+  reviewed: number;
+  kept: number;
+  accuracy: number;
+}
+
+export interface RetentionExercise {
+  exercise: number;
+  reviewed: number;
+  kept: number;
+  accuracy: number;
+}
+
+export interface RetentionInsights {
+  days: number;
+  fromUtc: string;
+  reviewed: number;
+  kept: number;
+  accuracy: number;
+  again: number;
+  hard: number;
+  good: number;
+  easy: number;
+  byInterval: RetentionBucket[];
+  byExercise: RetentionExercise[];
+  daily: RetentionPoint[];
+}
+
+export interface Activity {
+  from: string;
+  to: string;
+  days: DailyStat[];
+  retention: RetentionPoint[];
+}
+
+export interface WordSearchResult {
+  id: number;
+  lemma: string;
+  partOfSpeech: string;
+  primaryTranslation: string;
+}
+
+export interface WordImportRow {
+  line: number;
+  lemma: string;
+  translation: string;
+  partOfSpeech: string;
+  exampleEn: string | null;
+  exampleRu: string | null;
+}
+
+export interface WordImportIssue {
+  line: number;
+  message: string;
+}
+
+export interface WordImportResult {
+  added: number;
+  newWordsCreated: number;
+  existingWordsReused: number;
+  skipped: Array<{ line: number | null; message: string }>;
+}
+
+export interface DeckBackup {
+  formatVersion: number;
+  exportedAtUtc?: string;
+  decks: Array<{
+    title: string;
+    description?: string | null;
+    words: Array<{
+      lemma: string;
+      partOfSpeech: string;
+      translation: string;
+      exampleEn?: string | null;
+      exampleRu?: string | null;
+    }>;
+  }>;
+}
+
+export interface DeckImportResult {
+  decksImported: number;
+  wordsImported: number;
+  newWordsCreated: number;
+  existingWordsReused: number;
+}
+
+export interface TelegramLinkCode {
+  code: string;
+  deepLink?: string | null;
+}

@@ -78,6 +78,21 @@ export class AuthService {
     void this.router.navigate(['/']);
   }
 
+  /** Обновляет пользователя в оболочке после правок профиля/аватара. */
+  setUser(user: User): void {
+    this.userSignal.set(user);
+  }
+
+  /** Привязка Telegram из мини-аппа по коду из профиля на сайте. */
+  async linkTelegramFromMiniApp(code: string): Promise<void> {
+    const response = await this.api.post<AuthResponse>(
+      '/api/auth/telegram/link',
+      { initData: this.telegram.initData(), code },
+      { anonymous: true },
+    );
+    this.applyAuth(response);
+  }
+
   clearSession(): void {
     this.api.setToken(null);
     this.tokenSignal.set(null);
