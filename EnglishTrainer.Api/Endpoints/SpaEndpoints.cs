@@ -1,24 +1,20 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.StaticFiles;
 
 namespace EnglishTrainer.Api.Endpoints;
 
 /// <summary>
-/// Адреса интерфейса приложения.
+/// Адреса Angular-интерфейса. Собранная оболочка лежит в <c>wwwroot/index.html</c>
+/// и отдаётся статикой с корня; здесь перечислены только внутренние маршруты,
+/// которым нужен возврат оболочки при прямом заходе или обновлении страницы.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Оболочка приложения — один документ <c>index.html</c>, который сам решает,
-/// что показать по адресу. Раньше адрес жил в хеше (<c>/#/friends</c>), и сервер
-/// о разделах не знал вовсе. Теперь адреса обычные, поэтому каждый из них нужно
-/// отдать серверу — иначе прямой заход на <c>/friends</c> или обновление
-/// страницы (F5) вернуло бы 404.
-/// </para>
-/// <para>
-/// Маршруты перечислены явно, а не шаблоном-перехватчиком на любой путь.
-/// Перехватчик отвечал бы 200 на любой несуществующий адрес, и поисковик получил
-/// бы бесконечное число «мягких» копий главной — это типовая причина потери
-/// позиций, которую потом трудно заметить.
+/// Маршруты перечислены явно и совпадают с <c>frontend/src/app/app.routes.ts</c>,
+/// а не заданы шаблоном-перехватчиком на любой путь. Перехватчик отвечал бы 200
+/// на любой несуществующий адрес, и поисковик получил бы бесконечное число
+/// «мягких» копий главной — это типовая причина потери позиций, которую потом
+/// трудно заметить. Публичные SEO-страницы (<c>/decks</c>, <c>/grammar</c>, …)
+/// остаются за Razor Pages и в этот список не входят.
 /// </para>
 /// <para>
 /// Разделы закрыты входом, поэтому каждый ответ несёт <c>noindex</c>: в выдаче
@@ -28,22 +24,24 @@ namespace EnglishTrainer.Api.Endpoints;
 /// </remarks>
 public static class SpaEndpoints
 {
-    private static readonly FileExtensionContentTypeProvider ContentTypes = new();
-
     private static readonly string[] Routes =
     [
+        "/login",
+        "/forgot",
+        "/reset",
+        "/updates",
+        "/telegram",
         "/study",
+        "/study/session",
+        "/study/deck/{slug}",
+        "/words",
+        "/words/{scope}",
         "/favorites",
         "/friends",
         "/settings",
-          "/profile",
-          "/progress",
-        "/updates",
-        "/forgot",
-        "/reset",
-        "/words",
-        "/words/{scope}",
-        "/user/{username}"
+        "/profile",
+        "/progress",
+        "/user/{username}",
     ];
 
     public static IEndpointRouteBuilder MapSpaEndpoints(this IEndpointRouteBuilder app)
@@ -61,95 +59,39 @@ public static class SpaEndpoints
                     context.Response.Headers.CacheControl = "no-cache, must-revalidate";
 
                     var indexPath = Path.Combine(environment.WebRootPath, "index.html");
+
+                    if (!File.Exists(indexPath))
+                    {
+                        // Честный отказ вместо пустой страницы: без Angular-сборки
+                        // приложение не запустится, и это должно быть видно сразу.
+                        return Results.NotFound("Angular-приложение не собрано.");
+                    }
+
                     return Results.File(indexPath, "text/html; charset=utf-8");
                 })
                 .WithTags("Интерфейс")
                 .AllowAnonymous();
         }
 
-        return app;
-    }
+        // Старые адреса беты /app/... ведут на те же страницы с корня. Закладки
+        // и ссылки из переписки продолжают работать после переключения адреса.
+        app.MapGet("/app", (HttpContext context) =>
+                Results.Redirect(
+                    context.Request.QueryString.HasValue ? "/" + context.Request.QueryString.Value : "/",
+                    permanent: true))
+            .WithTags("Интерфейс")
+            .AllowAnonymous();
 
-    /// <summary>
-    /// Бета-версия интерфейса на Angular: отдельный префикс <c>/app</c>.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Основной интерфейс пока остаётся прежним: в Angular перенесена только
-    /// часть разделов, и подменять им всю оболочку значило бы убрать у людей
-    /// работающие «Друзья», «Настройки», «Профиль» и «Удержание».
-    /// </para>
-    /// <para>
-    /// Angular собирается в <c>wwwroot/app</c> в образе (стадия frontend-build
-    /// в Dockerfile). Статика отдаётся обычным UseStaticFiles,
-    /// а на внутренние адреса Angular (например, <c>/app/study</c>) сервер
-    /// отвечает его <c>index.html</c>, чтобы F5 и прямые ссылки не давали 404.
-    /// </para>
-    /// <para>
-    /// Запрос несуществующего файла с расширением — честный 404, а не оболочка:
-    /// иначе браузер получил бы HTML вместо скрипта и ошибка выглядела бы
-    /// загадочной. Бета закрыта от индексации, чтобы не плодить дубли страниц.
-    /// </para>
-    /// </remarks>
-    public static IEndpointRouteBuilder MapAngularApp(this IEndpointRouteBuilder app)
-    {
-        app.MapGet("/app/{**path}", (
-                string? path,
-                HttpContext context,
-                [FromServices] IWebHostEnvironment environment) =>
+        app.MapGet("/app/{**path}", (string? path, HttpContext context) =>
             {
-                // Маршрут /app/{**path} совпадает и с /app без косой черты.
-                // Выравниваем адрес: базовый href у Angular — /app/, и без
-                // завершающей косой черты относительные ссылки считались бы
-                // от корня сайта. Проверяем именно путь запроса, иначе
-                // безусловный Redirect("/app/") зацикливался бы сам на себя.
-                if (context.Request.Path.Value == "/app")
+                var target = "/" + (path ?? string.Empty).TrimStart('/');
+
+                if (context.Request.QueryString.HasValue)
                 {
-                    return Results.Redirect("/app/");
+                    target += context.Request.QueryString.Value;
                 }
 
-                // Статика под /app/ отдаётся здесь же, а не только обычным
-                // UseStaticFiles: маршрут-ловушка /app/{**path} успевает
-                // сработать раньше, и без этого файлы main-*.js получали бы
-                // 404, хотя лежат на диске.
-                var root = Path.GetFullPath(Path.Combine(environment.WebRootPath, "app"));
-                var relative = string.IsNullOrEmpty(path) ? "index.html" : path;
-                var candidate = Path.GetFullPath(
-                    Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
-
-                // Защита от выхода за пределы wwwroot/app через .. в адресе.
-                if (!candidate.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-                {
-                    return Results.NotFound();
-                }
-
-                if (File.Exists(candidate) && !relative.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
-                {
-                    context.Response.Headers.CacheControl = "no-cache, must-revalidate";
-                    var contentType = ContentTypes.TryGetContentType(candidate, out var known)
-                        ? known
-                        : "application/octet-stream";
-                    return Results.File(candidate, contentType);
-                }
-
-                // Файл с расширением, которого нет на диске, — честный 404,
-                // а не HTML-оболочка вместо скрипта.
-                if (!string.IsNullOrEmpty(path) && Path.HasExtension(path))
-                {
-                    return Results.NotFound();
-                }
-
-                var indexPath = Path.Combine(root, "index.html");
-
-                if (!File.Exists(indexPath))
-                {
-                    return Results.NotFound("Angular-приложение не собрано.");
-                }
-
-                context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
-                context.Response.Headers.CacheControl = "no-cache, must-revalidate";
-
-                return Results.File(indexPath, "text/html; charset=utf-8");
+                return Results.Redirect(target, permanent: true);
             })
             .WithTags("Интерфейс")
             .AllowAnonymous();

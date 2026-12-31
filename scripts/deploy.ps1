@@ -455,7 +455,6 @@ $excludeArgs = @(
     '--exclude=.git', '--exclude=.vs', '--exclude=.pgdata', '--exclude=.dotnet-home',
     '--exclude=.tools',
     '--exclude=frontend/node_modules', '--exclude=frontend/dist', '--exclude=frontend/.angular',
-    '--exclude=EnglishTrainer.Api/wwwroot/app',
     '--exclude=tests', '--exclude=uploads',
     '--exclude=appsettings.Local.json', '--exclude=EnglishTrainer.Api/wwwroot/avatars',
     '--exclude=deploy/Caddyfile', '--exclude=docker-compose.prod.yml'
@@ -477,6 +476,11 @@ Write-Note 'Первый раз это несколько минут: скачи
 $remoteCommand = @"
 set -e
 mkdir -p '$RemotePath'
+# 2.0.0: старый интерфейс на чистом JS удалён. Архив распаковывается поверх
+# прежней копии и сам по себе удалённые файлы не стирает — убираем их явно,
+# иначе они остались бы в образе и отдавались бы по старым адресам.
+rm -rf '$RemotePath/EnglishTrainer.Api/wwwroot/js'
+rm -f '$RemotePath/EnglishTrainer.Api/wwwroot/index.html' '$RemotePath/EnglishTrainer.Api/wwwroot/styles.css'
 tar xzf /tmp/english-trainer-deploy.tar.gz -C '$RemotePath'
 rm -f /tmp/english-trainer-deploy.tar.gz
 cd '$RemotePath'

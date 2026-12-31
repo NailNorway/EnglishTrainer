@@ -172,8 +172,7 @@ curl -sS https://englishtrainer.site/seo.js | head -5
 | `EnglishTrainer.Api/Seo/SeoOptions.cs` | Настройки: адрес, счётчик, файлы подтверждения |
 | `EnglishTrainer.Api/Seo/StructuredData.cs` | Разметка schema.org |
 | `EnglishTrainer.Api/Endpoints/SeoEndpoints.cs` | `robots.txt`, `sitemap.xml`, `seo.js`, файлы подтверждения |
-| `EnglishTrainer.Api/Endpoints/SpaEndpoints.cs` | Оболочка приложения по обычным адресам |
+| `EnglishTrainer.Api/Endpoints/SpaEndpoints.cs` | Оболочка Angular по адресам приложения; старые `/app/...` перенаправляются на корень |
 | `EnglishTrainer.Application/Services/PublicCatalogService.cs` | Данные для публичных страниц |
-| `EnglishTrainer.Api/wwwroot/js/app.js` | Роутер, перехват ссылок, учёт переходов |
-| `scripts/js-smoke.mjs` | Дымовой тест интерфейса (гость и вошедший) |
-| `scripts/check-js-calls.mjs` | Поиск вызовов несуществующих функций |
+| `frontend/src/app/app.routes.ts` | Маршрутизатор Angular-интерфейса |
+| `frontend/src/app/pages/updates/releases.ts` | Список правок и версий на странице «Что нового» |

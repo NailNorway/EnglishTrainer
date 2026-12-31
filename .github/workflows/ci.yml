@@ -78,11 +78,11 @@ jobs:
           npm run build
           npm test -- --watch=false
 
-      - name: Словарь и интерфейс без браузера
-        run: |
-          node scripts/dictionary-quality.mjs
-          node scripts/js-smoke.mjs
-          SMOKE_TOKEN=1 node scripts/js-smoke.mjs
+      - name: Angular в wwwroot для сквозных проверок
+        run: cp -r frontend/dist/frontend/browser/. EnglishTrainer.Api/wwwroot/
+
+      - name: Словарь без браузера
+        run: node scripts/dictionary-quality.mjs
 
       - name: Все тесты решения
         run: >

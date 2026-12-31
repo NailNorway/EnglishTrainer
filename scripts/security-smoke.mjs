@@ -9,8 +9,6 @@
 // в локальном режиме письмо с одноразовой ссылкой пишется в журнал API.
 
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const valueOf = (name, fallback = '') => {
@@ -116,12 +114,6 @@ async function untilStatus(executor, expected, attempts = 24) {
 }
 
 console.log(`Проверка безопасности API: ${baseUrl}`);
-
-// ── Экранирование пользовательского текста ───────────────────────────────────
-const ui = await import(pathToFileURL(resolve(import.meta.dirname, '../EnglishTrainer.Api/wwwroot/js/ui.js')).href);
-const escaped = ui.esc('"><img src=x onerror=alert(1)>&\'');
-check('esc экранирует кавычки, угловые скобки и амперсанд',
-    escaped === '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;&amp;&#39;', escaped);
 
 // ── Смена пароля отзывает ранее выданный JWT ────────────────────────────────
 console.log('\nОтзыв токена после смены пароля');
