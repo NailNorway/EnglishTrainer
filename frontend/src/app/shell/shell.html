@@ -18,19 +18,22 @@
           @if (item.badge === 'favorites' && favoritesCount() > 0) {
             <span class="badge badge--brand">{{ favoritesCount() }}</span>
           }
+          @if (item.badge === 'friends' && friendsCount() > 0) {
+            <span class="badge badge--brand">{{ friendsCount() }}</span>
+          }
         </a>
       }
     </nav>
     <div class="sidebar-foot">
       @if (user(); as u) {
         <div class="user-chip">
-          <div class="avatar avatar--sm">
-            @if (u.avatarUrl) {
-              <img [src]="u.avatarUrl" alt="" loading="lazy">
-            } @else {
-              {{ avatarInitials() }}
-            }
-          </div>
+          <app-avatar
+            [avatarUrl]="u.avatarUrl"
+            [displayName]="u.displayName"
+            [username]="u.username"
+            [email]="u.email"
+            [small]="true"
+          />
           <div class="user-chip__name">
             <b>{{ u.displayName }}</b>
             <span>@{{ u.username }}</span>

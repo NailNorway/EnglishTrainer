@@ -1,0 +1,78 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="users" /></div>
+    <div class="empty__title">Профиль недоступен</div>
+    <p class="empty__text">{{ error() }}</p>
+    <a class="btn btn--primary" routerLink="/friends">К друзьям</a>
+  </div>
+} @else if (profile(); as profile) {
+  <div class="card avatar-editor">
+    <app-avatar
+      [avatarUrl]="profile.avatarUrl"
+      [displayName]="profile.displayName"
+      [username]="profile.username"
+      [large]="true"
+    />
+
+    <div class="avatar-editor__actions">
+      <div>
+        <h2>{{ profile.displayName }}</h2>
+        <p class="hint" style="margin-top: 4px">
+          @{{ profile.username }}{{ isMe() ? ' · это вы' : '' }}
+        </p>
+      </div>
+
+      <div class="row">
+        <a class="btn btn--ghost btn--sm" routerLink="/friends">
+          <app-icon name="users" [small]="true" /> К друзьям
+        </a>
+        @if (!isMe()) {
+          <button type="button" class="btn btn--ghost btn--sm" (click)="removeFriend()">
+            <app-icon name="close" [small]="true" /> Убрать из друзей
+          </button>
+        }
+      </div>
+    </div>
+
+    <div style="margin-left: auto; text-align: right">
+      <div class="badge badge--flame">
+        🔥 серия {{ plural(profile.currentStreak, ['день', 'дня', 'дней']) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><app-icon name="chart" [small]="true" /> Прогресс</div>
+
+  <div class="stat-grid">
+    <div class="stat stat--accent"><b>{{ profile.learnedCards }}</b><span>выучено</span></div>
+    <div class="stat"><b>{{ profile.cardsInProgress }}</b><span>в работе</span></div>
+    <div class="stat"><b>{{ profile.reviewedTotal }}</b><span>ответов всего</span></div>
+    <div class="stat"><b>{{ profile.longestStreak }}</b><span>лучшая серия</span></div>
+    <div class="stat"><b>{{ profile.friendCount }}</b><span>друзей</span></div>
+    <div class="stat"><b>{{ profile.reviewedToday }}</b><span>ответов сегодня</span></div>
+  </div>
+
+  <div class="section-title"><app-icon name="chart" [small]="true" /> Последняя неделя</div>
+
+  <div class="card">
+    <p class="hint" style="margin-bottom: 12px">
+      Семь дней по часовому поясу @{{ profile.username }} — так же, как в рейтинге среди друзей.
+    </p>
+    <div class="stat-grid">
+      <div class="stat"><b>{{ profile.weeklyWords }}</b><span>новых слов за неделю</span></div>
+      <div class="stat"><b>{{ profile.weeklyReviews }}</b><span>ответов за неделю</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="kv">
+      <div class="kv__row"><dt>В сервисе с</dt><dd>{{ formatDate(profile.memberSince) }}</dd></div>
+      <div class="kv__row">
+        <dt>Друзья</dt>
+        <dd>{{ profile.friendsSince ? 'с ' + formatDate(profile.friendsSince) : 'это вы' }}</dd>
+      </div>
+    </dl>
+  </div>
+}

@@ -1,0 +1,188 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="chart" /></div>
+    <div class="empty__title">Не удалось загрузить статистику</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else if (data(); as data) {
+  <div class="row progress-toolbar">
+    <a class="btn btn--ghost btn--sm" routerLink="/profile">
+      <app-icon name="user" [small]="true" /> К профилю
+    </a>
+    <label class="progress-period">
+      <span>Период</span>
+      <select
+        aria-label="Период статистики удержания"
+        [ngModel]="days()"
+        (ngModelChange)="changeDays($event)"
+      >
+        @for (value of activityOptions; track value) {
+          <option [value]="value">{{ value }} дней</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <p class="hint progress-lead">
+    <b>Удержание</b> — доля повторений, после которых вы не нажали «Не знаю» и не забыли слово.
+    Это не экзаменационная оценка: число подсказывает, какие интервалы и упражнения стоит потренировать.
+    Используется журнал SM-2, FSRS не внедряется.
+  </p>
+
+  <section class="activity-panel" aria-labelledby="activity-title">
+    <div class="activity-panel__head">
+      <div>
+        <p class="eyebrow">Ритм занятий</p>
+        <h2 id="activity-title">Календарь активности</h2>
+      </div>
+      <div class="activity-panel__stat">
+        <b>{{ activeDays() }}</b>
+        <span>{{ activeDays() === 1 ? 'день с ответами' : 'дней с ответами' }} за год</span>
+      </div>
+    </div>
+    <p class="hint activity-panel__lead">
+      @if (totalAnswers() > 0) {
+        За последние 12 месяцев — {{ totalAnswers() }} {{ totalAnswers() === 1 ? 'ответ' : 'ответов' }}.
+        Зелёная клетка означает, что в этот день вы ответили хотя бы на одну карточку.
+      } @else {
+        Пока календарь пустой. Ответьте на одну карточку — сегодняшняя клетка станет зелёной.
+      }
+    </p>
+    <div
+      #activityScroll
+      class="activity-scroll"
+      tabindex="0"
+      aria-label="Календарь ответов за последние 12 месяцев"
+    >
+      <div
+        class="activity-grid"
+        role="list"
+        [attr.aria-label]="'Дни с занятиями. ' + activeDays() + ' из ' + activityDays().length + ' дней с ответами.'"
+      >
+        @for (index of leadingIndexes(); track index) {
+          <span class="activity-cell activity-cell--empty" aria-hidden="true"></span>
+        }
+        @for (cell of activityCells(); track cell.date) {
+          <span
+            class="activity-cell"
+            [class.is-active]="cell.active"
+            role="listitem"
+            [attr.aria-label]="cell.label"
+            [attr.title]="cell.label"
+          ></span>
+        }
+      </div>
+    </div>
+    <div class="activity-legend" aria-hidden="true">
+      <span>Нет ответов</span>
+      <i class="activity-cell"></i>
+      <i class="activity-cell is-active"></i>
+      <span>Был ответ</span>
+    </div>
+  </section>
+
+  @if (data.reviewed === 0) {
+    <div class="empty" role="status" aria-live="polite">
+      <div class="empty__icon"><app-icon name="chart" /></div>
+      <div class="empty__title">Данных за этот период пока нет</div>
+      <p class="empty__text">
+        Ответьте на несколько карточек — здесь появится удержание по интервалам,
+        упражнениям и дням. Старые ответы тоже сохраняются в журнале.
+      </p>
+      <a class="btn btn--primary" routerLink="/study"><app-icon name="play" [small]="true" /> К тренировке</a>
+    </div>
+  } @else {
+    <div class="stat-grid progress-summary">
+      <div class="stat stat--accent"><b>{{ percent(data.accuracy) }}%</b><span>удержание за {{ data.days }} дней</span></div>
+      <div class="stat"><b>{{ data.reviewed }}</b><span>ответов в журнале</span></div>
+      <div class="stat"><b>{{ data.kept }}</b><span>без «забыл»</span></div>
+      <div class="stat"><b>{{ data.again }}</b><span>оценок «забыл»</span></div>
+    </div>
+
+    <p class="hint">
+      В журнале: «забыл» — {{ data.again }}, «трудно» — {{ data.hard }},
+      «хорошо» — {{ data.good }}, «легко» — {{ data.easy }}.
+      @if (data.reviewed < 20) {
+        Пока ответов мало — относитесь к процентам как к первым наблюдениям, а не к выводу.
+      }
+    </p>
+
+    <div class="section-title"><app-icon name="chart" [small]="true" /> Удержание по дням</div>
+    @if (dailyRows().length) {
+      <div
+        class="retention-chart"
+        role="img"
+        aria-label="Удержание по дням. Высота столбца — доля ответов без оценки забыл; подписи показывают день и процент."
+      >
+        @for (point of dailyRows(); track point.date) {
+          <div
+            class="retention-chart__col"
+            [attr.title]="point.date + ': ' + point.percent + '%, ответов: ' + point.reviewed"
+          >
+            <span class="retention-chart__value">{{ point.percent }}%</span>
+            <span class="retention-chart__track" aria-hidden="true">
+              <span [style.height.%]="point.height"></span>
+            </span>
+            <small>{{ point.label }}</small>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="hint">За этот период ежедневных данных пока нет.</p>
+    }
+
+    <div class="section-title"><app-icon name="refresh" [small]="true" /> После какого интервала вспомнили</div>
+    @if (intervalRows().length) {
+      <div class="retention-breakdown" role="group" aria-label="Интервал">
+        @for (row of intervalRows(); track row.label) {
+          <div class="retention-row">
+            <span class="retention-row__label">
+              {{ row.label }}
+              <small>{{ row.reviewed }} {{ answersWord(row.reviewed) }}</small>
+            </span>
+            <span class="retention-row__track" aria-hidden="true">
+              <span [style.width.%]="row.percent"></span>
+            </span>
+            <b class="retention-row__value">{{ row.percent }}%</b>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="hint">За этот период ответов этого вида ещё не было.</p>
+    }
+
+    <div class="section-title"><app-icon name="book" [small]="true" /> Где именно забываем</div>
+    @if (exerciseRows().length) {
+      <div class="retention-breakdown" role="group" aria-label="Упражнение">
+        @for (row of exerciseRows(); track row.label) {
+          <div class="retention-row">
+            <span class="retention-row__label">
+              {{ row.label }}
+              <small>{{ row.reviewed }} {{ answersWord(row.reviewed) }}</small>
+            </span>
+            <span class="retention-row__track" aria-hidden="true">
+              <span [style.width.%]="row.percent"></span>
+            </span>
+            <b class="retention-row__value">{{ row.percent }}%</b>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="hint">За этот период ответов этого вида ещё не было.</p>
+    }
+
+    <p class="hint progress-note">
+      Сравнивайте срезы с примерно одинаковым числом ответов.
+      20 ответов после интервала говорят больше, чем один.
+      Смена упражнений — часть запоминания, а не отдельная оценка способностей.
+    </p>
+    <div class="row">
+      <a class="btn btn--primary" routerLink="/study">
+        <app-icon name="play" [small]="true" /> Продолжить тренировку
+      </a>
+    </div>
+  }
+}

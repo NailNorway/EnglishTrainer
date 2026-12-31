@@ -1,0 +1,72 @@
+<div class="auth-screen public-updates">
+  <div class="public-updates__inner">
+    <div class="row" style="margin-bottom: 14px">
+      <a class="btn btn--ghost btn--sm" [routerLink]="isAuthenticated() ? '/profile' : '/'">
+        <app-icon name="close" [small]="true" />
+        {{ isAuthenticated() ? 'В профиль' : 'На главную' }}
+      </a>
+    </div>
+
+    <div class="card release release--lead">
+      <div class="release__head">
+        <span class="badge badge--brand">v{{ latest.version }}</span>
+        <span class="release__date">{{ formatDate(latest.date) }}</span>
+        @if (runningVersion()) {
+          <span class="release__running">в приложении v{{ runningVersion() }}</span>
+        }
+      </div>
+
+      <h2 class="release__title">{{ latest.title }}</h2>
+
+      @if (isOutdated()) {
+        <p class="hint release__warning">
+          Список правок новее установленного приложения — значит обновление
+          ещё не выкачено на этот сервер.
+        </p>
+      }
+
+      @for (group of latest.groups; track group.title) {
+        <div class="release__group">{{ group.title }}</div>
+        <ul class="release__items">
+          @for (item of group.items; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="section-title"><app-icon name="refresh" [small]="true" /> Как это было раньше</div>
+
+    @for (release of previous; track release.version) {
+      <div class="release">
+        <div class="release__head">
+          <span class="badge">v{{ release.version }}</span>
+          <span class="release__date">{{ formatDate(release.date) }}</span>
+        </div>
+
+        <div class="release__title release__title--small">{{ release.title }}</div>
+
+        @for (group of release.groups; track group.title) {
+          <div class="release__group">{{ group.title }}</div>
+          <ul class="release__items">
+            @for (item of group.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    <div class="row" style="margin-top: 18px">
+      <a class="btn btn--ghost" [routerLink]="isAuthenticated() ? '/profile' : '/'">
+        <app-icon [name]="isAuthenticated() ? 'user' : 'close'" [small]="true" />
+        {{ isAuthenticated() ? 'В профиль' : 'На главную' }}
+      </a>
+    </div>
+
+    <p class="hint" style="margin-top: 14px">
+      Список ведётся вручную, по одной записи на выпуск. Номер версии показан
+      у каждой записи: по нему видно, обновилось ли приложение.
+    </p>
+  </div>
+</div>

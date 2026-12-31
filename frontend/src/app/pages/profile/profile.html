@@ -1,0 +1,223 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить профиль</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else if (profile(); as profile) {
+  <div class="card avatar-editor">
+    <app-avatar
+      [avatarUrl]="profile.user.avatarUrl"
+      [displayName]="profile.user.displayName"
+      [username]="profile.user.username"
+      [email]="profile.user.email"
+      [large]="true"
+    />
+
+    <div class="avatar-editor__actions">
+      <div>
+        <h2>{{ profile.user.displayName }}</h2>
+        <p class="hint" style="margin-top: 4px">@{{ profile.user.username }} · {{ profile.user.email }}</p>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn btn--ghost btn--sm" (click)="uploadAvatar()">
+          <app-icon name="plus" [small]="true" /> {{ profile.user.avatarUrl ? 'Заменить фото' : 'Загрузить фото' }}
+        </button>
+        @if (profile.user.avatarUrl) {
+          <button type="button" class="btn btn--ghost btn--sm" (click)="removeAvatar()">
+            <app-icon name="close" [small]="true" /> Удалить
+          </button>
+        }
+        <input #avatarFile type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onAvatarSelected($event)">
+      </div>
+
+      <p class="hint">JPEG, PNG или WebP, не больше 2 МиБ.</p>
+    </div>
+
+    <div style="margin-left: auto; text-align: right">
+      <div class="badge badge--flame">
+        🔥 серия {{ plural(profile.currentStreak, ['день', 'дня', 'дней']) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><app-icon name="chart" [small]="true" /> Прогресс</div>
+
+  <div class="stat-grid">
+    <div class="stat stat--accent"><b>{{ profile.learnedCards }}</b><span>выучено</span></div>
+    <div class="stat"><b>{{ profile.cardsInProgress }}</b><span>в работе</span></div>
+    <div class="stat"><b>{{ profile.totalCards }}</b><span>всего начато</span></div>
+    <div class="stat"><b>{{ profile.reviewedTotal }}</b><span>ответов всего</span></div>
+    <div class="stat"><b>{{ profile.longestStreak }}</b><span>лучшая серия</span></div>
+    <div class="stat"><b>{{ profile.favoriteCount }}</b><span>в избранном</span></div>
+    <div class="stat"><b>{{ profile.friendCount }}</b><span>друзей</span></div>
+  </div>
+
+  <div class="row" style="margin: 14px 0 6px">
+    <a class="btn btn--primary btn--sm" routerLink="/progress">
+      <app-icon name="chart" [small]="true" /> Удержание: интервалы и упражнения
+    </a>
+  </div>
+
+  <div class="section-title">
+    <app-icon name="star" [small]="true" /> Достижения
+    @if (achievements(); as a) {
+      <span class="badge">{{ a.unlockedCount }} из {{ a.total }}</span>
+    }
+  </div>
+
+  @if (achievements(); as a) {
+    @if (a.nextGoal; as goal) {
+      <div class="card goal">
+        <div class="goal__head">
+          <span class="goal__mark" aria-hidden="true">{{ goal.icon ?? '🎯' }}</span>
+          <div>
+            <b>{{ goal.title }}</b>
+            <p class="hint">{{ goal.description }}</p>
+          </div>
+          <span class="spacer"></span>
+          <span class="badge">{{ goal.progress }} из {{ goal.target }}</span>
+        </div>
+        <div class="bar"><span [style.width.%]="progressPercent(goal)"></span></div>
+        <p class="hint">Достижений получено: {{ a.unlockedCount }} из {{ a.total }}</p>
+      </div>
+    }
+
+    <div class="achievement-grid">
+      @for (item of a.items; track item.code) {
+        <div class="achievement" [class.is-unlocked]="item.unlocked">
+          <div class="achievement__mark" aria-hidden="true">{{ item.icon ?? '🏅' }}</div>
+          <div class="achievement__body">
+            <b>{{ item.title }}</b>
+            <span class="hint">
+              @if (item.unlocked) {
+                получено {{ formatDate(item.unlockedAt) }}
+              } @else {
+                {{ item.description }}
+              }
+            </span>
+            @if (!item.unlocked) {
+              <div class="bar"><span [style.width.%]="progressPercent(item)"></span></div>
+              <span class="hint">{{ item.progress }} из {{ item.target }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="section-title"><app-icon name="user" [small]="true" /> Данные аккаунта</div>
+
+  <div class="card">
+    <dl class="kv">
+      <div class="kv__row"><dt>Ник</dt><dd>@{{ profile.user.username }}</dd></div>
+      <div class="kv__row"><dt>Email</dt><dd>{{ profile.user.email }}</dd></div>
+      <div class="kv__row"><dt>Дата регистрации</dt><dd>{{ formatDate(profile.user.createdAt) }}</dd></div>
+      <div class="kv__row"><dt>Часовой пояс</dt><dd>{{ profile.user.timeZoneId }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="section-title"><app-icon name="send" [small]="true" /> Telegram</div>
+
+  <div class="card">
+    <p class="hint">
+      @if (profile.user.telegramLinked) {
+        Telegram привязан: напоминания и слово дня приходят в чат с ботом.
+      } @else {
+        Telegram не привязан. Без него напоминания присылать некуда — браузерные не работают,
+        когда вкладка закрыта.
+      }
+    </p>
+
+    <div class="row" style="margin-top: 12px">
+      <button type="button" class="btn btn--ghost btn--sm" [disabled]="telegramBusy()" (click)="requestTelegramLink()">
+        <app-icon name="send" [small]="true" />
+        {{ profile.user.telegramLinked ? 'Привязать другой аккаунт' : 'Привязать Telegram' }}
+      </button>
+      @if (profile.user.telegramLinked) {
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="telegramBusy()" (click)="unlinkTelegram()">
+          <app-icon name="close" [small]="true" /> Отвязать
+        </button>
+      }
+    </div>
+
+    @if (linkCode(); as link) {
+      <div class="link-code">
+        <p class="hint">Код действует 15 минут и срабатывает один раз.</p>
+        <p class="link-code__value">{{ link.code }}</p>
+        @if (link.deepLink) {
+          <p class="hint">
+            Откройте бота и отправьте ему этот код — или нажмите
+            <a [href]="link.deepLink" target="_blank" rel="noopener">ссылку на бота</a>,
+            она подставит код сама.
+          </p>
+        } @else {
+          <p class="hint">Отправьте боту команду <code>/link {{ link.code }}</code>.</p>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="section-title"><app-icon name="refresh" [small]="true" /> Приложение</div>
+
+  <div class="card">
+    <div class="row" style="align-items: center; gap: 12px; flex-wrap: wrap">
+      <div style="flex: 1; min-width: 200px">
+        <b>Что нового</b>
+        <p class="hint" style="margin-top: 4px">Что исправлено и что появилось — по версиям.</p>
+      </div>
+      <a class="btn btn--ghost" routerLink="/updates">
+        <app-icon name="refresh" [small]="true" /> Открыть
+        <span class="muted">{{ version() }}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="section-title"><app-icon name="settings" [small]="true" /> Изменить</div>
+  <form class="card" (ngSubmit)="saveProfile()">
+    <div class="form-grid">
+      <label class="field">
+        <span>Ник <em class="muted">— по нему вас находят друзья</em></span>
+        <input
+          type="text"
+          name="username"
+          minlength="3"
+          maxlength="32"
+          autocomplete="off"
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+        >
+      </label>
+
+      <label class="field">
+        <span>Отображаемое имя</span>
+        <input
+          type="text"
+          name="displayName"
+          maxlength="64"
+          [ngModel]="displayName()"
+          (ngModelChange)="displayName.set($event)"
+        >
+      </label>
+    </div>
+
+    <p class="hint">
+      В нике допустимы латинские буквы, цифры, дефис и подчёркивание.
+      Регистр не важен: «Ivan» и «ivan» — один и тот же ник.
+    </p>
+
+    <div class="row" style="margin-top: 18px">
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? '…' : 'Сохранить' }}
+      </button>
+      <button type="button" class="btn btn--ghost" (click)="retry()">Отменить</button>
+      @if (!telegram.isActive) {
+        <button type="button" class="btn btn--ghost" (click)="logout()">Выйти</button>
+      }
+    </div>
+  </form>
+}

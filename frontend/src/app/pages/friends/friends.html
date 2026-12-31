@@ -1,0 +1,217 @@
+@if (loading()) {
+  <p class="hint">Загрузка…</p>
+} @else if (error()) {
+  <div class="empty" role="status" aria-live="polite">
+    <div class="empty__icon"><app-icon name="bulb" /></div>
+    <div class="empty__title">Не удалось загрузить друзей</div>
+    <p class="empty__text">{{ error() }}</p>
+    <button type="button" class="btn btn--primary" (click)="retry()">Повторить</button>
+  </div>
+} @else {
+  @if (leaderboard(); as leaderboard) {
+    @if (leaderboard.entries.length > 1) {
+      <div class="section-title">
+        <app-icon name="chart" [small]="true" /> Рейтинг недели
+        <span class="badge">{{ leaderboard.friendCount + 1 }}</span>
+      </div>
+      <div class="card">
+        <p class="hint" style="margin-bottom: 12px">
+          Последние семь дней по вашему часовому поясу. Порядок: слова за неделю,
+          затем ответы, затем серия дней.
+        </p>
+        <ol class="leaderboard">
+          @for (entry of leaderboard.entries; track entry.username) {
+            <li class="leaderboard__row" [class.is-me]="entry.isMe">
+              <span class="leaderboard__rank">{{ entry.rank }}</span>
+              <app-avatar
+                [avatarUrl]="entry.avatarUrl"
+                [displayName]="entry.displayName"
+                [username]="entry.username"
+                [small]="true"
+              />
+              <span class="leaderboard__name">
+                <a class="person" [routerLink]="['/user', entry.username]">
+                  <b>
+                    {{ entry.displayName }}
+                    @if (entry.isMe) {
+                      <em class="muted">— вы</em>
+                    }
+                  </b>
+                  <span class="hint">@{{ entry.username }}</span>
+                </a>
+              </span>
+              <span class="leaderboard__score">
+                <b>{{ entry.weeklyWords }}</b>
+                <span class="hint">{{ plural(entry.weeklyWords, ['слово', 'слова', 'слов']) }} за неделю</span>
+              </span>
+              <span class="leaderboard__streak" title="Серия дней">
+                {{ entry.currentStreak > 0 ? '🔥 ' + entry.currentStreak : '—' }}
+              </span>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  }
+
+  <div class="card">
+    <div class="section-title" style="margin: 0 0 12px">
+      <app-icon name="search" [small]="true" /> Найти человека
+    </div>
+    <form class="search-box" (ngSubmit)="submitSearch()">
+      <input
+        name="query"
+        placeholder="Ник, например johannesmetz98"
+        autocomplete="off"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      >
+      <button type="submit" class="btn btn--primary">
+        <app-icon name="search" [small]="true" /> Найти
+      </button>
+    </form>
+    <div style="margin-top: 14px">
+      @if (searching()) {
+        <p class="hint">Ищем…</p>
+      } @else if (searchMessage()) {
+        <p class="hint">{{ searchMessage() }}</p>
+      } @else if (searchResults().length) {
+        <div class="word-list">
+          @for (result of searchResults(); track result.username) {
+            <div class="friend-row" style="box-shadow: none; background: var(--surface-2)">
+              <app-avatar
+                [avatarUrl]="result.avatarUrl"
+                [displayName]="result.displayName"
+                [username]="result.username"
+              />
+              <div class="friend-row__name">
+                <b>{{ result.displayName }}</b>
+                <span>@{{ result.username }}</span>
+              </div>
+              @switch (result.relation) {
+                @case (RELATION.FRIENDS) {
+                  <span class="badge badge--learned">уже друзья</span>
+                }
+                @case (RELATION.OUTGOING) {
+                  <span class="badge">заявка отправлена</span>
+                }
+                @case (RELATION.INCOMING) {
+                  <button type="button" class="btn btn--ok btn--sm" (click)="accept(result.username)">
+                    <app-icon name="check" [small]="true" /> Принять заявку
+                  </button>
+                }
+                @default {
+                  <button type="button" class="btn btn--primary btn--sm" (click)="add(result.username)">
+                    <app-icon name="plus" [small]="true" /> В друзья
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (overview().incoming.length) {
+    <div class="section-title">
+      <app-icon name="users" [small]="true" /> Входящие заявки
+      <span class="badge badge--brand">{{ overview().incoming.length }}</span>
+    </div>
+    <div class="word-list">
+      @for (request of overview().incoming; track request.username) {
+        <div class="friend-row">
+          <app-avatar
+            [avatarUrl]="request.avatarUrl"
+            [displayName]="request.displayName"
+            [username]="request.username"
+          />
+          <div class="friend-row__name">
+            <b>{{ request.displayName }}</b>
+            <span>@{{ request.username }}</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn--ok btn--sm" (click)="accept(request.username)">
+              <app-icon name="check" [small]="true" /> Принять
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="decline(request.username)">
+              Отклонить
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (overview().friends.length) {
+    <div class="section-title">
+      <app-icon name="users" [small]="true" /> Друзья
+      <span class="badge">{{ overview().friends.length }}</span>
+    </div>
+    <div class="word-list">
+      @for (friend of overview().friends; track friend.username) {
+        <div class="friend-row">
+          <app-avatar
+            [avatarUrl]="friend.avatarUrl"
+            [displayName]="friend.displayName"
+            [username]="friend.username"
+          />
+          <div class="friend-row__name">
+            <a class="person" [routerLink]="['/user', friend.username]">
+              <b>{{ friend.displayName }}</b>
+              <span>@{{ friend.username }} · {{ friendSince(friend) }}</span>
+            </a>
+          </div>
+          <div class="friend-row__stats">
+            <div><b>{{ friend.learnedCards }}</b><span>выучено</span></div>
+            <div><b>🔥 {{ friend.currentStreak }}</b><span>серия</span></div>
+            <div><b>{{ friend.reviewedToday }}</b><span>сегодня</span></div>
+          </div>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            title="Убрать из друзей"
+            (click)="remove(friend.username, 'Убрать @' + friend.username + ' из друзей?')"
+          >
+            <app-icon name="close" [small]="true" />
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty" role="status" aria-live="polite">
+      <div class="empty__icon"><app-icon name="users" /></div>
+      <div class="empty__title">Друзей пока нет</div>
+      <p class="empty__text">
+        Найдите человека по нику и отправьте заявку. В списке будет видно, сколько слов
+        он выучил и какая у него серия дней — это хорошо мотивирует.
+      </p>
+    </div>
+  }
+
+  @if (overview().outgoing.length) {
+    <div class="section-title">Исходящие заявки</div>
+    <div class="word-list">
+      @for (request of overview().outgoing; track request.username) {
+        <div class="friend-row">
+          <app-avatar
+            [avatarUrl]="request.avatarUrl"
+            [displayName]="request.displayName"
+            [username]="request.username"
+          />
+          <div class="friend-row__name">
+            <b>{{ request.displayName }}</b>
+            <span>{{ friendRequestText(request) }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            (click)="remove(request.username, 'Отменить заявку для @' + request.username + '?')"
+          >
+            Отменить
+          </button>
+        </div>
+      }
+    </div>
+  }
+}

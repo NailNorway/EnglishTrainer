@@ -76,6 +76,38 @@ export class ApiService {
     return this.request<T>(path, { ...options, method: 'DELETE' });
   }
 
+  /** Загрузка файла (аватар): Content-Type не задаётся — его выставит браузер. */
+  async upload<T>(path: string, formData: FormData, method = 'POST'): Promise<T> {
+    const headers: Record<string, string> = {};
+    const token = this.getToken();
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(path, {
+        method,
+        headers,
+        body: formData,
+        signal: controller.signal,
+      });
+
+      return await this.unwrap<T>(response, method, path, false, false);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+
+      throw this.transportError(error);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async request<T>(
     path: string,
     { method = 'GET', body, anonymous = false, quiet = false }: ApiRequestOptions = {},

@@ -65,6 +65,24 @@
         <div class="stat stat--flame"><b>🔥 {{ s.currentStreak }}</b><span>серия дней</span></div>
       </div>
     }
+
+    @if (achievements(); as achievements) {
+      @if (achievements.nextGoal; as goal) {
+        <div class="card goal">
+          <div class="goal__head">
+            <span class="goal__mark" aria-hidden="true">{{ goal.icon ?? '🎯' }}</span>
+            <div>
+              <b>{{ goal.title }}</b>
+              <p class="hint">{{ goal.description }}</p>
+            </div>
+            <span class="spacer"></span>
+            <span class="badge">{{ goal.progress }} из {{ goal.target }}</span>
+          </div>
+          <div class="bar"><span [style.width.%]="progressPercent(goal)"></span></div>
+          <p class="hint">Достижений получено: {{ achievements.unlockedCount }} из {{ achievements.total }}</p>
+        </div>
+      }
+    }
   }
 
   <div class="section-title" id="decks-title">
@@ -93,6 +111,9 @@
           <button type="button" class="btn btn--primary btn--sm" (click)="startSession(deck.id)">
             <app-icon name="play" [small]="true" /> Тренироваться
           </button>
+          <a class="btn btn--ghost btn--sm" [routerLink]="['/study/deck', deck.slug]">
+            <app-icon name="book" [small]="true" /> Слова
+          </a>
           @if (deck.isOwned) {
             <button
               type="button"
@@ -149,5 +170,43 @@
         </button>
       </div>
     </form>
+  </details>
+
+  <details class="card new-deck deck-backup">
+    <summary><app-icon name="refresh" [small]="true" /> Экспорт и восстановление личных колод</summary>
+    <div class="deck-backup__body">
+      <p>
+        Файл содержит только ваши личные колоды: названия, описания и слова
+        с переводом. Системные колоды, пароль и прогресс тренировок в него не входят.
+      </p>
+      <p class="hint">
+        Восстановление создаёт новые колоды и не удаляет существующие.
+        Прогресс уже знакомых слов остаётся общим для аккаунта.
+      </p>
+      <div class="deck-backup__actions">
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="ownedCount() === 0 || backupBusy()"
+          (click)="exportDecks()"
+        >
+          <app-icon name="download" [small]="true" /> Скачать копию
+          {{ ownedCount() > 0 ? '(' + ownedCount() + ')' : '' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [disabled]="backupImporting()"
+          (click)="backupFile.click()"
+        >
+          <app-icon name="refresh" [small]="true" />
+          {{ backupImporting() ? 'Восстанавливаем…' : 'Восстановить из файла' }}
+        </button>
+        <input #backupFile type="file" accept=".json,application/json" hidden (change)="onBackupFile($event)">
+      </div>
+      @if (ownedCount() === 0) {
+        <p class="hint">Личных колод пока нет — кнопка скачивания станет доступна после создания первой.</p>
+      }
+    </div>
   </details>
 }
