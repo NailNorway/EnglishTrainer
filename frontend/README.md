@@ -1,23 +1,20 @@
 # EnglishTrainer — Angular-фронтенд
 
-Новый интерфейс тренажёра на **Angular 22** (standalone-компоненты, signals,
-zoneless change detection). Все разделы приложения перенесены; старая версия на
-чистом JS в `../EnglishTrainer.Api/wwwroot` пока остаётся основным интерфейсом на `/`.
+Интерфейс тренажёра на **Angular 22** (standalone-компоненты, signals,
+zoneless change detection). С версии 2.0.0 это основной интерфейс сайта: он
+раздаётся с корня `/`, а старый вариант на чистом JavaScript удалён.
 
 ## Требования
 
 * Node.js `^22.22.3 || ^24.15.0 || >=26.0.0` (Angular 22). В этом проекте
   используется переносимый Node 24.24.0 из `../.tools/node`.
-* Запущенный API: `http://localhost:5201` (см. корневой `README.md` и
-  `LOCAL-RUN.md` — на этой машине `scripts\local-start.ps1`).
+* Запущенный API: `http://localhost:5201` (см. корневой `README.md`).
 
 ## Запуск для разработки
 
 ```powershell
-# из корня репозитория: при необходимости поднять PostgreSQL + API
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\local-start.ps1
-
-# затем во втором окне
+# API (и при необходимости бот) уже запущены отдельно: Visual Studio, dotnet run или Docker.
+# Затем в отдельном окне из корня репозитория:
 cd frontend
 npm install          # уже выполнено локально, package-lock.json в репозитории
 npm start            # ng serve → http://localhost:4200
@@ -43,17 +40,64 @@ Razor-страницы (`/decks*`, `/grammar*`, `/methodology`, `/privacy`, `/co
 $env:npm_config_cache = "C:\Users\Nail\Desktop\EnglishTrainer\.tools\npm-cache"
 ```
 
-## Сборка
+Dev-сервер собирает Angular в памяти и не создаёт `EnglishTrainer.Api/wwwroot/index.html`.
+Поэтому в режиме разработки корень API на `http://localhost:5201/` и
+`https://localhost:7146/` отвечает 404 — это ожидаемо, открывать нужно
+`http://localhost:4200/`. Если порт 4200 уже занят, dev-сервер, скорее всего, уже
+запущен в другом окне; второй экземпляр не нужен.
+
+### Проверка через ngrok
+
+Telegram открывает мини-апп только по HTTPS, а dev-сервер слушает локальный порт
+`4200`. Для отладки мини-аппа поднимите туннель к нему, а не к API:
 
 ```powershell
-npm run build        # production → dist/frontend (initial ≈ 320 КБ, ≈ 82 КБ gzip)
+ngrok http --domain=unwresting-daryl-restfully.ngrok-free.dev 4200
 ```
 
+В ngrok 3 используется флаг `--domain`; бесплатному аккаунту нужен сохранённый
+authtoken, а закреплённый домен должен принадлежать этому аккаунту. Полученный
+HTTPS-адрес должен совпадать с `Telegram:WebAppUrl` в корневом
+`appsettings.Local.json`; после изменения адреса перезапустите бота.
+
+Dev-сервер проверяет заголовок `Host` и на чужой домен отвечает
+`403 Blocked request`. Домен `unwresting-daryl-restfully.ngrok-free.dev` уже
+добавлен в `serve.options.allowedHosts` в `angular.json`. Если туннель выдал другое
+имя, добавьте его в этот список и перезапустите dev-сервер. Если ngrok не запущен,
+публичный адрес отвечает `ERR_NGROK_3200`; если домен не разрешён — приходит
+`403 Blocked request`.
+
+## Сборка
+
+Production-сборка Angular (одноразовая):
+
+```powershell
+npm run build
+# или из корня репозитория:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\frontend.ps1 -Build
+```
+
+Результат лежит в `frontend/dist/frontend/browser/`: `index.html`, `main-*.js`,
+стили и ленивые чанки. При обычном `npm start`/`ng serve` этот каталог не нужен и
+для запуска интерфейса не используется.
+
+Чтобы API локально отдавал интерфейс сам, скопируйте собранные файлы в его `wwwroot`
+(из корня репозитория):
+
+```powershell
+Copy-Item 'frontend\dist\frontend\browser\*' 'EnglishTrainer.Api\wwwroot' -Recurse -Force
+```
+
+После этого открывайте `http://localhost:5201/` или `https://localhost:7146/`.
+Копирование не удаляет существующие `wwwroot/avatars`, `wwwroot/js`, `public.css`
+и `favicon.svg`. Сгенерированные файлы сборки не коммитятся; для возврата к
+обычной разработке их можно удалить из `wwwroot`, оставив исходную статику.
+
 В production Angular собирается стадией `frontend-build` в `Dockerfile` и
-раздаётся по адресу **https://englishtrainer.site/app/** (префикс `/app/`,
-`--base-href /app/`). Старый интерфейс остаётся основным на `/` и в `wwwroot`.
-`node_modules`, `dist`, `.angular` и локальная копия `EnglishTrainer.Api/wwwroot/app`
-исключены из `.dockerignore` и из архива `scripts/deploy.ps1`.
+кладётся в `EnglishTrainer.Api/wwwroot` (в образе — `/app/wwwroot`). Приложение
+живёт в корне домена: `<base href="/">`, адрес — **https://englishtrainer.site/**.
+`node_modules`, `dist` и `.angular` исключены из `.dockerignore` и из архива
+`scripts/deploy.ps1`.
 
 ## Структура
 
@@ -86,15 +130,15 @@ src/app/
     telegram-link/ привязка Telegram из мини-аппа по коду из профиля
 ```
 
-## Что уже перенесено
+## Что реализовано
 
 * Главная, вход/регистрация, восстановление и сброс пароля.
 * Оболочка: меню (Тренировка, Избранное, Друзья, Настройки, Профиль), шапка,
   чип пользователя, версия из `/api/version`, переключатель темы
   (`englishtrainer.theme`), Telegram Mini App (цвета сайта, safe-area,
   кнопка «назад», автологин по `initData`).
-* Дашборд «Тренировка»: сводка, активная сессия, первый вход, все колоды,
-  создание и удаление личной колоды.
+* Дашборд «Тренировка»: сводка, активная сессия, первый вход, цель достижения,
+  все колоды, создание и удаление личной колоды, резервная копия колод.
 * Тренировка: карточки всех типов (выбор, ввод, озвучка через Web Speech API),
   клавиатура `1–9` / `Enter`, «Не знаю», разбор с примерами, «Прервать» (DELETE
   сессии), итоги; тренировка по избранному и повторение просроченных.
@@ -114,14 +158,12 @@ src/app/
   пакетный импорт из строк/CSV/TSV, удаление; резервная копия личных колод
   (экспорт и восстановление из JSON).
 
-## Что осталось
+## Что осталось на сервере
 
-* Переключение основного адреса `/` на Angular и вывод старого интерфейса из
-  эксплуатации — отдельный осознанный шаг (сейчас Angular доступен как бета
-  по `/app/`, а старый интерфейс продолжает работать на `/`).
 * Публичные SEO-страницы (`/decks`, `/decks/{slug}`, `/grammar`, …) остаются
-  серверными (Razor) — это осознанно: они уже индексируются и отдают готовый HTML.
+  серверными (Razor Pages) — это осознанно: они уже индексируются и отдают готовый HTML.
+* Старый интерфейс на чистом JavaScript удалён. От прежних файлов в
+  `wwwroot` остались только `public.css` (стили Razor-страниц), `favicon.svg` и
+  `js/{grammar-page,speech}.js` для озвучки примеров на публичной грамматике.
 
-Стили пока общие со старой версией: `src/styles.css` — копия
-`EnglishTrainer.Api/wwwroot/styles.css` (плюс небольшой блок хостов Angular).
-При правках дизайна меняйте оба файла, пока старый интерфейс не будет выключен.
+Стили интерфейса живут в `src/styles.css` — это единственный источник.

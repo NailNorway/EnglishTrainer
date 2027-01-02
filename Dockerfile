@@ -34,7 +34,7 @@ RUN dotnet publish EnglishTrainer.Api/EnglishTrainer.Api.csproj \
     && dotnet publish EnglishTrainer.Bot/EnglishTrainer.Bot.csproj \
         --configuration Release --no-restore --output /out/bot
 
-# ── Angular-фронтенд (бета, раздаётся по /app/) ──────────────────────────────
+# ── Angular-фронтенд (основной интерфейс, раздаётся с корня /) ───────────────
 #
 # Стадия отдельная и необязательная для Bot: собирается только при сборке
 # образа api/migrate. Зависимости ставятся по package-lock.json (npm ci),
@@ -53,8 +53,8 @@ RUN npm ci --no-audit --no-fund
 
 COPY frontend/ ./
 
-# --base-href /app/ — приложение живёт под префиксом /app в том же домене.
-RUN npm run build -- --base-href /app/
+# Базовый href в index.html уже равен "/": приложение живёт в корне домена.
+RUN npm run build
 
 # ── API: сайт и мини-апп ─────────────────────────────────────────────────────
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
@@ -62,7 +62,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
 WORKDIR /app
 
 COPY --from=build /out/api ./
-COPY --from=frontend-build /frontend/dist/frontend/browser ./wwwroot/app
+COPY --from=frontend-build /frontend/dist/frontend/browser ./wwwroot
 
 # Порт внутри контейнера. Наружу его публикует только обратный прокси:
 # если открыть его напрямую, клиент сможет подделать заголовки X-Forwarded-*.

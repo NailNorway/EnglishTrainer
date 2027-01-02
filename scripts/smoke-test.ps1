@@ -1125,17 +1125,14 @@ Write-Step 'Версия и что нового'
 $appVersion = Invoke-Api -Method GET -Path '/api/version' -Anonymous
 Assert-That ($appVersion.version -match '^\d+\.\d+\.\d+$') "Версия приложения отдаётся: $($appVersion.version)"
 
-# Страница правок — обычная статика. Проверяется, что её вообще отдают: список
-# правок бесполезен, если файл не доехал до сервера.
-$updatesPage = Get-StatusCode -Method GET -Path '/js/pages/updates.js' -Anonymous
-Assert-That ($updatesPage -eq 200) "Страница «Что нового» отдаётся (код $updatesPage)"
-
-# Список правок и версия в нём должны совпадать: расхождение означает, что
-# выложили новую версию, а запись о ней забыли — и страница рассказывает
-# о правках, которых в приложении нет.
-$updatesBody = (Invoke-WebRequest -Uri "$BaseUrl/js/pages/updates.js" -UseBasicParsing -TimeoutSec 15).Content
-Assert-That ($updatesBody -match [regex]::Escape("version: '$($appVersion.version)'")) `
-    "Последняя запись в списке правок — про v$($appVersion.version)"
+# Страница правок — часть Angular-интерфейса. Проверяем, что сервер отдаёт по
+# её адресу оболочку приложения, а старый файл интерфейса действительно удалён:
+# иначе несобранная или устаревшая сборка выглядела бы рабочей.
+$updatesPage = Invoke-WebRequest -Uri "$BaseUrl/updates" -UseBasicParsing -TimeoutSec 15
+$updatesHtml = $updatesPage.Content
+Assert-That ($updatesPage.StatusCode -eq 200 -and $updatesHtml.Contains('<app-root>') -and $updatesHtml.Contains('<base href="/">')) 'Страница «Что нового» отдаёт Angular-оболочку'
+$oldUpdates = Get-StatusCode -Method GET -Path '/js/pages/updates.js' -Anonymous
+Assert-That ($oldUpdates -eq 404) "Старый интерфейс удалён (код $oldUpdates)"
 
 # Публичная грамматика открывается без входа, а карта сайта ведёт на неё и на
 # новые колоды. Это контракт для человека из поиска, а не только для приложения.
