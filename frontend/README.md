@@ -8,16 +8,13 @@ zoneless change detection). С версии 2.0.0 это основной инт
 
 * Node.js `^22.22.3 || ^24.15.0 || >=26.0.0` (Angular 22). В этом проекте
   используется переносимый Node 24.24.0 из `../.tools/node`.
-* Запущенный API: `http://localhost:5201` (см. корневой `README.md` и
-  `LOCAL-RUN.md` — на этой машине `scripts\local-start.ps1`).
+* Запущенный API: `http://localhost:5201` (см. корневой `README.md`).
 
 ## Запуск для разработки
 
 ```powershell
-# из корня репозитория: при необходимости поднять PostgreSQL + API
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\local-start.ps1
-
-# затем во втором окне
+# API (и при необходимости бот) уже запущены отдельно: Visual Studio, dotnet run или Docker.
+# Затем в отдельном окне из корня репозитория:
 cd frontend
 npm install          # уже выполнено локально, package-lock.json в репозитории
 npm start            # ng serve → http://localhost:4200
@@ -43,11 +40,58 @@ Razor-страницы (`/decks*`, `/grammar*`, `/methodology`, `/privacy`, `/co
 $env:npm_config_cache = "C:\Users\Nail\Desktop\EnglishTrainer\.tools\npm-cache"
 ```
 
-## Сборка
+Dev-сервер собирает Angular в памяти и не создаёт `EnglishTrainer.Api/wwwroot/index.html`.
+Поэтому в режиме разработки корень API на `http://localhost:5201/` и
+`https://localhost:7146/` отвечает 404 — это ожидаемо, открывать нужно
+`http://localhost:4200/`. Если порт 4200 уже занят, dev-сервер, скорее всего, уже
+запущен в другом окне; второй экземпляр не нужен.
+
+### Проверка через ngrok
+
+Telegram открывает мини-апп только по HTTPS, а dev-сервер слушает локальный порт
+`4200`. Для отладки мини-аппа поднимите туннель к нему, а не к API:
 
 ```powershell
-npm run build        # production → dist/frontend (initial ≈ 320 КБ, ≈ 82 КБ gzip)
+ngrok http --domain=unwresting-daryl-restfully.ngrok-free.dev 4200
 ```
+
+В ngrok 3 используется флаг `--domain`; бесплатному аккаунту нужен сохранённый
+authtoken, а закреплённый домен должен принадлежать этому аккаунту. Полученный
+HTTPS-адрес должен совпадать с `Telegram:WebAppUrl` в корневом
+`appsettings.Local.json`; после изменения адреса перезапустите бота.
+
+Dev-сервер проверяет заголовок `Host` и на чужой домен отвечает
+`403 Blocked request`. Домен `unwresting-daryl-restfully.ngrok-free.dev` уже
+добавлен в `serve.options.allowedHosts` в `angular.json`. Если туннель выдал другое
+имя, добавьте его в этот список и перезапустите dev-сервер. Если ngrok не запущен,
+публичный адрес отвечает `ERR_NGROK_3200`; если домен не разрешён — приходит
+`403 Blocked request`.
+
+## Сборка
+
+Production-сборка Angular (одноразовая):
+
+```powershell
+npm run build
+# или из корня репозитория:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\frontend.ps1 -Build
+```
+
+Результат лежит в `frontend/dist/frontend/browser/`: `index.html`, `main-*.js`,
+стили и ленивые чанки. При обычном `npm start`/`ng serve` этот каталог не нужен и
+для запуска интерфейса не используется.
+
+Чтобы API локально отдавал интерфейс сам, скопируйте собранные файлы в его `wwwroot`
+(из корня репозитория):
+
+```powershell
+Copy-Item 'frontend\dist\frontend\browser\*' 'EnglishTrainer.Api\wwwroot' -Recurse -Force
+```
+
+После этого открывайте `http://localhost:5201/` или `https://localhost:7146/`.
+Копирование не удаляет существующие `wwwroot/avatars`, `wwwroot/js`, `public.css`
+и `favicon.svg`. Сгенерированные файлы сборки не коммитятся; для возврата к
+обычной разработке их можно удалить из `wwwroot`, оставив исходную статику.
 
 В production Angular собирается стадией `frontend-build` в `Dockerfile` и
 кладётся в `EnglishTrainer.Api/wwwroot` (в образе — `/app/wwwroot`). Приложение
