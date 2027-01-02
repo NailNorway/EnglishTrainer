@@ -1,0 +1,1791 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2027-01-02T08:45:24.743Z",
+  "__export_source": "EnglishTrainer API collection",
+  "resources": [
+    {
+      "_id": "wrk_7186954959844a16d4163540362bb3c5",
+      "parentId": null,
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "EnglishTrainer API",
+      "description": "Все HTTP-методы EnglishTrainer: 51 маршрут /api/* и 2 проверки /health*. Импортируйте коллекцию, при необходимости измените base_url в Base Environment. Запустите «Вход» или «Регистрация» — токен сохранится в access_token автоматически. Защищённые запросы используют Bearer-токен.",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_a3794a4fafa7df75e1724e7a297994df",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:5201",
+        "access_token": "",
+        "deck_slug": "travel-hotel",
+        "word_id": "1",
+        "username": "friend_user"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "access_token",
+          "deck_slug",
+          "word_id",
+          "username"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1798879524743,
+      "_type": "environment"
+    },
+    {
+      "_id": "jar_76685ccf6ac3fc4c4643633d915569a2",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Default Jar",
+      "cookies": [],
+      "_type": "cookie_jar"
+    },
+    {
+      "_id": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Аутентификация",
+      "description": "Регистрация, вход, сброс пароля и Telegram. После успешных register, login и telegram accessToken автоматически сохраняется в переменную окружения access_token.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889523743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_73310bbb072f5ccab99c17750743394e",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/register",
+      "name": "Регистрация",
+      "description": "Создаёт пользователя и возвращает accessToken, expiresAtUtc и user. Email и username уникальны; ник — 3–32 символа (латиница, цифры, дефис, подчёркивание), пароль — от 8 символов. После ответа 200 токен сохраняется в access_token. Ошибки: 400 — некорректные данные, 409 — email или ник занят, 429 — превышен лимит.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"test_user@example.com\",\n  \"password\": \"password123\",\n  \"displayName\": \"Тестовый пользователь\",\n  \"timeZoneId\": \"Europe/Moscow\",\n  \"username\": \"test_user\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889522743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request",
+      "afterResponseScript": "if (insomnia.response.code === 200) {\n  const body = insomnia.response.json();\n  if (body.accessToken) {\n    insomnia.environment.set('access_token', body.accessToken);\n  }\n}"
+    },
+    {
+      "_id": "req_01c0b7958e0245e0bce115346d1d46db",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/login",
+      "name": "Вход",
+      "description": "Принимает email или ник в поле login. Возвращает accessToken, expiresAtUtc и user; после ответа 200 токен сохраняется в access_token. Ошибки: 400 — некорректные данные, 401 — неверный логин или пароль, 429 — превышен лимит.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"test_user@example.com\",\n  \"password\": \"password123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889521743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request",
+      "afterResponseScript": "if (insomnia.response.code === 200) {\n  const body = insomnia.response.json();\n  if (body.accessToken) {\n    insomnia.environment.set('access_token', body.accessToken);\n  }\n}"
+    },
+    {
+      "_id": "req_727aeb438ada99c2ac18696714304bfa",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/forgot-password",
+      "name": "Забыли пароль",
+      "description": "Запрашивает ссылку для сброса пароля по email или нику. Всегда отвечает 204 и не раскрывает, существует ли пользователь. Если почта не настроена, ссылка с токеном выводится в журнал сервера. Ошибки: 400, 429.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"test_user@example.com\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889520743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_f0aa2b53cea29c30f1c991a880f5d282",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/password-reset-method",
+      "name": "Способ сброса пароля",
+      "description": "Сообщает, куда уходит письмо для сброса: delivery = email (отправка почтой) или log (ссылка пишется в журнал сервера). Ошибки: 429.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1798889519743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_0a8a2eea0a7e2f4463d137389ea0ebfa",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/reset-password",
+      "name": "Сброс пароля",
+      "description": "Устанавливает новый пароль по одноразовому токену из ссылки в письме или журнале. Новый пароль — от 8 символов. Ответ 204; ошибки: 400 — токен недействителен, истёк, уже использован или пароль слишком короткий, 429.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"<токен из ссылки для сброса пароля>\",\n  \"newPassword\": \"newpassword123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889518743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_ca80702e58092f98fd235a158931ff5f",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/telegram",
+      "name": "Вход через Telegram",
+      "description": "Вход в мини-апп по подписанному Telegram initData без пароля. Возвращает accessToken, expiresAtUtc и user; после ответа 200 токен сохраняется в access_token. Ошибки: 400 — некорректные данные, 401/403 — подпись не прошла или Telegram не привязан, 429.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"initData\": \"query_id=...&user=...&auth_date=...&hash=...\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889517743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request",
+      "afterResponseScript": "if (insomnia.response.code === 200) {\n  const body = insomnia.response.json();\n  if (body.accessToken) {\n    insomnia.environment.set('access_token', body.accessToken);\n  }\n}"
+    },
+    {
+      "_id": "req_2f7d7bf6a489925e9b1c11488e4b53de",
+      "parentId": "fld_fe794973fd061bc98af3c8eb96c8526b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/auth/telegram/link",
+      "name": "Привязать Telegram по коду",
+      "description": "Привязывает Telegram к аккаунту по коду из профиля и подписанному initData. Код выдаёт POST /api/me/telegram/link. Возвращает username и displayName. Ошибки: 400 — некорректные данные или код, 401/403 — подпись не прошла, 409 — конфликт привязки, 429.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"initData\": \"query_id=...&user=...&auth_date=...&hash=...\",\n  \"code\": \"ABC123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1798889516743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_a46c372347e02010f5ef45fe441e4349",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Профиль",
+      "description": "Профиль, настройки, аватар и Telegram текущего пользователя. Для всех запросов папки нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889515743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_48d81e37611b8a15760a7b0b5f26afe8",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me",
+      "name": "Получить профиль",
+      "description": "Возвращает ProfileDto: пользователя, настройки обучения и сводку прогресса (выучено, серия, друзья, избранное, всего ответов). Требуется авторизация.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889514743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_acbb0290862946e1b49ba087649c68e2",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/profile",
+      "name": "Изменить профиль",
+      "description": "Меняет ник и/или отображаемое имя. Пустая строка или null оставляет поле без изменений. Ник — 3–32 символа, только латиница в нижнем регистре, цифры, дефис и подчёркивание; отображаемое имя — до 64 символов. Возвращает UserDto. Ошибки: 400, 409 — ник занят.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"updated_user\",\n  \"displayName\": \"Новое имя\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889513743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_8c658e6d0676333b891d807a5b83b71e",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/password",
+      "name": "Сменить пароль",
+      "description": "Меняет пароль, зная текущий. Новый пароль — от 8 символов и не должен совпадать с текущим. Ответ 204; все выданные ранее токены становятся недействительными, поэтому после смены пароля войдите заново. Ошибки: 400, 401, 429.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword123\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889512743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_41a93ff4a2340205141056a0f08619e1",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/settings",
+      "name": "Изменить настройки обучения",
+      "description": "Частично обновляет настройки: null или отсутствующее поле не меняется. Допустимые значения: newWordsPerDay 0–100, maxCardsPerSession 5–500, dailyGoal 1–1000, reminderTime в формате HH:mm:ss, логические флаги dailyReminderEnabled и showTranscriptionUpfront. Возвращает UserSettingsDto. Ошибки: 400.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"newWordsPerDay\": 10,\n  \"maxCardsPerSession\": 50,\n  \"dailyGoal\": 30,\n  \"dailyReminderEnabled\": true,\n  \"reminderTime\": \"19:00:00\",\n  \"showTranscriptionUpfront\": true\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889511743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_925a388abe198c5d7758ef613a243a77",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/timezone",
+      "name": "Сменить часовой пояс",
+      "description": "Меняет IANA-часовой пояс пользователя, например Europe/Moscow. Влияет на дневную статистику, серию дней и время напоминаний. Ответ 204. Ошибки: 400 — некорректный идентификатор пояса.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"timeZoneId\": \"Europe/Moscow\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889510743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_3ae9322e71edfb6e2b184986f2976ead",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/avatar",
+      "name": "Загрузить аватар",
+      "description": "Загружает или заменяет аватар. Выберите JPEG, PNG или WebP до 2 МиБ в поле file. Формат проверяется по содержимому файла. Возвращает UserDto с avatarUrl. Ошибки: 400 — неверный формат/содержимое, 413 — файл больше 2 МиБ.",
+      "method": "POST",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "file",
+            "value": "",
+            "fileName": "",
+            "type": "file",
+            "disabled": false
+          }
+        ]
+      },
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889509743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_78acf491d9b273f81ab76ea8b46ce0b8",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/avatar",
+      "name": "Удалить аватар",
+      "description": "Удаляет аватар и возвращает UserDto с avatarUrl = null. Повторный вызов не является ошибкой.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889508743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_c79bd9b55b3af9d5fb1dbc9e9f7c6dc1",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/telegram",
+      "name": "Состояние привязки Telegram",
+      "description": "Возвращает TelegramStatusDto: linked — привязан ли Telegram, linkedAt — когда привязка сделана (или null).",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889507743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_68b2d9a1b42c84d98f0a1c041ecaf1b0",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/telegram/link",
+      "name": "Получить код привязки Telegram",
+      "description": "Создаёт одноразовый код на 15 минут и возвращает TelegramLinkDto: code, deepLink, expiresAtUtc, alreadyLinked. Предыдущие коды при этом перестают действовать.",
+      "method": "POST",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889506743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_412b81a95c81e023e9b76d8d32410cf0",
+      "parentId": "fld_a46c372347e02010f5ef45fe441e4349",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/me/telegram",
+      "name": "Отвязать Telegram",
+      "description": "Отвязывает Telegram и возвращает TelegramStatusDto. После отвязки напоминания в Telegram не отправляются.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889505743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_6edb52a467d42349abaaa4f183735797",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Колоды",
+      "description": "Системные и личные колоды, резервная копия, добавление слов и пакетный импорт. Нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889504743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_b7c73773e00ed547381aca140e56c190",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks",
+      "name": "Список колод",
+      "description": "Возвращает доступные системные и личные колоды с прогрессом пользователя: всего, начато, выучено, а также isOwned. Ответ — массив DeckDto.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889503743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_68b132ad18950f4fc35b09d2f5f1118b",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/export",
+      "name": "Экспорт личных колод",
+      "description": "Возвращает резервную копию DeckBackupDto только с личными колодами: названия, описания, слова, перевод, часть речи и примеры. Прогресс и системные колоды не входят. Заголовок Cache-Control: no-store.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889502743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_c3269ff69868d6feb477fc400e4cc67f",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/import",
+      "name": "Импорт личных колод",
+      "description": "Восстанавливает личные колоды из резервной копии: formatVersion = 1, до 200 колод, до 5000 слов в колоде и до 10000 слов всего. Существующие колоды не изменяются; слова переиспользуются по написанию и части речи. Возвращает DeckImportResultDto. Ошибки: 400.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"formatVersion\": 1,\n  \"exportedAtUtc\": \"2027-01-02T09:00:00Z\",\n  \"decks\": [\n    {\n      \"title\": \"Моя колода\",\n      \"description\": \"Слова для ежедневной практики\",\n      \"words\": [\n        {\n          \"lemma\": \"commute\",\n          \"partOfSpeech\": \"verb\",\n          \"translation\": \"добираться до работы\",\n          \"exampleEn\": \"I commute by train every day.\",\n          \"exampleRu\": \"Я каждый день добираюсь до работы на поезде.\"\n        }\n      ]\n    }\n  ]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889501743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_97e4d4b48b258e182dcdb3ed93757e0e",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks",
+      "name": "Создать колоду",
+      "description": "Создаёт личную колоду. title обязателен (до 128 символов), description — до 512 символов. Slug генерируется сервером. Возвращает DeckDto. Ошибки: 400.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Моя колода\",\n  \"description\": \"Слова для ежедневной практики\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889500743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_a2c2dbfa9cb742e490c47c669a822e6e",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}",
+      "name": "Получить колоду",
+      "description": "Возвращает DeckDto по slug. Переменная deck_slug задана в окружении; по умолчанию travel-hotel. Ошибки: 404 — колода не найдена или недоступна.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889499743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_53d43472ebc7290c6ca381c8a136fdc6",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}",
+      "name": "Удалить свою колоду",
+      "description": "Удаляет личную колоду пользователя. Системная или чужая колода отвечает 404. Успех — 204.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889498743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_bf25535718050a34ace61c07df79ebee",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}/words",
+      "name": "Слова колоды",
+      "description": "Возвращает слова колоды с переводами. Ошибки: 404 — колода не найдена или недоступна.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889497743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_bb4a978d364ee7faa8e985e77ac77e5b",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}/words",
+      "name": "Добавить слово в колоду",
+      "description": "Добавляет слово в личную колоду одним из двух способов: { \"wordId\": 123 } для существующего слова или { \"word\": { ... } } для нового. В примере — новое слово: partOfSpeech = noun, verb, adjective, adverb или phrase; lemma до 64, перевод до 128, пример до 512 символов. Возвращает DeckDto. Ошибки: 400, 404, 409.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"wordId\": null,\n  \"word\": {\n    \"lemma\": \"commute\",\n    \"translation\": \"добираться до работы\",\n    \"partOfSpeech\": \"verb\",\n    \"exampleEn\": \"I commute by train every day.\",\n    \"exampleRu\": \"Я каждый день добираюсь до работы на поезде.\"\n  }\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889496743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_bdecf3bc285abef951e67a1f8506a0b5",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}/words/{{ _.word_id }}",
+      "name": "Убрать слово из колоды",
+      "description": "Убирает слово из личной колоды; само слово остаётся в общем словаре. Возвращает DeckDto. Ошибки: 400, 404. Переменная word_id должна быть целым числом.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889495743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_3e21238a039dc98dad24a20d5deb7323",
+      "parentId": "fld_6edb52a467d42349abaaa4f183735797",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/decks/{{ _.deck_slug }}/words/import",
+      "name": "Пакетный импорт слов",
+      "description": "Добавляет до 1000 слов в личную колоду за запрос. Поля строки: line (необязательный номер), lemma, translation, partOfSpeech (noun/verb/adjective/adverb/phrase), exampleEn и exampleRu. Некорректные и дублирующиеся строки возвращаются в skipped с причиной, остальные сохраняются одной транзакцией. Ответ — WordImportResultDto. Ошибки: 400, 404.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"words\": [\n    {\n      \"line\": 1,\n      \"lemma\": \"commute\",\n      \"translation\": \"добираться до работы\",\n      \"partOfSpeech\": \"verb\",\n      \"exampleEn\": \"I commute by train every day.\",\n      \"exampleRu\": \"Я каждый день добираюсь до работы на поезде.\"\n    },\n    {\n      \"line\": 2,\n      \"lemma\": \"luggage\",\n      \"translation\": \"багаж\",\n      \"partOfSpeech\": \"noun\"\n    }\n  ]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889494743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_09d749be593c5b9488d0e20932886405",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Словарь",
+      "description": "Поиск по общему словарю и полная карточка слова. Нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889493743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_a9146a83371a5d2ccaf22c0e61e4a044",
+      "parentId": "fld_09d749be593c5b9488d0e20932886405",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/words",
+      "name": "Поиск слов",
+      "description": "Ищет слова по началу написания или перевода. Необязательный query можно отключить в параметрах, чтобы получить доступные результаты без фильтра. Возвращает массив WordSearchResultDto.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "query",
+          "value": "commute",
+          "description": "Начало английского слова или русского перевода",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889492743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_e1eb5a0ea8b0dcdddd7bef52a5e25552",
+      "parentId": "fld_09d749be593c5b9488d0e20932886405",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/words/{{ _.word_id }}",
+      "name": "Карточка слова",
+      "description": "Возвращает WordDetailDto: написание, часть речи, транскрипцию, уровень CEFR, переводы и примеры. Ошибки: 404 — слово не найдено. Переменная word_id должна быть целым числом.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889491743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_2fc413929104c1a09ae0a66c48ce0902",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Избранное",
+      "description": "Избранные слова, их идентификаторы и управление отметкой. Нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889490743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_be351eb80621e280505346ac5c8319a9",
+      "parentId": "fld_2fc413929104c1a09ae0a66c48ce0902",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/favorites",
+      "name": "Избранные слова",
+      "description": "Возвращает массив FavoriteWordDto: избранные слова с переводом, уровнем и прогрессом повторения.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889489743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_2661bf6056f3fbe9112404c3b7a9b718",
+      "parentId": "fld_2fc413929104c1a09ae0a66c48ce0902",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/favorites/ids",
+      "name": "Идентификаторы избранного",
+      "description": "Возвращает массив числовых идентификаторов избранных слов.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889488743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_4f22e98d842116c13684d719cec9c392",
+      "parentId": "fld_2fc413929104c1a09ae0a66c48ce0902",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/words/{{ _.word_id }}/favorite",
+      "name": "Поставить или снять отметку",
+      "description": "Устанавливает isFavorite = true или false для слова из переменной word_id. Операция идемпотентна. Возвращает FavoriteStateDto. Ошибки: 400, 404.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isFavorite\": true\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889487743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Друзья",
+      "description": "Заявки в друзья, недельный рейтинг, поиск пользователей и профили. Для всех запросов нужен Bearer-токен; username в путях и теле — ник другого пользователя.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889486743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_c260e2a7bc84742c3aa8683349a90d16",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends",
+      "name": "Обзор друзей",
+      "description": "Возвращает FriendsOverviewDto: подтверждённых друзей с прогрессом, входящие и исходящие заявки.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889485743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_d052f848d0d951e862a55f20158393c4",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends/leaderboard",
+      "name": "Рейтинг друзей",
+      "description": "Возвращает недельный рейтинг LeaderboardDto за последние семь дней. Порядок: слова за неделю, затем ответы, затем серия дней.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889484743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_3f60419f60b3fd3c9ff57e38f6352d4f",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends",
+      "name": "Отправить заявку в друзья",
+      "description": "Отправляет заявку пользователю из переменной username. Если от него уже есть встречная заявка, дружба оформляется сразу. Успех — 204. Ошибки: 400, 404, 409.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.username }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889483743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_72ae385bbf6b95a4d40ddf4a88874d26",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends/{{ _.username }}/accept",
+      "name": "Принять заявку",
+      "description": "Принимает входящую заявку от пользователя username. Успех — 204. Ошибки: 400, 404, 409.",
+      "method": "POST",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889482743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_e704608ca31f475cac877c32906358f0",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends/{{ _.username }}/decline",
+      "name": "Отклонить заявку",
+      "description": "Отклоняет входящую заявку от пользователя username. Позже заявку можно отправить снова. Успех — 204. Ошибки: 400, 404, 409.",
+      "method": "POST",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889481743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_9967caed792112a4d547303c8359a624",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/friends/{{ _.username }}",
+      "name": "Убрать из друзей или отменить заявку",
+      "description": "Удаляет пользователя username из друзей либо отменяет исходящую заявку. Успех — 204. Ошибки: 400, 404, 409.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889480743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_61dcaffcbf330d14515f6dbddc9870da",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/users/search",
+      "name": "Поиск пользователей",
+      "description": "Ищет людей по началу ника и возвращает массив UserSearchResultDto с relation: 0 — нет связи, 1 — заявка исходящая, 2 — входящая, 3 — уже друзья. Параметр query необязателен.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "query",
+          "value": "test",
+          "description": "Начало ника",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889479743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_8057fe2dba452d18c0534c487ea3cba8",
+      "parentId": "fld_a249901680f9de9a0c7eed9cf0ddf10b",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/users/{{ _.username }}/profile",
+      "name": "Профиль другого игрока",
+      "description": "Возвращает PublicProfileDto пользователя username. Профиль доступен только друзьям и самому пользователю; для остальных — 404.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889478743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Обучение",
+      "description": "Сессии повторения, тренировка по избранным словам и отправка ответов. Для всех запросов нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889477743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_6c9e7b135bd6ccb284555041aa7c21b9",
+      "parentId": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/study/session",
+      "name": "Получить сессию",
+      "description": "Возвращает активную сессию либо собирает новую: просроченные повторения плюс новые слова в пределах дневного лимита. Необязательные параметры: deckId, cram=true (вне расписания), onlyDue=true (только просроченные). Если повторять нечего, возвращается пустая очередь с nextDueAtUtc. Ответ — StudySessionDto.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "deckId",
+          "value": "1",
+          "description": "ID колоды, по которой собрать сессию",
+          "disabled": true
+        },
+        {
+          "name": "cram",
+          "value": "true",
+          "description": "true — собрать очередь вне расписания",
+          "disabled": true
+        },
+        {
+          "name": "onlyDue",
+          "value": "true",
+          "description": "true — только просроченные повторения",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889476743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_c1e0d8f55dd10d8af615c779c5ec8d7c",
+      "parentId": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/study/session/active",
+      "name": "Активная сессия",
+      "description": "Возвращает текущую активную сессию (StudySessionDto) или 204, если её нет. Новую сессию не создаёт и дневной лимит не расходует.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889475743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_a4157875347acb6d8ef30301f565b03c",
+      "parentId": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/study/favorites",
+      "name": "Тренировка по избранному",
+      "description": "Запускает сессию только по избранным словам вне расписания. Текущая активная сессия закрывается. Возвращает StudySessionDto.",
+      "method": "POST",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889474743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_312d1ec191417dc533ca711779b05ce7",
+      "parentId": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/study/review",
+      "name": "Ответ на карточку",
+      "description": "Проверяет ответ, пересчитывает интервал повторения и возвращает AnswerResultDto с разбором и следующей карточкой nextCard. itemId возьмите из currentCard.itemId ответа сессии, answer — введённый или выбранный ответ. rating: null — вывести оценку из правильности, либо 1 Again, 2 Hard, 3 Good, 4 Easy. elapsedMs — время ответа в миллисекундах. Ошибки: 400, 404, 409.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"itemId\": 1,\n  \"answer\": \"добираться до работы\",\n  \"rating\": null,\n  \"elapsedMs\": 1200\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889473743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_aee4f41cdeda7e0f482afbdfbb03171a",
+      "parentId": "fld_1a0eb89412eb4d230d759c9e470d07ae",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/study/session",
+      "name": "Прервать сессию",
+      "description": "Помечает незавершённую сессию брошенной, чтобы она не блокировала следующую. Успех — 204.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889472743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Прогресс",
+      "description": "Сводка, слова по срезам, активность, удержание и достижения. Для всех запросов нужен Bearer-токен.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889471743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_71f3a1c9394c18307fc91bf2335f7610",
+      "parentId": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/stats/summary",
+      "name": "Сводка прогресса",
+      "description": "Возвращает StatsSummaryDto: всего карточек, выучено, в работе, к повторению, текущая и лучшая серия, ответов сегодня, точность за 30 дней и дневная цель.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889470743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cad4d7ae4b85292ee06feeccff3c612a",
+      "parentId": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/stats/words",
+      "name": "Слова по срезу",
+      "description": "Возвращает слова с переводом, транскрипцией и сроком повторения. Обязательный scope: in-progress (начатые), due (пора повторить) или learned (выученные). Ошибки: 400 — неизвестный срез.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "scope",
+          "value": "in-progress",
+          "description": "Срез: in-progress, due или learned",
+          "disabled": false
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889469743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_5af186d90b75fe0fb994a268da2042b4",
+      "parentId": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/stats/activity",
+      "name": "Активность и удержание",
+      "description": "Возвращает ActivityDto с активностью по дням и кривой удержания. Необязательные from и to — даты YYYY-MM-DD включительно; по умолчанию последние 30 дней. Дни без занятий приходят с нулями.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "from",
+          "value": "2026-12-04",
+          "description": "Начало периода, YYYY-MM-DD",
+          "disabled": true
+        },
+        {
+          "name": "to",
+          "value": "2027-01-02",
+          "description": "Конец периода, YYYY-MM-DD",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889468743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_87b2c2c5d0f134abeb7109c0fe820599",
+      "parentId": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/stats/retention",
+      "name": "Подробное удержание",
+      "description": "Возвращает RetentionInsightsDto: долю ответов без оценки «забыл» за период, разбивку по интервалам и видам упражнений. Необязательный days задаёт период в днях, по умолчанию 90. Ошибки: 400.",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "days",
+          "value": "90",
+          "description": "Период в днях, по умолчанию 90",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889467743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_1c7b5dd54add8eea90fbc295b275de7b",
+      "parentId": "fld_875bb32fedf39f0d37eb156e1996c2d1",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/achievements",
+      "name": "Достижения",
+      "description": "Возвращает AchievementsDto: все достижения с прогрессом, количество полученных и ближайшую цель nextGoal. Прогресс вычисляется по накопленным данным.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      },
+      "metaSortKey": -1798889466743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_ed9642b84ba4db5b0930da065495f200",
+      "parentId": "wrk_7186954959844a16d4163540362bb3c5",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "name": "Служебное",
+      "description": "Версия приложения и проверки состояния сервиса. Авторизация не требуется.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1798889465743,
+      "_type": "request_group",
+      "afterResponseScript": "",
+      "preRequestScript": ""
+    },
+    {
+      "_id": "req_de7f3fbe7d6e8d5342ad1f42388d39e4",
+      "parentId": "fld_ed9642b84ba4db5b0930da065495f200",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/api/version",
+      "name": "Версия приложения",
+      "description": "Возвращает номер версии из сборки: version — короткий номер, full — полная строка сборки. Доступно без авторизации.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1798889464743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_4b5812da00f869328c7e37df4f3463d7",
+      "parentId": "fld_ed9642b84ba4db5b0930da065495f200",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/health",
+      "name": "Проверка живости",
+      "description": "Возвращает 200 и { status: \"ok\", timeUtc } без обращения к базе. Доступно без авторизации.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1798889463743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_92e900d84682d076189f86012f7b0d11",
+      "parentId": "fld_ed9642b84ba4db5b0930da065495f200",
+      "modified": 1798879524743,
+      "created": 1798879524743,
+      "url": "{{ _.base_url }}/health/db",
+      "name": "Проверка базы данных",
+      "description": "Проверяет подключение к PostgreSQL. Возвращает 200 и { status: \"ok\", timeUtc } либо 503, если база недоступна. Доступно без авторизации.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1798889462743,
+      "isPrivate": false,
+      "pathParameters": [],
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    }
+  ]
+}
